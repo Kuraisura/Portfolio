@@ -775,22 +775,22 @@ const ModernPortfolio = () => {
   }, []);
 
   useEffect(() => {
-    // Always default to light mode on first visit
-    let savedTheme = null;
-    try { savedTheme = window.localStorage.getItem('portfolio-theme'); } catch { /* storage may be blocked */ }
-    if (!savedTheme) {
-      setTheme('light');
-    }
-  }, []);
-
-  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.body.dataset.theme = theme;
-    document.documentElement.style.backgroundColor = theme === 'dark' ? '#0b1220' : '#f7f8fa';
-    document.body.style.backgroundColor = theme === 'dark' ? '#0b1220' : '#f7f8fa';
+    document.documentElement.style.colorScheme = theme;
     const themeColor = document.querySelector('meta[name="theme-color"]');
     themeColor?.setAttribute('content', theme === 'dark' ? '#0b1220' : '#f7f8fa');
+    try { window.localStorage.setItem('portfolio-theme', theme); } catch { /* storage may be blocked */ }
   }, [theme]);
+
+  useEffect(() => {
+    const syncTheme = (event) => {
+      if (event.key !== 'portfolio-theme') return;
+      setTheme(event.newValue === 'dark' ? 'dark' : 'light');
+    };
+    window.addEventListener('storage', syncTheme);
+    return () => window.removeEventListener('storage', syncTheme);
+  }, []);
 
   // Fullscreen has its own Swiper. The shared modal effect below owns scroll
   // locking so closing fullscreen cannot unlock the project dialog beneath it.
@@ -856,8 +856,7 @@ const ModernPortfolio = () => {
 
   const toggleTheme = () => {
     const root = document.documentElement;
-    const currentTheme = document.documentElement.dataset.theme || theme;
-    const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
     root.classList.add('theme-changing');
     setTheme(nextTheme);
     try { window.localStorage.setItem('portfolio-theme', nextTheme); } catch { /* keep theme usable without storage */ }
@@ -1760,6 +1759,14 @@ const ModernPortfolio = () => {
         : selectedCertificate.credentialUrl
     : '';
 
+  const viewerThemeToggle = (
+    <button type="button" onClick={toggleTheme} className="viewer-control viewer-theme-toggle"
+      aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+      title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
+
   const navItems = ['About', 'Projects', 'Skills', 'Experience', 'Certificates', 'Education', 'Seminars', 'Contact'];
   const navItemId = (item) => (item === 'Experience' ? 'work-experience' : item.toLowerCase());
 
@@ -1865,7 +1872,7 @@ const ModernPortfolio = () => {
 
         /* Fullscreen Swiper Coverflow */
         .fs-swiper { width: 100%; height: 100%; padding-top: 40px; padding-bottom: 40px; }
-        /* Paints the #0a0a0a backdrop back over anything that reaches the screen
+        /* Paints the current theme backdrop over anything that reaches the screen
            edges so light screenshots never leave a white corner. The 40px top and
            bottom bands match .fs-swiper's padding (the active slide never enters
            them) and 7% is narrower than the active slide's half-width at every
@@ -1876,8 +1883,8 @@ const ModernPortfolio = () => {
           z-index: 15;
           pointer-events: none;
           background:
-            linear-gradient(to bottom, #0a0a0a 0, rgba(10, 10, 10, 0) 40px, rgba(10, 10, 10, 0) calc(100% - 40px), #0a0a0a 100%),
-            linear-gradient(to right, #0a0a0a 0, rgba(10, 10, 10, 0) 7%, rgba(10, 10, 10, 0) 93%, #0a0a0a 100%);
+            linear-gradient(to bottom, var(--page-bg) 0, transparent 40px, transparent calc(100% - 40px), var(--page-bg) 100%),
+            linear-gradient(to right, var(--page-bg) 0, transparent 7%, transparent 93%, var(--page-bg) 100%);
         }
         /* Keep a drag that reaches the edge inside the gallery. */
         .fs-swiper, .modal-swiper { overscroll-behavior: none; }
@@ -2237,7 +2244,7 @@ const ModernPortfolio = () => {
       )}
 
       {/* Desktop Navigation - Top Center (Horizontal & Longer) */}
-       <nav className="hidden lg:block fixed top-8 left-1/2 -translate-x-1/2 z-50 w-auto max-w-[calc(100vw-10rem)]">
+       <nav className="site-navigation hidden lg:block fixed top-8 left-1/2 -translate-x-1/2 z-50 w-auto max-w-[calc(100vw-10rem)]">
          <div className="flex w-full items-center justify-center gap-1.5 bg-white/95 dark:bg-gray-900/95 rounded-full px-2.5 py-2 shadow-lg border border-gray-200 dark:border-gray-700 overflow-x-auto scrollbar-hide">
           {navItems.map((item) => {
             const isActive = activeSection === navItemId(item);
@@ -2260,7 +2267,7 @@ const ModernPortfolio = () => {
       </nav>
 
        <a
-         href="/resume/Mark_Crysler_Baddo_RESUME.pdf"
+         href="/resume/Mark_Crysler_Baddo_RESUME.pdf?v=20261104-profile"
          download="Mark_Crysler_Baddo_RESUME.pdf"
          aria-label="Download resume PDF"
          title="Download Resume (PDF)"
@@ -2282,7 +2289,7 @@ const ModernPortfolio = () => {
 
        {viewCount !== null && (
          <div
-           className="fixed bottom-4 right-4 lg:bottom-8 lg:right-10 z-[60] min-h-11 px-4 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-200 shadow-lg flex items-center gap-2 text-xs font-semibold tabular-nums"
+           className="site-view-count fixed bottom-4 right-4 lg:bottom-8 lg:right-10 z-[60] min-h-11 px-4 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-200 shadow-lg flex items-center gap-2 text-xs font-semibold tabular-nums"
            aria-live="polite"
            title="Live portfolio views"
          >
@@ -2299,7 +2306,7 @@ const ModernPortfolio = () => {
           <div className="w-full animate-fade-in-up">
             
             <div className="flex flex-col md:flex-row gap-8 md:gap-12 items-center md:items-start justify-between">
-              <div className="text-center md:text-left">
+              <div className="hero-copy min-w-0 flex-1 text-center md:text-left">
                 <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold tracking-[-0.04em] text-[#111] mb-4 leading-[0.95]">
                   Mark Crysler <br />
                   Baddo.
@@ -2319,7 +2326,7 @@ const ModernPortfolio = () => {
                 </div>
               </div>
 
-              <div className="relative w-52 h-52 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 flex-shrink-0 delay-100 animate-fade-in-up opacity-0">
+              <div className="hero-portrait relative flex-shrink-0 delay-100 animate-fade-in-up opacity-0">
                 <img
                   src="/Portfolio/profile.jpg"
                   alt="Profile"
@@ -2335,7 +2342,7 @@ const ModernPortfolio = () => {
         <section id="projects" className="flex items-center py-8 sm:py-10 lg:py-12 scroll-mt-20 delay-100 animate-fade-in-up opacity-0">
           <div className="w-full">
             <div className="sm:contents">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-4 md:gap-6">
+            <div className="project-section-heading flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-4 md:gap-6">
               <div>
                 <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#111] mb-2 flex items-center gap-2 md:gap-3">
                   <Globe size={24} className="theme-icon md:w-8 md:h-8" />
@@ -2652,7 +2659,7 @@ const ModernPortfolio = () => {
             )
           ) : (
             <div className="relative">
-              <div key={`${activeTab}-${sortOrder}`} className="sm:hidden grid grid-cols-3 gap-3 pb-10 animate-project-grid-in">
+              <div key={`${activeTab}-${sortOrder}`} className="mobile-project-grid sm:hidden grid grid-cols-2 min-[480px]:grid-cols-3 gap-3 pb-10 animate-project-grid-in">
                 {filteredProjects.length > 0 ? filteredProjects.map((project) => {
                   const catColor = categoryColors[project.type];
                   const initials = project.title.split(/\s+/).map((word) => word[0]).join('').slice(0, 2).toUpperCase();
@@ -2836,7 +2843,7 @@ const ModernPortfolio = () => {
               <span className="text-xs md:text-sm font-normal text-gray-400 bg-gray-100 px-2 md:px-3 py-1 rounded-full flex-shrink-0">{certificates.length}</span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4">
+            <div className="certificate-grid grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4">
               {certificates.map((cert, index) => (
                 <div key={index} className="group p-3 sm:p-4 md:p-5 bg-white border border-gray-100 rounded-xl sm:rounded-2xl hover:border-gray-300 hover:shadow-lg transition-all duration-300 flex flex-col">
                   <div className="flex justify-between items-start mb-3">
@@ -2903,22 +2910,19 @@ const ModernPortfolio = () => {
               </h2>
             </div>
 
-          {/* Mobile: Compact 3x3 grid */}
-          <div className="sm:hidden grid grid-cols-3 gap-2">
-            {education.map((edu, index) => (
-              <div key={index} className="aspect-square flex flex-col items-center justify-center p-1.5 bg-white border border-gray-100 rounded-xl text-center">
-                <div className="p-1 bg-gray-50 rounded-lg mb-1">
-                  <Award size={10} />
-                </div>
-                <p className="text-[8px] font-bold text-[#111] leading-tight line-clamp-2">{edu.degree}</p>
-                <p className="text-[7px] text-gray-400 mt-0.5 line-clamp-1">{edu.school}</p>
-                <p className="text-[7px] font-semibold text-gray-500 mt-0.5">{edu.year}</p>
+          {/* Compact, readable cards on phones; full cards below for tablets and desktops. */}
+          <div className="sm:hidden grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
+            {education.map((edu) => (
+              <div key={edu.degree} className="min-w-0 p-3 bg-white border border-gray-100 rounded-xl">
+                <p className="text-xs font-bold text-[#111] leading-snug">{edu.degree}</p>
+                <p className="text-[11px] leading-relaxed text-gray-500 mt-1">{edu.school}</p>
+                <p className="text-[11px] font-semibold text-gray-500 mt-2">{edu.year}</p>
               </div>
             ))}
           </div>
 
           {/* Desktop: Full cards */}
-          <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 lg:gap-6">
+          <div className="hidden sm:grid sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4 lg:gap-6">
             {education.map((edu, index) => (
               <div key={index} className="group p-3 sm:p-4 md:p-6 lg:p-8 bg-white border border-gray-100 rounded-xl sm:rounded-2xl lg:rounded-3xl hover:border-gray-300 hover:shadow-sm transition-all duration-300">
                 <div className="flex justify-between items-start mb-2 sm:mb-3 md:mb-4">
@@ -3168,7 +3172,7 @@ const ModernPortfolio = () => {
             >
             {/* Modal Header with Swiper Coverflow Gallery or Hero Image */}
             {selectedProject.screenshots && selectedProject.screenshots.length > 0 ? (
-              <div className="relative bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 overflow-hidden rounded-t-2xl md:rounded-t-[32px] max-sm:pb-7">
+              <div className="project-gallery-stage relative overflow-hidden rounded-t-2xl md:rounded-t-[32px] max-sm:pb-7">
                 {/* Gallery toggle tabs for projects with showcase */}
                 {selectedProject.showcase && selectedProject.showcase.length > 0 && (
                   <div className="absolute top-3 left-1/2 -translate-x-1/2 max-sm:left-3 max-sm:translate-x-0 z-30 flex gap-1 bg-black/50 backdrop-blur-sm rounded-full p-1">
@@ -3388,6 +3392,7 @@ const ModernPortfolio = () => {
           {/* Reserved header keeps controls clear of the scrolling description. */}
           <div className="absolute top-2 left-4 right-3 z-40 flex h-10 items-center gap-2">
             <span className="min-w-0 mr-auto truncate text-xs sm:text-sm font-semibold" style={{ color: 'var(--page-text)' }}>{selectedProject.title}</span>
+            {viewerThemeToggle}
             <button
               type="button"
               onClick={copyProjectLink}
@@ -3414,7 +3419,7 @@ const ModernPortfolio = () => {
 
       {/* Fullscreen Coverflow + Bottom Sheet Mode */}
       {fullscreenMode && selectedProject && selectedProject.screenshots && (
-        <div className="fixed inset-0 z-[120] flex flex-col bg-[#0a0a0a] overscroll-contain">
+        <div className="fixed inset-0 z-[120] project-fullscreen themed-viewer flex flex-col overscroll-contain">
           {/* Top-left navigation: back to the project dialog + project identity */}
           <div className="absolute top-3 left-3 md:top-5 md:left-6 z-40 flex items-center gap-3 max-w-[55vw] sm:max-w-[60vw]">
             <button
@@ -3429,8 +3434,8 @@ const ModernPortfolio = () => {
             </button>
             {[selectedProject.type, selectedProject.subtitle].filter(Boolean).length > 0 && (
               <div className="hidden sm:block min-w-0">
-                <div className="text-white text-sm font-semibold leading-tight truncate">{selectedProject.title}</div>
-                <div className="text-white/55 text-[10px] font-semibold uppercase tracking-[0.16em] leading-tight truncate">
+                <div className="viewer-title text-sm font-semibold leading-tight truncate">{selectedProject.title}</div>
+                <div className="viewer-muted text-[10px] font-semibold uppercase tracking-[0.16em] leading-tight truncate">
                   {[selectedProject.type, selectedProject.subtitle].filter(Boolean).join(' · ')}
                 </div>
               </div>
@@ -3439,6 +3444,7 @@ const ModernPortfolio = () => {
 
           {/* Top-right toolbar: share + exit */}
           <div className="absolute top-3 right-3 md:top-5 md:right-6 z-40 flex items-center gap-2">
+            {viewerThemeToggle}
             <button
               type="button"
               onClick={copyProjectLink}
@@ -3581,10 +3587,10 @@ const ModernPortfolio = () => {
           {/* Bottom Sheet — tap to expand/collapse */}
           <Motion.div
             ref={sheetRef}
-            className="relative bg-[#0f1520] border-t border-white/10 flex-shrink-0 overflow-hidden"
+            className="viewer-detail-sheet relative border-t flex-shrink-0 overflow-hidden"
             initial={false}
             animate={{
-              height: sheetExpanded ? (typeof window !== 'undefined' && window.innerWidth < 640 ? '45vh' : '70vh') : '120px',
+              height: sheetExpanded ? 'var(--viewer-sheet-height)' : '88px',
             }}
             transition={{
               type: 'spring',
@@ -3599,11 +3605,11 @@ const ModernPortfolio = () => {
               onClick={() => setSheetExpanded((prev) => !prev)}
             >
               <div className={`transition-transform duration-300 ${sheetExpanded ? 'rotate-180' : 'animate-bounce-up'}`}>
-                <svg width="28" height="16" viewBox="0 0 28 16" fill="none" className="mb-1">
-                  <path d="M2 2L14 12L26 2" stroke="rgba(255,255,255,0.35)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <svg width="28" height="16" viewBox="0 0 28 16" fill="none" className="viewer-muted mb-1">
+                  <path d="M2 2L14 12L26 2" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </div>
-              <span className="text-[10px] text-white/30 font-medium tracking-wider uppercase mb-1 select-none">
+              <span className="text-[10px] viewer-muted font-medium tracking-wider uppercase mb-1 select-none">
                 {sheetExpanded ? 'Tap to close' : 'Tap for details'}
               </span>
             </div>
@@ -3613,7 +3619,7 @@ const ModernPortfolio = () => {
               ref={sheetContentRef}
               className="px-6 sm:px-10 md:px-16 pb-8 overflow-y-auto overscroll-contain"
               style={{
-                height: sheetExpanded ? `calc(${typeof window !== 'undefined' && window.innerWidth < 640 ? '45vh' : '70vh'} - 80px)` : '0px',
+                height: sheetExpanded ? 'calc(var(--viewer-sheet-height) - 64px)' : '0px',
                 pointerEvents: sheetExpanded ? 'auto' : 'none',
               }}
               onWheel={(e) => e.stopPropagation()}
@@ -3623,18 +3629,17 @@ const ModernPortfolio = () => {
                 <ProjectMediaCaption
                   project={selectedProject}
                   asset={(galleryTab === 'showcase' ? selectedProject.showcase : selectedProject.screenshots)?.[fullscreenMediaIndex]}
-                  dark
                 />
                 <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
-                  <span className="text-xs md:text-sm font-semibold uppercase tracking-wide text-white/50">
+                  <span className="text-xs md:text-sm font-semibold uppercase tracking-wide viewer-muted">
                     {selectedProject.type}
                   </span>
-                  <span className="text-xs md:text-sm font-semibold text-white/30 uppercase tracking-wide">
+                  <span className="text-xs md:text-sm font-semibold viewer-muted uppercase tracking-wide">
                     · {selectedProject.subtitle}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4 md:mb-6">
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight mr-auto">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold viewer-title tracking-tight mr-auto">
                     {selectedProject.title}
                   </h2>
                   {selectedProject.website && (
@@ -3643,13 +3648,13 @@ const ModernPortfolio = () => {
                     </a>
                   )}
                   {selectedProject.link && (
-                    <a href={selectedProject.link} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 sm:px-4 py-2 text-[11px] sm:text-sm font-semibold text-white hover:bg-white/20 transition-colors">
+                    <a href={selectedProject.link} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1.5 rounded-full viewer-secondary-link border px-3 sm:px-4 py-2 text-[11px] sm:text-sm font-semibold viewer-title transition-colors">
                       View Repository <ArrowUpRight size={14} />
                     </a>
                   )}
                 </div>
-                <p className="project-summary project-summary-dark">{selectedProject.desc}</p>
-                <ProjectDetails project={selectedProject} dark />
+                <p className="project-summary">{selectedProject.desc}</p>
+                <ProjectDetails project={selectedProject} />
               </div>
             </div>
           </Motion.div>
@@ -3670,22 +3675,23 @@ const ModernPortfolio = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="certificate-modal-title"
-            className="relative flex h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b1220] shadow-2xl outline-none sm:rounded-[28px]"
+            className="certificate-viewer themed-viewer relative flex h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border shadow-2xl outline-none sm:rounded-[28px]"
           >
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 px-3 sm:px-4 md:px-6 py-2.5 sm:py-3">
+            <div className="flex shrink-0 items-center justify-between gap-2 viewer-header border-b px-3 sm:px-4 md:px-6 py-2.5 sm:py-3">
               <div className="min-w-0 flex items-center gap-2">
                 <div className="min-w-0">
-                  <h2 id="certificate-modal-title" className="truncate text-xs sm:text-sm md:text-base font-bold text-white">{selectedCertificate.name}</h2>
-                  <p className="truncate text-[10px] sm:text-xs text-white/60">{selectedCertificate.issuer}</p>
+                  <h2 id="certificate-modal-title" className="truncate text-xs sm:text-sm md:text-base font-bold viewer-title">{selectedCertificate.name}</h2>
+                  <p className="truncate text-[10px] sm:text-xs viewer-muted">{selectedCertificate.issuer}</p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                {viewerThemeToggle}
                 {selectedCertificate.pdfFile && (
                   <a
                     href={`/Certificates/${encodeURIComponent(selectedCertificate.pdfFile)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-full bg-white/10 text-white text-[10px] sm:text-xs font-semibold hover:bg-white/20 transition-colors"
+                    className="flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-full viewer-secondary-link text-[10px] sm:text-xs font-semibold transition-colors"
                   >
                     PDF <ArrowUpRight size={11} />
                   </a>
@@ -3693,7 +3699,7 @@ const ModernPortfolio = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedCertificate(null)}
-                  className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white text-black transition-transform hover:scale-105"
+                  className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center viewer-control rounded-full transition-transform hover:scale-105"
                   aria-label="Close certificate preview"
                 >
                   <X size={16} className="sm:w-5 sm:h-5" />
@@ -3701,7 +3707,7 @@ const ModernPortfolio = () => {
               </div>
             </div>
             <div
-              className="relative flex-1 min-h-0 bg-[#080d16] overflow-hidden"
+              className="certificate-stage relative flex-1 min-h-0 overflow-hidden"
               onTouchStart={(e) => { certSwipeX.current = e.touches[0].clientX; }}
               onTouchEnd={(e) => {
                 const dx = e.changedTouches[0].clientX - certSwipeX.current;
@@ -3711,7 +3717,7 @@ const ModernPortfolio = () => {
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); goCertificate(-1); }}
-                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white text-black flex items-center justify-center hover:bg-gray-200 transition-all shadow-lg flex-shrink-0"
+                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 viewer-control rounded-full flex items-center justify-center transition-all shadow-lg flex-shrink-0"
                 aria-label="Previous certificate"
               >
                 <ChevronLeft size={20} />
@@ -3735,7 +3741,7 @@ const ModernPortfolio = () => {
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); goCertificate(1); }}
-                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white text-black flex items-center justify-center hover:bg-gray-200 transition-all shadow-lg flex-shrink-0"
+                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 viewer-control rounded-full flex items-center justify-center transition-all shadow-lg flex-shrink-0"
                 aria-label="Next certificate"
               >
                 <ChevronRight size={20} />

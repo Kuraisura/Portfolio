@@ -295,7 +295,7 @@ html.theme-changing #root {
 
 }
 
-body[data-theme='dark'] .bg-white,
+body[data-theme='dark'] .bg-white:not(.dark\:text-gray-900),
 body[data-theme='dark'] .bg-white\/90,
 body[data-theme='dark'] .bg-white\/95 {
   background-color: var(--surface) !important;
@@ -501,4 +501,100 @@ body:not([data-theme='dark']) .social-button:hover::before,
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* Viewer surfaces inherit the same palette as the page in either theme. */
+.themed-viewer { background: var(--surface); color: var(--page-text); border-color: var(--border); }
+.project-fullscreen { background: var(--page-bg); }
+.viewer-title { color: var(--page-text); }
+.viewer-muted { color: var(--muted-text); }
+.viewer-header, .viewer-detail-sheet { background: var(--surface); border-color: var(--border); }
+.certificate-stage { background: var(--surface-muted); }
+.viewer-control, .viewer-secondary-link {
+  color: var(--page-text);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+.viewer-control:hover, .viewer-secondary-link:hover { background: var(--surface-muted); }
+.viewer-theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 9999px; }
+.viewer-control:focus-visible, .viewer-secondary-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.project-dialog-frame .gal-control:not(.is-copied), .project-fullscreen .gal-control:not(.is-copied) {
+  background: var(--surface-subtle); color: var(--page-text); border-color: var(--border); box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+.project-dialog-frame .gal-control:focus-visible, .project-fullscreen .gal-control:focus-visible { outline-color: var(--accent); }
+body[data-theme='dark'] .text-black { color: var(--page-text); }
+body[data-theme='dark'] .text-gray-800,
+body[data-theme='dark'] .text-gray-900 { color: var(--page-text); }
+
+/* Change control backgrounds and labels together, without an unreadable intermediate state. */
+html.theme-changing :is(.gal-control, .viewer-control, .viewer-secondary-link) { transition: none; }
+
+.project-gallery-stage { background: var(--surface-muted); }
+.project-dialog-frame .coverflow-btn,
+.project-fullscreen .coverflow-btn {
+  background: var(--surface); color: var(--page-text); border-color: var(--border);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+.project-dialog-frame .coverflow-btn:hover,
+.project-fullscreen .coverflow-btn:hover { background: var(--surface-subtle); border-color: var(--muted-text); }
+.project-gallery-stage .coverflow-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Responsive layout: readable content and viewport-bounded viewers. */
+main { min-width: 0; }
+main :is(p, dd, li, h1, h2, h3, h4) { overflow-wrap: anywhere; }
+main :is(input, textarea, select) { max-width: 100%; min-width: 0; }
+.hero-portrait { width: clamp(13rem, 28vw, 24rem); height: auto; aspect-ratio: 1; }
+.hero-copy h1 { font-size: clamp(2.25rem, 6.1vw, 6rem); }
+.project-details-facts > div, .project-details-intro > section { min-width: 0; }
+.project-dialog-frame { max-height: calc(100dvh - 1.5rem); }
+.project-dialog-scroll { max-height: min(calc(90dvh - 3.5rem), calc(100dvh - 5rem)); }
+.project-gallery-stage .modal-swiper { height: clamp(180px, 48dvh, 460px); }
+.project-gallery-stage .modal-swiper-slide { height: 100%; }
+.project-gallery-stage .modal-swiper-slide :is(img, video) { max-height: 100%; object-fit: contain; }
+.project-fullscreen { --viewer-sheet-height: 65dvh; }
+.project-fullscreen .fs-swiper { padding-top: 64px; padding-bottom: 36px; }
+.project-fullscreen .fs-swiper-slide { height: 100%; min-height: 0; }
+.project-fullscreen .fs-swiper-slide :is(img, video),
+.project-fullscreen .fs-swiper-slide.is-landscape :is(img, video) { height: 100%; max-height: 100%; object-fit: contain; }
+.project-fullscreen .viewer-detail-sheet { min-height: 0; }
+.certificate-viewer { max-height: calc(100dvh - 1.5rem); }
+.certificate-viewer .viewer-header > :first-child { flex: 1; min-width: 0; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .site-navigation { left: 1.5rem; right: 14rem; max-width: none; transform: none; }
+  .site-navigation button { padding-inline: 0.55rem; font-size: 0.75rem; }
+}
+@media (max-width: 639px) {
+  .project-fullscreen { --viewer-sheet-height: 55dvh; }
+  .project-fullscreen .fs-swiper-slide { height: 100% !important; padding: 0 8vw 20px; }
+  .project-fullscreen .fs-swiper-slide.is-landscape img { height: 100%; max-height: 100%; }
+  .project-dialog-scroll { max-height: calc(94dvh - 3.5rem); }
+  .project-details-facts { gap: 0.5rem; }
+  .project-details-build li { grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.5rem; }
+  .project-summary { font-size: 0.9375rem; line-height: 1.6; }
+  .social-button { padding: 0.75rem 1rem; font-size: 0.875rem; }
+}
+@media (max-height: 500px) {
+  .project-dialog-frame { max-height: calc(100dvh - 1rem); }
+  .project-dialog-scroll { max-height: calc(100dvh - 4.5rem); }
+  .project-gallery-stage .modal-swiper { height: clamp(140px, 48dvh, 220px); }
+  .project-fullscreen { --viewer-sheet-height: 62dvh; }
+  .project-fullscreen .fs-swiper { padding-top: 52px; padding-bottom: 24px; }
+  .certificate-viewer { height: calc(100dvh - 1rem); max-height: calc(100dvh - 1rem); }
+  .certificate-viewer .viewer-header { padding-block: 0.375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+.project-section-heading > div:first-child { flex-shrink: 0; }
+.project-section-heading > div:last-child { min-width: 0; }
+@media (min-width: 768px) { .project-section-heading > div:last-child { flex: 1; } }
+@media (max-width: 639px) {
+  .site-view-count { bottom: 1rem; }
+}
+
+/* Keep the view count clear of page controls at every viewport size. */
+.site-view-count { position: absolute; }
+@media (max-width: 639px) {
+  main :is(input, textarea, select) { font-size: 1rem; }
 }

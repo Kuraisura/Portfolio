@@ -1,9 +1,9 @@
-// Applies the saved theme before the first paint. This lives in its own file
-// (instead of an inline script) because the site's CSP only allows script-src 'self'.
+// Apply one explicit theme before first paint, including native form controls.
 try {
-  if (window.localStorage.getItem('portfolio-theme') === 'dark') {
-    document.documentElement.dataset.theme = 'dark';
-  }
+  const theme = window.localStorage.getItem('portfolio-theme') === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
 } catch {
-  /* storage blocked — keep the light background */
+  document.documentElement.dataset.theme = 'light';
+  document.documentElement.style.colorScheme = 'light';
 }
