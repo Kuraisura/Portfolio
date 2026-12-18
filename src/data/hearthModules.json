@@ -1,0 +1,87 @@
+[
+  {
+    "title": "Home",
+    "description": "The next plan sits above a shortcut to chat. Both partners can pick up where they left off without opening the full calendar.",
+    "asset": "/Portfolio/Hearth/home.webp"
+  },
+  {
+    "title": "Chat",
+    "description": "Messages, reactions and finished calls share one timeline, so the conversation keeps its context after a call.",
+    "asset": "/Portfolio/Hearth/chat.webp"
+  },
+  {
+    "title": "Attachments",
+    "description": "One tray groups photos, voice notes, links, GIFs and original stickers. Each option opens its own selection or recording flow.",
+    "asset": "/Portfolio/Hearth/attachments.webp"
+  },
+  {
+    "title": "Calls",
+    "description": "The call summary shows elapsed time and links back to the matching entry in chat.",
+    "asset": "/Portfolio/Hearth/calls.webp"
+  },
+  {
+    "title": "Map",
+    "description": "Location sharing starts off. Each person chooses how precisely to share and when sharing expires.",
+    "asset": "/Portfolio/Hearth/map.webp"
+  },
+  {
+    "title": "Together",
+    "description": "Partners can start a live room, connect a computer for screen sharing or open their music library.",
+    "asset": "/Portfolio/Hearth/together.webp"
+  },
+  {
+    "title": "Screen sharing",
+    "description": "The room identifies the source and keeps the stop button in view while a screen is live.",
+    "asset": "/Portfolio/Hearth/screen-sharing.webp"
+  },
+  {
+    "title": "Music",
+    "description": "Local audio plays on one device. Saving a Spotify link gives both partners access to the track in their own player.",
+    "asset": "/Portfolio/Hearth/music.webp"
+  },
+  {
+    "title": "Plans",
+    "description": "A shared bucket list tracks progress separately from assigned tasks. An idea can stay undated until both people settle on a day.",
+    "asset": "/Portfolio/Hearth/plans.webp"
+  },
+  {
+    "title": "Welcome",
+    "description": "The opening screen gives new and returning users separate paths to account creation and sign-in.",
+    "asset": "/Portfolio/Hearth/welcome.webp"
+  },
+  {
+    "title": "Account recovery",
+    "description": "The inbox prompt explains the reset process without revealing whether an email address has an account.",
+    "asset": "/Portfolio/Hearth/account-recovery.webp"
+  },
+  {
+    "title": "Partner pairing",
+    "description": "An invitation shows who sent it before the recipient joins. Pairing leaves location sharing off for both people.",
+    "asset": "/Portfolio/Hearth/partner-pairing.webp"
+  },
+  {
+    "title": "Profile",
+    "description": "The profile previews the photo, display name and short bio that the other person sees.",
+    "asset": "/Portfolio/Hearth/profile.webp"
+  },
+  {
+    "title": "Settings",
+    "description": "Account, partner and device controls are grouped separately from personal preferences.",
+    "asset": "/Portfolio/Hearth/settings.webp"
+  },
+  {
+    "title": "Appearance",
+    "description": "Theme, background and motion settings let each person adjust how much illustration and animation they see.",
+    "asset": "/Portfolio/Hearth/appearance.webp"
+  },
+  {
+    "title": "Notifications",
+    "description": "Separate switches let each partner choose which messages, invitations and reminders trigger alerts.",
+    "asset": "/Portfolio/Hearth/notifications.webp"
+  },
+  {
+    "title": "Privacy and location",
+    "description": "Sharing status appears alongside microphone and camera permissions, with a shortcut to system settings.",
+    "asset": "/Portfolio/Hearth/privacy-and-location.webp"
+  }
+]

@@ -1,19 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { projects } from './data/projects';
-import ProjectDetails from './components/ProjectDetails';
-import ProjectMediaCaption from './components/ProjectMediaCaption';
-import { findProjectMedia } from './utils/projectMedia';
+import ProjectViewer from './components/ProjectViewer';
+import ConsoleControls from './components/ConsoleControls';
+import ProjectConsole, { ConsoleNav } from './components/ProjectConsole';
+import Startup from './components/Startup';
+import { useConsoleAudio } from './utils/useConsoleAudio';
 import ReactPlayer from 'react-player';
 import { SiTiktok, SiTryhackme } from 'react-icons/si';
-import Lenis from 'lenis';
+import { destinations, resolveScreen } from './data/destinations';
+import { ScreenStage, SkillsScreen, TimelineScreen } from './components/Screens';
 import { createClient } from '@supabase/supabase-js';
 import { Filter } from 'bad-words';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { EffectCoverflow, Zoom } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/effect-coverflow';
-import 'swiper/css/zoom';
-import { motion as Motion } from 'motion/react';
+import { MotionConfig, useReducedMotion } from 'motion/react';
 import { 
   ArrowUpRight, 
   Github, 
@@ -23,10 +21,7 @@ import {
   Mail, 
   CheckCircle2, 
   X,
-  Zap,
-  Globe,
-  GraduationCap,
-  Award,
+  Trophy,
   Send,
   AlertCircle,
   Phone,
@@ -34,14 +29,7 @@ import {
   Moon,
   ChevronLeft,
   ChevronRight,
-  Link2,
-  ArrowDownNarrowWide,
-  ArrowDownWideNarrow,
-  GalleryHorizontalEnd,
-  Grid3X3,
   Eye,
-  Briefcase,
-  FileDown
 } from 'lucide-react';
 
 const supabase = createClient(
@@ -50,8 +38,6 @@ const supabase = createClient(
 );
 
 const badWordsFilter = new Filter();
-const isVideoMedia = (src = '') => /\.(?:mp4|webm|mov)(?:[?#].*)?$/i.test(src);
-
 function ViewOnlyVideo({ src, onReady }) {
   const playerRef = React.useRef(null);
   const securePlayer = () => {
@@ -121,21 +107,6 @@ const PROJECT_THUMBNAILS = Object.freeze({
   'YT Converter': '/Portfolio/OfficialThumbnails/optimized/YTConverter.webp'
 });
 
-const DESKTOP_CAROUSEL_THUMBNAILS = Object.freeze({
-  'STIRAMS Web': '/Portfolio/OfficialThumbnails/optimized/carousel-STIRAMSWeb.webp',
-  Raiko: '/Portfolio/OfficialThumbnails/optimized/carousel-Raiko.webp',
-  'YT Converter': '/Portfolio/OfficialThumbnails/optimized/carousel-YTConverter.webp',
-  Wiz: '/Portfolio/OfficialThumbnails/optimized/carousel-Wiz.webp',
-  Musikk: '/Portfolio/OfficialThumbnails/optimized/carousel-Musikk.webp',
-  'RN Ready': '/Portfolio/OfficialThumbnails/optimized/carousel-RNReady.webp',
-  SeismicWatch: '/Portfolio/OfficialThumbnails/optimized/carousel-SeismicWatch.webp',
-  'STIRAMS WPF': '/Portfolio/OfficialThumbnails/optimized/carousel-STIRAMSWPF.webp',
-  STITimer: '/Portfolio/OfficialThumbnails/optimized/carousel-STITimer.webp',
-  'St. Benedict Hospital Management System': '/Portfolio/OfficialThumbnails/optimized/carousel-StBenedict.webp',
-  'Pet Haven': '/Portfolio/OfficialThumbnails/optimized/carousel-PetHaven.webp',
-  'Silid 1201': '/Portfolio/OfficialThumbnails/optimized/carousel-Silid1201.webp'
-});
-
 const getProjectArtwork = (project) => project.logo || PROJECT_THUMBNAILS[project.title] || project.screenshots?.[0] || project.image;
 
 // Stable slug used by shareable deep links: https://kuraisler.xyz/projects/wiz
@@ -166,1338 +137,35 @@ const absoluteSiteUrl = (path) => {
   if (/^https?:\/\//i.test(path)) return path;
   return `${window.location.origin}${path.startsWith('/') ? '' : '/'}${path}`;
 };
-const getDesktopCarouselArtwork = (project) => DESKTOP_CAROUSEL_THUMBNAILS[project.title] || getProjectArtwork(project);
-
-function ProjectArtwork({ project, src = getProjectArtwork(project), className = '', eager = false, compact = false }) {
-  if (!src) return <div className={`w-full h-full bg-gradient-to-br ${project.gradient}`} />;
-
-  return (
-    <div className={`project-artwork ${compact ? 'project-artwork--compact' : ''} ${className}`}>
-      <img
-        src={src}
-        alt=""
-        aria-hidden="true"
-        className="project-artwork-mirror"
-        decoding="async"
-        draggable={false}
-      />
-      <img
-        src={src}
-        alt={`${project.title} project thumbnail`}
-        className="project-artwork-main"
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-        draggable={false}
-      />
-    </div>
-  );
-}
-
-function DraggableRow({ category, projects, catColor, reverse, onSelect, externalPaused }) {
-  const scrollRef = React.useRef(null);
-  const dragging = React.useRef(false);
-  const startX = React.useRef(0);
-  const scrollLeftStart = React.useRef(0);
-  const lastX = React.useRef(0);
-  const velocity = React.useRef(0);
-  const lastTime = React.useRef(0);
-  const didDrag = React.useRef(false);
-  const momentumRaf = React.useRef(null);
-  const autoRaf = React.useRef(null);
-  const hovered = React.useRef(false);
-  const pointerCaptureTarget = React.useRef(null);
-  const speedDirection = reverse ? 1 : -1;
-  const CARD_W = 320;
-  const setWidth = React.useMemo(() => projects.length * CARD_W, [projects.length]);
-
-  // Run autoplay only while this row is near the viewport. Updating six hidden
-  // scroll containers every display frame was the largest dashboard cost.
-  React.useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    let alive = true;
-    let visible = false;
-    let lastFrame = 0;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (speedDirection < 0 && el.scrollLeft <= 0) el.scrollLeft = setWidth;
-
-    const tick = (now) => {
-      autoRaf.current = null;
-      if (!alive || !visible || document.visibilityState === 'hidden') return;
-      if (now - lastFrame >= 32 && !dragging.current && !momentumRaf.current && !externalPaused) {
-        const frameScale = lastFrame ? Math.min(2.5, (now - lastFrame) / 16.67) : 1;
-        const speed = speedDirection * (hovered.current ? 0.12 : 0.46) * frameScale;
-        el.scrollLeft += speed;
-        if (speedDirection < 0 && el.scrollLeft <= 0) el.scrollLeft += setWidth;
-        else if (speedDirection > 0 && el.scrollLeft >= setWidth) el.scrollLeft -= setWidth;
-        lastFrame = now;
-      }
-      autoRaf.current = requestAnimationFrame(tick);
-    };
-
-    const start = () => {
-      if (!reduceMotion && visible && document.visibilityState === 'visible' && !autoRaf.current) {
-        lastFrame = performance.now();
-        autoRaf.current = requestAnimationFrame(tick);
-      }
-    };
-    const stop = () => {
-      if (autoRaf.current) cancelAnimationFrame(autoRaf.current);
-      autoRaf.current = null;
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) start();
-      else stop();
-    }, { rootMargin: '160px 0px', threshold: 0 });
-    const onVisibilityChange = () => document.visibilityState === 'visible' ? start() : stop();
-    observer.observe(el);
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => {
-      alive = false;
-      stop();
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
-  }, [projects.length, setWidth, speedDirection, externalPaused]);
-
-  // Cancel momentum when externally paused or dragging starts
-  React.useEffect(() => {
-    if ((externalPaused || dragging.current) && momentumRaf.current) {
-      cancelAnimationFrame(momentumRaf.current);
-      momentumRaf.current = null;
-    }
-    // A modal can open while the pointer is over a row. In that case no new
-    // mouseenter event fires after close, so clear the stale hover pause here.
-  }, [externalPaused]);
-
-  const onDown = (e) => {
-    // Cancel any in-flight momentum
-    if (momentumRaf.current) {
-      cancelAnimationFrame(momentumRaf.current);
-      momentumRaf.current = null;
-    }
-    dragging.current = true;
-    didDrag.current = false;
-    startX.current = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
-    scrollLeftStart.current = scrollRef.current.scrollLeft;
-    lastX.current = startX.current;
-    lastTime.current = performance.now();
-    velocity.current = 0;
-    scrollRef.current.style.cursor = 'grabbing';
-    // Capture on the card that was actually pressed. Capturing on the row
-    // retargets the synthetic click to the scroller and makes cards feel
-    // randomly unclickable after autoplay has moved them.
-    const card = e.target.closest?.('[data-carousel-card]') || e.currentTarget;
-    pointerCaptureTarget.current = card;
-    card.setPointerCapture?.(e.pointerId);
+const readCurrentView = () => {
+  const route = readProjectRoute();
+  const project = route?.slug && projects.find(p => projectSlug(p.title) === route.slug);
+  return {
+    section: route ? 'projects' : resolveScreen(window.location.hash.slice(1)),
+    project: project || null,
+    fullscreen: Boolean(project && route.fullscreen)
   };
-
-  const onMove = (e) => {
-    if (!dragging.current) return;
-    const x = e.clientX ?? 0;
-    const now = performance.now();
-    const dt = Math.max(1, now - lastTime.current);
-    if (dt > 0) velocity.current = Math.max(-28, Math.min(28, (x - lastX.current) / dt * 16));
-    lastX.current = x;
-    lastTime.current = now;
-    if (Math.abs(startX.current - x) > 5) didDrag.current = true;
-    scrollRef.current.scrollLeft = scrollLeftStart.current + (startX.current - x);
-    if (scrollRef.current.scrollLeft <= 0) {
-      scrollRef.current.scrollLeft += setWidth;
-      scrollLeftStart.current += setWidth;
-    } else if (scrollRef.current.scrollLeft >= setWidth) {
-      scrollRef.current.scrollLeft -= setWidth;
-      scrollLeftStart.current -= setWidth;
-    }
-  };
-
-  const onUp = (e) => {
-    if (!dragging.current) return;
-    dragging.current = false;
-    scrollRef.current.style.cursor = 'grab';
-    let vel = velocity.current;
-    const wrap = () => {
-      if (!scrollRef.current) return;
-      const sl = scrollRef.current.scrollLeft;
-      if (sl <= 0) scrollRef.current.scrollLeft += setWidth;
-      else if (sl >= setWidth) scrollRef.current.scrollLeft -= setWidth;
-    };
-    const decay = () => {
-      if (Math.abs(vel) < 0.3 || !scrollRef.current || dragging.current) {
-        momentumRaf.current = null;
-        return;
-      }
-      scrollRef.current.scrollLeft -= vel;
-      wrap();
-      vel *= 0.965;
-      momentumRaf.current = requestAnimationFrame(decay);
-    };
-    if (Math.abs(vel) > 1) momentumRaf.current = requestAnimationFrame(decay);
-    const captureTarget = pointerCaptureTarget.current;
-    if (e?.pointerId != null && captureTarget?.hasPointerCapture?.(e.pointerId)) {
-      captureTarget.releasePointerCapture(e.pointerId);
-    }
-    pointerCaptureTarget.current = null;
-  };
-
-  // Three sets cover wide desktop viewports without the former five-set DOM and
-  // image-paint cost. Single-project groups use the static path below.
-  const repeatedProjects = React.useMemo(
-    () => Array.from({ length: 3 }, () => projects).flat(),
-    [projects]
-  );
-  // Even a one-project category remains draggable so every category follows
-  // the same infinite-carousel interaction.
-  const isSingle = projects.length === 1;
-
-  return (
-    <div className="carousel-row-shell mb-10 last:mb-0">
-      <div className="flex items-center gap-3 mb-5">
-        <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={catColor ? { backgroundColor: catColor.bg } : undefined}></span>
-        <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500">{category}</h3>
-        <span className="text-xs text-gray-400 font-medium">{projects.length} project{projects.length !== 1 ? 's' : ''}</span>
-      </div>
-
-      {isSingle ? (
-        <button type="button" onClick={() => onSelect(projects[0])} className="block w-[300px] h-[200px] cursor-pointer text-left">
-          <div className="relative w-full h-full rounded-2xl overflow-hidden border border-gray-100">
-            <ProjectArtwork project={projects[0]} src={getDesktopCarouselArtwork(projects[0])} compact />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex items-end p-5">
-              <div>
-                <h4 className="text-white text-lg font-bold tracking-tight mb-0.5 drop-shadow-lg">{projects[0].title}</h4>
-                <p className="text-white text-[10px] font-semibold uppercase tracking-wider">{projects[0].date}</p>
-              </div>
-            </div>
-          </div>
-        </button>
-      ) : (
-      <div
-        className="overflow-hidden"
-      >
-        <div
-          ref={scrollRef}
-          className="flex gap-5 overflow-x-auto scrollbar-hide"
-          style={{ cursor: 'grab', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehaviorInline: 'contain' }}
-          onPointerEnter={() => { hovered.current = true; }}
-          onPointerLeave={() => { hovered.current = false; }}
-          onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
-        >
-          {repeatedProjects.map((project, i) => (
-            <button
-              type="button"
-              data-carousel-card
-              key={`${project.id}-${i}`}
-              onClick={() => { if (!didDrag.current) onSelect(project); }}
-              className="flex-shrink-0 w-[300px] h-[200px] cursor-pointer text-left group"
-              aria-label={`View ${project.title}`}
-            >
-              <div className={`relative w-full h-full rounded-2xl overflow-hidden border border-gray-100 bg-gradient-to-br ${project.gradient}`}>
-                <ProjectArtwork project={project} src={getDesktopCarouselArtwork(project)} compact />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex items-end p-5">
-                  <div>
-                    <h4 className="text-white text-lg font-bold tracking-tight mb-0.5 drop-shadow-lg">{project.title}</h4>
-                    <p className="text-white text-[10px] font-semibold uppercase tracking-wider">{project.date}</p>
-                  </div>
-                </div>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-      )}
-    </div>
-  );
-}
-
-function SwipableCarousel({ items, onSelect, reverse, externalPaused, cardWidth = 300, cardHeight = 200, renderCard, gap = 20 }) {
-  const scrollRef = React.useRef(null);
-  const dragging = React.useRef(false);
-  const startX = React.useRef(0);
-  const scrollLeftStart = React.useRef(0);
-  const lastX = React.useRef(0);
-  const velocity = React.useRef(0);
-  const lastTime = React.useRef(0);
-  const didDrag = React.useRef(false);
-  const momentumRaf = React.useRef(null);
-  const autoRaf = React.useRef(null);
-  const hovered = React.useRef(false);
-  const pointerCaptureTarget = React.useRef(null);
-  const speedDirection = reverse ? 1 : -1;
-  const setWidth = React.useMemo(() => items.length * (cardWidth + gap), [items.length, cardWidth, gap]);
-
-  React.useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    let alive = true;
-    let visible = false;
-    let lastFrame = 0;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (speedDirection < 0 && el.scrollLeft <= 0) el.scrollLeft = setWidth;
-
-    const tick = (now) => {
-      autoRaf.current = null;
-      if (!alive || !visible || document.visibilityState === 'hidden') return;
-      if (now - lastFrame >= 32 && !dragging.current && !momentumRaf.current && !externalPaused) {
-        const frameScale = lastFrame ? Math.min(2.5, (now - lastFrame) / 16.67) : 1;
-        const speed = speedDirection * (hovered.current ? 0.12 : 0.46) * frameScale;
-        el.scrollLeft += speed;
-        if (speedDirection < 0 && el.scrollLeft <= 0) el.scrollLeft += setWidth;
-        else if (speedDirection > 0 && el.scrollLeft >= setWidth) el.scrollLeft -= setWidth;
-        lastFrame = now;
-      }
-      autoRaf.current = requestAnimationFrame(tick);
-    };
-
-    const start = () => {
-      if (!reduceMotion && visible && document.visibilityState === 'visible' && !autoRaf.current) {
-        lastFrame = performance.now();
-        autoRaf.current = requestAnimationFrame(tick);
-      }
-    };
-    const stop = () => {
-      if (autoRaf.current) cancelAnimationFrame(autoRaf.current);
-      autoRaf.current = null;
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) start();
-      else stop();
-    }, { rootMargin: '160px 0px', threshold: 0 });
-    const onVisibilityChange = () => document.visibilityState === 'visible' ? start() : stop();
-    observer.observe(el);
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => {
-      alive = false;
-      stop();
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
-  }, [items.length, setWidth, speedDirection, externalPaused]);
-
-  React.useEffect(() => {
-    if ((externalPaused || dragging.current) && momentumRaf.current) {
-      cancelAnimationFrame(momentumRaf.current);
-      momentumRaf.current = null;
-    }
-  }, [externalPaused]);
-
-  const onDown = (e) => {
-    if (momentumRaf.current) {
-      cancelAnimationFrame(momentumRaf.current);
-      momentumRaf.current = null;
-    }
-    dragging.current = true;
-    didDrag.current = false;
-    startX.current = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
-    scrollLeftStart.current = scrollRef.current.scrollLeft;
-    lastX.current = startX.current;
-    lastTime.current = performance.now();
-    velocity.current = 0;
-    scrollRef.current.style.cursor = 'grabbing';
-    const card = e.target.closest?.('[data-carousel-card]') || e.currentTarget;
-    pointerCaptureTarget.current = card;
-    card.setPointerCapture?.(e.pointerId);
-  };
-
-  const onMove = (e) => {
-    if (!dragging.current) return;
-    const x = e.clientX ?? 0;
-    const now = performance.now();
-    const dt = Math.max(1, now - lastTime.current);
-    if (dt > 0) velocity.current = Math.max(-28, Math.min(28, (x - lastX.current) / dt * 16));
-    lastX.current = x;
-    lastTime.current = now;
-    if (Math.abs(startX.current - x) > 5) didDrag.current = true;
-    scrollRef.current.scrollLeft = scrollLeftStart.current + (startX.current - x);
-    if (scrollRef.current.scrollLeft <= 0) {
-      scrollRef.current.scrollLeft += setWidth;
-      scrollLeftStart.current += setWidth;
-    } else if (scrollRef.current.scrollLeft >= setWidth) {
-      scrollRef.current.scrollLeft -= setWidth;
-      scrollLeftStart.current -= setWidth;
-    }
-  };
-
-  const onUp = (e) => {
-    if (!dragging.current) return;
-    dragging.current = false;
-    scrollRef.current.style.cursor = 'grab';
-    let vel = velocity.current;
-    const wrap = () => {
-      if (!scrollRef.current) return;
-      const sl = scrollRef.current.scrollLeft;
-      if (sl <= 0) scrollRef.current.scrollLeft += setWidth;
-      else if (sl >= setWidth) scrollRef.current.scrollLeft -= setWidth;
-    };
-    const decay = () => {
-      if (Math.abs(vel) < 0.3 || !scrollRef.current || dragging.current) {
-        momentumRaf.current = null;
-        return;
-      }
-      scrollRef.current.scrollLeft -= vel;
-      wrap();
-      vel *= 0.965;
-      momentumRaf.current = requestAnimationFrame(decay);
-    };
-    if (Math.abs(vel) > 1) momentumRaf.current = requestAnimationFrame(decay);
-    const captureTarget = pointerCaptureTarget.current;
-    if (e?.pointerId != null && captureTarget?.hasPointerCapture?.(e.pointerId)) {
-      captureTarget.releasePointerCapture(e.pointerId);
-    }
-    pointerCaptureTarget.current = null;
-  };
-
-  const repeatedItems = React.useMemo(
-    () => Array.from({ length: 3 }, () => items).flat(),
-    [items]
-  );
-
-  return (
-    <div
-      ref={scrollRef}
-      className="flex overflow-x-auto scrollbar-hide"
-      style={{ cursor: 'grab', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehaviorInline: 'contain', gap: `${gap}px` }}
-      onPointerEnter={() => { hovered.current = true; }}
-      onPointerLeave={() => { hovered.current = false; }}
-      onPointerDown={onDown}
-      onPointerMove={onMove}
-      onPointerUp={onUp}
-      onPointerCancel={onUp}
-    >
-      {repeatedItems.map((item, i) => (
-        <button
-          type="button"
-          data-carousel-card
-          key={i}
-          onClick={() => { if (!didDrag.current) onSelect(item); }}
-          className="flex-shrink-0 cursor-pointer text-left"
-          style={{ width: cardWidth, height: cardHeight }}
-        >
-          {renderCard(item)}
-        </button>
-      ))}
-    </div>
-  );
-}
+};
 
 const ModernPortfolio = () => {
+  const [initialView] = useState(readCurrentView);
   const getInitialTheme = () => {
     let savedTheme = null;
     try { savedTheme = window.localStorage.getItem('portfolio-theme'); } catch { /* storage can be blocked on mobile */ }
     if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme;
-    return 'light';
+    return 'dark';
   };
-  const [activeTab, setActiveTab] = useState('featured');
-  const [clickedTab, setClickedTab] = useState(null);
+  const [activeTab, setActiveTab] = useState('all');
   const [sortOrder, setSortOrder] = useState('newest'); // 'newest' | 'oldest'
-  const [projectViewMode, setProjectViewMode] = useState('carousel'); // desktop: 'carousel' | 'grid'
-  const [currentSlide, setCurrentSlide] = useState(1);
-  const [isDragging, setIsDragging] = useState(false);
-  const [hasMovedEnough, setHasMovedEnough] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollStart, setScrollStart] = useState(1);
-  const [enableTransition, setEnableTransition] = useState(true);
   const [theme, setTheme] = useState(getInitialTheme);
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [coverflowIndex, setCoverflowIndex] = useState(0);
-  const [modalMediaIndex, setModalMediaIndex] = useState(0);
-  const [fullscreenMediaIndex, setFullscreenMediaIndex] = useState(0);
-  const [fullscreenMode, setFullscreenMode] = useState(false);
-  const [sheetExpanded, setSheetExpanded] = useState(false);
-  const [galleryTab, setGalleryTab] = useState('screenshots'); // 'screenshots' | 'showcase'
-  const fullscreenSwiperRef = React.useRef(null);
-  const modalSwiperRef = React.useRef(null);
+  const [consoleId, setConsoleId] = useState(initialView.project?.id ?? null);
+  const [selectedProject, setSelectedProject] = useState(initialView.project);
+  const [mediaIndex, setMediaIndex] = useState(0);
+  const [fullscreenMode, setFullscreenMode] = useState(initialView.fullscreen);
   const [selectedCertificate, setSelectedCertificate] = useState(null);
   const certSwipeX = React.useRef(0);
 
-  const goCertificate = (dir) => {
-    setSelectedCertificate((cur) => {
-      if (!cur) return cur;
-      const idx = certificates.findIndex(c => c.id === cur.id);
-      return certificates[(idx + dir + certificates.length) % certificates.length];
-    });
-  };
-  const [showDevtoolsEasterEgg, setShowDevtoolsEasterEgg] = useState(false);
-  const [activeSection, setActiveSection] = useState('about');
-  const [viewCount, setViewCount] = useState(null);
-  const dragRef = React.useRef(null);
-  const lenisRef = React.useRef(null);
-  const projectModalRef = React.useRef(null);
-  const certificateModalRef = React.useRef(null);
-  const navScrollActiveRef = React.useRef(false);
-  const navigationTargetRef = React.useRef(null);
-  const reducedMotionRef = React.useRef(false);
-
-  const [formErrors, setFormErrors] = useState({});
-  const [formStatus, setFormStatus] = useState('idle'); // idle, submitting, success
-  const [formError, setFormError] = useState(''); // server / network failure banner
-  const [selfEmailWarning, setSelfEmailWarning] = useState(null);
-  const [nameGibberish, setNameGibberish] = useState(false);
-  const [emailGibberish, setEmailGibberish] = useState(false);
-  const [noteGibberish, setNoteGibberish] = useState(false);
-  const SELF_EMAIL_WARNINGS = {
-    'kuraisler.dev@gmail.com': { text: 'What do you think your doing buckaroo?' },
-    'kuraisler@gmail.com': { text: "That's my email too, can you stop already", big: true }
-  };
-  const DEVICE_RATE_WINDOW_MS = 60 * 60 * 1000;
-  const looksGibberish = (value, consonantRun = 4) => {
-    const t = String(value || '').trim().toLowerCase();
-    if (t.length < 6) return false;
-    if (/([a-z])\1{5,}/.test(t)) return true;
-    const repeatedUnit = (s) => /^(.{1,5}?)\1{2,}$/.test(s);
-    if (repeatedUnit(t.replace(/\s+/g, ''))) return true;
-    if (new Set(t.replace(/\s+/g, '')).size <= 2) return true;
-    const localPart = t.split('@')[0];
-    if (localPart !== t && repeatedUnit(localPart)) return true;
-    if (/\s/.test(t)) return false;
-    if (/q[bdfghjklmnpqrstvwxz]/.test(t)) return true;
-    return new RegExp(`[bcdfghjklmnpqrstvwxz]{${consonantRun},}`).test(t);
-  };
-  const nameRef = React.useRef(null);
-  const emailRef = React.useRef(null);
-  const noteRef = React.useRef(null);
-  const honeypotRef = React.useRef(null);
-  const [linkCopied, setLinkCopied] = useState(false);
-  const selectedProjectRef = React.useRef(null);
-  const routeSyncReadyRef = React.useRef(false);
-  selectedProjectRef.current = selectedProject;
-
-  // Gallery bookkeeping. The slide counter and "is the user dragging" flag live
-  // in refs instead of state, so swiping never triggers a re-render of the whole
-  // portfolio mid-gesture (that re-render was the stutter on mobile).
-  const modalCounterRef = React.useRef(null);
-  const fullscreenCounterRef = React.useRef(null);
-  const modalDraggingRef = React.useRef(false);
-  const modalUpdatePendingRef = React.useRef(false);
-  const fsDraggingRef = React.useRef(false);
-  const fsUpdatePendingRef = React.useRef(false);
-
-  const writeSlideCounter = (ref, index, total) => {
-    const el = ref.current;
-    if (el) el.textContent = `${Math.max(0, Number(index) || 0) + 1} / ${total}`;
-  };
-
-  const runSwiperUpdate = (kind) => {
-    const isModal = kind === 'modal';
-    const swiper = isModal ? modalSwiperRef.current : fullscreenSwiperRef.current;
-    if (!swiper || swiper.destroyed) return;
-    if (isModal ? modalDraggingRef.current : fsDraggingRef.current) {
-      (isModal ? modalUpdatePendingRef : fsUpdatePendingRef).current = true;
-      return;
-    }
-    swiper.update();
-  };
-
-  const finishSwiperDrag = (kind) => {
-    const isModal = kind === 'modal';
-    const pendingRef = isModal ? modalUpdatePendingRef : fsUpdatePendingRef;
-    if (isModal) modalDraggingRef.current = false;
-    else fsDraggingRef.current = false;
-    if (pendingRef.current) {
-      pendingRef.current = false;
-      window.requestAnimationFrame(() => runSwiperUpdate(kind));
-    }
-  };
-
-  const copyProjectLink = async () => {
-    if (!selectedProject) return;
-    const url = absoluteSiteUrl(projectSharePath(selectedProject, fullscreenMode));
-    try {
-      await navigator.clipboard.writeText(url);
-      setLinkCopied(true);
-      window.setTimeout(() => setLinkCopied(false), 2000);
-    } catch {
-      window.prompt('Copy this link', url);
-    }
-  };
-
-  const handlePrevSlide = () => setCurrentSlide(currentSlide - 1);
-  const handleNextSlide = () => setCurrentSlide(currentSlide + 1);
-  const handleDragStart = (e) => {
-    setIsDragging(true);
-    setHasMovedEnough(false);
-    setStartX(e.type === 'mousedown' ? e.pageX : e.touches[0].pageX);
-    setScrollStart(currentSlide);
-    setEnableTransition(false);
-  };
-  const handleDragMove = (e) => {
-    if (!isDragging) return;
-    const currentX = e.type === 'mousemove' ? e.pageX : e.touches[0].pageX;
-    if (Math.abs(startX - currentX) > 10) setHasMovedEnough(true);
-    if (Math.abs(startX - currentX) > 50) {
-      setCurrentSlide(scrollStart + (startX > currentX ? 1 : -1));
-      setIsDragging(false);
-      setEnableTransition(true);
-    }
-  };
-  const handleDragEnd = () => {
-    setIsDragging(false);
-    setEnableTransition(true);
-    setTimeout(() => setHasMovedEnough(false), 100);
-  };
-
-  const sheetRef = React.useRef(null);
-  const sheetContentRef = React.useRef(null);
-
-  // Use native scrolling on touch devices and for reduced-motion visitors.
-  // This removes a permanent animation loop from phones while keeping Lenis for
-  // desktop wheel navigation.
-  useEffect(() => {
-    reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const useNativeScrolling = reducedMotionRef.current || window.matchMedia('(pointer: coarse)').matches;
-
-    // Tear down any instance left over from a previous mount (StrictMode runs
-    // effects twice: setup -> cleanup -> setup). Destroying here rather than
-    // relying solely on cleanup ordering keeps exactly one live instance, so a
-    // stale instance can never sit on wheel/touch events with preventDefault.
-    lenisRef.current?.destroy();
-    lenisRef.current = null;
-
-    if (useNativeScrolling) return undefined;
-
-    const lenis = new Lenis({
-      autoRaf: true,
-      // Lenis handles eased programmatic section navigation.
-      smoothWheel: true,
-      syncTouch: false,
-      duration: 1.1
-    });
-    lenisRef.current = lenis;
-
-    return () => {
-      lenis.destroy();
-      if (lenisRef.current === lenis) lenisRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.body.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-    const themeColor = document.querySelector('meta[name="theme-color"]');
-    themeColor?.setAttribute('content', theme === 'dark' ? '#0b1220' : '#f7f8fa');
-    try { window.localStorage.setItem('portfolio-theme', theme); } catch { /* storage may be blocked */ }
-  }, [theme]);
-
-  useEffect(() => {
-    const syncTheme = (event) => {
-      if (event.key !== 'portfolio-theme') return;
-      setTheme(event.newValue === 'dark' ? 'dark' : 'light');
-    };
-    window.addEventListener('storage', syncTheme);
-    return () => window.removeEventListener('storage', syncTheme);
-  }, []);
-
-  // Fullscreen has its own Swiper. The shared modal effect below owns scroll
-  // locking so closing fullscreen cannot unlock the project dialog beneath it.
-  // Opening already syncs the index inside the Swiper's onSwiper callback;
-  // re-syncing on every index change here used to call slideTo(..., 0) after
-  // each swipe, which cancelled the in-flight drag animation and snapped back.
-  useEffect(() => {
-    if (fullscreenMode) return undefined;
-    fullscreenSwiperRef.current?.destroy(true, true);
-    fullscreenSwiperRef.current = null;
-  }, [fullscreenMode]);
-
-  // Wheel / trackpad paging for both galleries: scrolling down advances
-  // (slides travel left), scrolling up goes back (slides travel right), so a
-  // client can flick through a project's screenshots without hunting for arrows.
-  useEffect(() => {
-    const bindings = [];
-    const modalSwiper = modalSwiperRef.current;
-    const fsSwiper = fullscreenSwiperRef.current;
-    if (modalSwiper && !modalSwiper.destroyed && modalSwiper.el) {
-      bindings.push([modalSwiper.el, () => modalSwiperRef.current]);
-    }
-    if (fsSwiper && !fsSwiper.destroyed && fsSwiper.el) {
-      bindings.push([fsSwiper.el, () => fullscreenSwiperRef.current]);
-    }
-    if (!bindings.length) return undefined;
-
-    let lockUntil = 0;
-    let pendingDelta = 0;
-    const detach = [];
-
-    bindings.forEach(([element, getSwiper]) => {
-      const onWheel = (event) => {
-        const swiper = getSwiper();
-        if (!swiper || swiper.destroyed) return;
-        if ((swiper.zoom?.scale || 1) > 1) return; // zoomed in: keep browser zoom behaviour
-        const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-        if (!delta) return;
-        // The gallery owns the gesture — the page / dialog must not scroll under it.
-        event.preventDefault();
-        const now = performance.now();
-        if (now < lockUntil) return;
-        pendingDelta += delta;
-        if (Math.abs(pendingDelta) < 24) return; // ignore micro-jitter
-        const direction = pendingDelta;
-        pendingDelta = 0;
-        lockUntil = now + 320;
-        if (direction > 0) {
-          if (swiper.isEnd) swiper.slideTo(0);
-          else swiper.slideNext();
-        } else if (swiper.isBeginning) {
-          swiper.slideTo(swiper.slides.length - 1);
-        } else {
-          swiper.slidePrev();
-        }
-      };
-      element.addEventListener('wheel', onWheel, { passive: false });
-      detach.push(() => element.removeEventListener('wheel', onWheel));
-    });
-
-    return () => detach.forEach((unbind) => unbind());
-  }, [selectedProject, galleryTab, fullscreenMode]);
-
-  const toggleTheme = () => {
-    const root = document.documentElement;
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    root.classList.add('theme-changing');
-    setTheme(nextTheme);
-    try { window.localStorage.setItem('portfolio-theme', nextTheme); } catch { /* keep theme usable without storage */ }
-    window.setTimeout(() => root.classList.remove('theme-changing'), reducedMotionRef.current ? 0 : 180);
-  };
-
-  // Ends a programmatic section navigation. This only clears the nav flags — it
-  // deliberately does NOT call lenis.stop(), because stop() sets isStopped and
-  // while stopped Lenis calls preventDefault() on every wheel/touch event
-  // without scrolling, which killed scrolling permanently. stop() is reserved
-  // for the modal scroll lock, which always calls start() again on close.
-  const endNavigation = () => {
-    navScrollActiveRef.current = false;
-    navigationTargetRef.current = null;
-  };
-
-  useEffect(() => {
-    const cancelNavigation = () => {
-      if (!navScrollActiveRef.current || !lenisRef.current) return;
-      // stop() + start() cancels the in-flight programmatic scroll and resets
-      // velocity, but leaves isStopped false so wheel/touch input keeps working.
-      // Calling stop() alone would leave Lenis swallowing every scroll event.
-      lenisRef.current.stop();
-      lenisRef.current.start();
-      endNavigation();
-    };
-
-    const handleMotionPreference = (event) => {
-      reducedMotionRef.current = event.matches;
-      if (event.matches) cancelNavigation();
-    };
-    const handleKeyNavigation = (event) => {
-      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
-        cancelNavigation();
-      }
-    };
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    // Only cancel navigation when user is actively navigating to a section.
-    // Do NOT fire on every wheel event — that blocks Lenis smooth scrolling entirely.
-    const handleWheel = () => {
-      if (navScrollActiveRef.current) {
-        cancelNavigation();
-      }
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: true });
-    window.addEventListener('touchstart', cancelNavigation, { passive: true });
-    window.addEventListener('keydown', handleKeyNavigation);
-    mediaQuery.addEventListener('change', handleMotionPreference);
-
-    return () => {
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('touchstart', cancelNavigation);
-      window.removeEventListener('keydown', handleKeyNavigation);
-      mediaQuery.removeEventListener('change', handleMotionPreference);
-    };
-  }, []);
-
-  useEffect(() => {
-    // Browsers expose no dependable "DevTools opened" event. This lightweight
-    // resize heuristic catches docked tools on desktop without debugger traps,
-    // polling loops, blocked shortcuts, or performance penalties.
-    if (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900) return undefined;
-    let hideTimer = null;
-    const detectDockedDevtools = () => {
-      const widthGap = Math.max(0, window.outerWidth - window.innerWidth);
-      const heightGap = Math.max(0, window.outerHeight - window.innerHeight);
-      let alreadyShown = false;
-      try { alreadyShown = window.sessionStorage.getItem('devtools-easter-egg') === 'shown'; } catch { /* optional storage */ }
-      if (!alreadyShown && (widthGap > 220 || heightGap > 220)) {
-        try { window.sessionStorage.setItem('devtools-easter-egg', 'shown'); } catch { /* optional storage */ }
-        setShowDevtoolsEasterEgg(true);
-        console.info('KURAI CTF: Reconnaissance noticed. The public portfolio contains clues, never production secrets.');
-        hideTimer = window.setTimeout(() => setShowDevtoolsEasterEgg(false), 6500);
-      }
-    };
-    const initialCheck = window.setTimeout(detectDockedDevtools, 400);
-    window.addEventListener('resize', detectDockedDevtools, { passive: true });
-    return () => {
-      window.clearTimeout(initialCheck);
-      if (hideTimer) window.clearTimeout(hideTimer);
-      window.removeEventListener('resize', detectDockedDevtools);
-    };
-  }, []);
-
-  // Detect the section crossing the middle of the viewport without a
-  // layout-reading scroll handler on every frame.
-  useEffect(() => {
-    const sectionIds = ['about', 'projects', 'skills', 'work-experience', 'education', 'seminars', 'certificates', 'contact'];
-    const observer = new IntersectionObserver((entries) => {
-      if (navScrollActiveRef.current) return;
-      const activeEntry = entries.find((entry) => entry.isIntersecting);
-      if (activeEntry?.target?.id) setActiveSection(activeEntry.target.id);
-    }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
-    sectionIds.forEach((id) => {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  const scrollToSection = (id, { updateHash = true, onComplete } = {}) => {
-    const element = document.getElementById(id);
-    if (!element) {
-      onComplete?.();
-      return;
-    }
-    const navigationOffset = 32;
-    const targetPosition = element.getBoundingClientRect().top + window.scrollY - navigationOffset;
-    const isMobile = window.matchMedia('(max-width: 1023px)').matches;
-    const prefersReducedMotion = reducedMotionRef.current;
-
-    if (lenisRef.current && !prefersReducedMotion) {
-      // Cancel an in-flight navigation, then immediately start again so Lenis
-      // never sits in the stopped state (where it preventDefaults all input).
-      if (navScrollActiveRef.current) {
-        lenisRef.current.stop();
-        lenisRef.current.start();
-      }
-      navScrollActiveRef.current = true;
-      navigationTargetRef.current = id;
-      lenisRef.current.scrollTo(element, {
-        offset: -navigationOffset,
-        duration: isMobile ? 0.9 : 1.15,
-        easing: (value) => 1 - Math.pow(1 - value, 3),
-        onComplete: () => {
-          // A newer navigation may have started; don't clear its flags.
-          if (navigationTargetRef.current !== id) return;
-          endNavigation();
-          if (updateHash) window.history.pushState(null, '', `#${id}`);
-          onComplete?.();
-        }
-      });
-    } else {
-      endNavigation();
-      window.scrollTo({ top: targetPosition, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      if (updateHash) window.history.pushState(null, '', `#${id}`);
-      // Native smooth scrolling has no reliable callback here, and opening a
-      // dialog mid-scroll would lock the body and cancel it — wait for it.
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        window.removeEventListener('scrollend', finish);
-        onComplete?.();
-      };
-      window.addEventListener('scrollend', finish, { once: true });
-      window.setTimeout(finish, prefersReducedMotion ? 0 : 700);
-    }
-    setActiveSection(id);
-  };
-
-  useEffect(() => {
-    const handleLocationNavigation = () => {
-      // /projects/wiz, /projects/wiz/fullscreen and the legacy #projects/wiz alias
-      const route = readProjectRoute();
-
-      if (route) {
-        const project = route.slug ? projects.find((p) => projectSlug(p.title) === route.slug) : null;
-        if (!project) {
-          // Section-level route (/projects) or unknown slug: no dialog.
-          setSelectedProject((current) => (current ? null : current));
-          scrollToSection('projects', { updateHash: false });
-          return;
-        }
-
-        const applyRoute = () => {
-          setGalleryTab('screenshots');
-          setCoverflowIndex(0);
-          setSheetExpanded(false);
-          setSelectedProject(project);
-          setFullscreenMode(Boolean(route.fullscreen));
-        };
-
-        // Back/Forward between two views of the project that is already open
-        // must not re-scroll — the dialog has the page locked.
-        if (selectedProjectRef.current && projectSlug(selectedProjectRef.current.title) === route.slug) {
-          setFullscreenMode(Boolean(route.fullscreen));
-          return;
-        }
-
-        scrollToSection('projects', { updateHash: false, onComplete: applyRoute });
-        return;
-      }
-
-      // Plain section hash (/#about, /#projects, …): dismiss an open dialog first.
-      setSelectedProject((current) => (current ? null : current));
-      const sectionId = window.location.hash.slice(1);
-      if (sectionId) requestAnimationFrame(() => scrollToSection(sectionId, { updateHash: false }));
-    };
-
-    window.addEventListener('popstate', handleLocationNavigation);
-    window.addEventListener('hashchange', handleLocationNavigation);
-    handleLocationNavigation();
-    return () => {
-      window.removeEventListener('popstate', handleLocationNavigation);
-      window.removeEventListener('hashchange', handleLocationNavigation);
-    };
-    // scrollToSection intentionally uses the mounted Lenis instance.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Keep the address bar shareable and canonical: opening a project writes
-  // /projects/<slug> (+ /fullscreen); closing it falls back to /#projects.
-  useEffect(() => {
-    if (!routeSyncReadyRef.current) {
-      // First run happens while a deep link is still scrolling to the section —
-      // let the navigation effect own the URL until the dialog actually opens.
-      routeSyncReadyRef.current = true;
-      return;
-    }
-    if (selectedProject) {
-      const next = projectSharePath(selectedProject, fullscreenMode);
-      if (window.location.pathname !== next) window.history.replaceState(null, '', next);
-    } else if (PROJECT_PATH_ROUTE.test(window.location.pathname)) {
-      window.history.replaceState(null, '', '/#projects');
-    }
-  }, [selectedProject, fullscreenMode]);
-
-  // Fullscreen is a child view of the dialog — never leave it armed after the
-  // dialog is dismissed (Esc, backdrop click, browser Back).
-  useEffect(() => {
-    if (!selectedProject && fullscreenMode) {
-      setFullscreenMode(false);
-      setSheetExpanded(false);
-    }
-  }, [selectedProject, fullscreenMode]);
-
-  // Esc steps back one level: fullscreen first, then the project dialog.
-  useEffect(() => {
-    const closeOnEscape = (event) => {
-      if (event.key !== 'Escape') return;
-      if (fullscreenMode) {
-        setFullscreenMode(false);
-        setSheetExpanded(false);
-        return;
-      }
-      if (selectedProject) setSelectedProject(null);
-    };
-    document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
-  }, [fullscreenMode, selectedProject]);
-
-  // Per-view document metadata. Crawlers that execute JS (Google) index each
-  // /projects/<slug> URL with its own title, description, social card and
-  // canonical, so every project can rank on its own.
-  useEffect(() => {
-    const ORIGIN = 'https://kuraisler.xyz';
-    const HOME = `${ORIGIN}/`;
-    const DEFAULT_TITLE = 'Mark Crysler Baddo (Kuraisler) | Full-Stack Developer';
-    const DEFAULT_DESCRIPTION =
-      'Mark Crysler Baddo, known online as Kuraisler, is a Filipino full-stack developer building web, Android, desktop, IoT, Windows Forms, and Unity projects.';
-    const DEFAULT_IMAGE = `${ORIGIN}/Portfolio/og-cover.jpg`;
-    const DEFAULT_IMAGE_ALT = 'Mark Crysler Baddo — Kuraisler';
-
-    const setMeta = (key, value) => {
-      const el = document.head.querySelector(`meta[name="${key}"], meta[property="${key}"]`);
-      if (el) el.setAttribute('content', value);
-    };
-    const setCanonical = (href) => {
-      const el = document.head.querySelector('link[rel="canonical"]');
-      if (el) el.setAttribute('href', href);
-    };
-    // Only the default 1200×630 card has known dimensions — drop them when the
-    // image is swapped for a project screenshot of unknown size.
-    const setOgImageSize = (width, height) => {
-      const apply = (key, value) => {
-        let el = document.head.querySelector(`meta[property="${key}"]`);
-        if (!value) {
-          if (el) el.remove();
-          return;
-        }
-        if (!el) {
-          el = document.createElement('meta');
-          el.setAttribute('property', key);
-          document.head.appendChild(el);
-        }
-        el.setAttribute('content', String(value));
-      };
-      apply('og:image:width', width);
-      apply('og:image:height', height);
-    };
-
-    if (selectedProject) {
-      const description = String(selectedProject.desc || selectedProject.subtitle || DEFAULT_DESCRIPTION).replace(/\s+/g, ' ').trim().slice(0, 300);
-      const image = absoluteSiteUrl(selectedProject.screenshots?.[0]) || DEFAULT_IMAGE;
-      // Fullscreen is the same document as the project page, so it always
-      // canonicalises back to /projects/<slug> to avoid a duplicate URL.
-      const canonical = absoluteSiteUrl(projectSharePath(selectedProject, false));
-      const shareUrl = absoluteSiteUrl(projectSharePath(selectedProject, fullscreenMode));
-
-      document.title = `${selectedProject.title} | Mark Crysler Baddo (Kuraisler)`;
-      setMeta('description', description);
-      setCanonical(canonical);
-      setMeta('og:title', `${selectedProject.title} | Kuraisler`);
-      setMeta('og:description', description);
-      setMeta('og:url', shareUrl);
-      setMeta('og:image', image);
-      setMeta('og:image:alt', `${selectedProject.title} — Kuraisler`);
-      setOgImageSize(null, null);
-      setMeta('twitter:title', `${selectedProject.title} | Kuraisler`);
-      setMeta('twitter:description', description);
-      setMeta('twitter:image', image);
-    } else {
-      document.title = DEFAULT_TITLE;
-      setMeta('description', DEFAULT_DESCRIPTION);
-      setCanonical(HOME);
-      setMeta('og:title', 'Kuraisler - Mark Crysler Baddo');
-      setMeta('og:description', "Kurai's developer portfolio: web, mobile, Windows Forms, IoT, and Unity projects by Mark Crysler Baddo.");
-      setMeta('og:url', HOME);
-      setMeta('og:image', DEFAULT_IMAGE);
-      setMeta('og:image:alt', DEFAULT_IMAGE_ALT);
-      setOgImageSize(1200, 630);
-      setMeta('twitter:title', 'Kuraisler - Full-Stack Developer');
-      setMeta('twitter:description', 'Full-Stack Developer Portfolio - C#, .NET, React, Next.js, and more.');
-      setMeta('twitter:image', DEFAULT_IMAGE);
-    }
-  }, [selectedProject, fullscreenMode]);
-
-  // Structured data for the project list — generated from the source of truth
-  // so it can never drift out of sync with the portfolio itself.
-  useEffect(() => {
-    const item = {
-      '@context': 'https://schema.org',
-      '@type': 'ItemList',
-      name: 'Projects by Mark Crysler Baddo (Kuraisler)',
-      itemListElement: projects.map((project, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        item: {
-          '@type': 'SoftwareApplication',
-          name: project.title,
-          description: String(project.desc || project.subtitle || '').trim(),
-          url: absoluteSiteUrl(projectSharePath(project)),
-          applicationCategory: project.type || 'WebApplication',
-          operatingSystem: project.stats?.platform || 'Cross-platform',
-          image: absoluteSiteUrl(project.screenshots?.[0]),
-          author: { '@id': 'https://kuraisler.xyz/#mark-crysler-baddo' },
-        },
-      })),
-    };
-    const SCRIPT_ID = 'portfolio-projects-jsonld';
-    let script = document.getElementById(SCRIPT_ID);
-    if (!script) {
-      script = document.createElement('script');
-      script.id = SCRIPT_ID;
-      script.type = 'application/ld+json';
-      document.head.appendChild(script);
-    }
-    script.textContent = JSON.stringify(item);
-  }, []);
-
-  // Blocks rubber-banding / chain-scrolling behind the open dialog so a drag
-  // that hits the top or bottom edge never yanks the page underneath.
-  useEffect(() => {
-    const modalOpen = Boolean(selectedProject || selectedCertificate);
-    setLinkCopied(false);
-
-    if (modalOpen) {
-      document.body.style.overflow = 'hidden';
-      document.body.style.overscrollBehavior = 'none';
-      lenisRef.current?.stop();
-    } else {
-      document.body.style.overflow = '';
-      document.body.style.overscrollBehavior = '';
-      lenisRef.current?.start();
-      // A dialog can be unmounted mid-gesture (Esc / hash change); never leave
-      // a gallery stuck thinking it is still being dragged.
-      modalDraggingRef.current = false;
-      modalUpdatePendingRef.current = false;
-      fsDraggingRef.current = false;
-      fsUpdatePendingRef.current = false;
-    }
-
-    // Unmount safety net: never leave the page locked or Lenis stopped.
-    return () => {
-      document.body.style.overflow = '';
-      document.body.style.overscrollBehavior = '';
-      lenisRef.current?.start();
-    };
-  }, [selectedProject, selectedCertificate]);
-
-  useEffect(() => {
-    const modal = selectedProject
-      ? projectModalRef.current
-        : selectedCertificate
-          ? certificateModalRef.current
-          : null;
-    if (modal) {
-      requestAnimationFrame(() => modal.focus());
-    }
-  }, [selectedProject, selectedCertificate]);
-
-  useEffect(() => {
-    if (!selectedCertificate) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setSelectedCertificate(null);
-      if (event.key === 'ArrowLeft') goCertificate(-1);
-      if (event.key === 'ArrowRight') goCertificate(1);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [selectedCertificate]);
-
-
-  // Record this visit once, then refresh the displayed total automatically.
-  useEffect(() => {
-    let cancelled = false;
-    let recordedLocally = false;
-    const updateViewCount = async (recordView = false) => {
-      try {
-        const response = await fetch('/api/views', { method: recordView ? 'POST' : 'GET', cache: 'no-store' });
-        if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Views API unavailable');
-        const data = await response.json();
-        if (!cancelled && Number.isFinite(data.views)) setViewCount(data.views);
-      } catch {
-        if (recordView && !recordedLocally) {
-          recordedLocally = true;
-          await supabase.from('portfolio_views').insert({ user_agent: navigator.userAgent || '' });
-        }
-        const { data, error } = await supabase.rpc('get_portfolio_view_count');
-        const count = Number(data);
-        if (!cancelled && !error && Number.isFinite(count)) setViewCount(count);
-      }
-    };
-    updateViewCount(true);
-    const interval = window.setInterval(() => updateViewCount(false), 5000);
-    const refreshWhenVisible = () => {
-      if (document.visibilityState === 'visible') updateViewCount(false);
-    };
-    document.addEventListener('visibilitychange', refreshWhenVisible);
-    return () => {
-      cancelled = true;
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', refreshWhenVisible);
-    };
-  }, []);
-
-  const OWNER_NAME = 'mark crysler baddo';
-
-  const validateForm = () => {
-    const name = nameRef.current?.value?.trim() || '';
-    const email = emailRef.current?.value?.trim() || '';
-    const note = noteRef.current?.value?.trim() || '';
-    const errors = {};
-
-    if (!name) errors.name = "Name is required";
-    else if (name.length > 30) errors.name = "Name must be 30 characters or less";
-    else if (/[^a-zA-Z\s]/.test(name)) errors.name = "Name can only contain letters and spaces";
-    else if (name.toLowerCase() === OWNER_NAME || name.toLowerCase().replace(/\s+/g, ' ') === OWNER_NAME) {
-      errors.name = "Please use your own name, not the owner's";
-    }
-
-    if (!email) {
-      errors.email = "Email is required";
-    } else if (email.length > 40) {
-      errors.email = "Email must be 40 characters or less";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      errors.email = "Please enter a valid email address";
-    }
-
-    if (!note) {
-      errors.note = "Message is required";
-    } else if (note.length < 10) {
-      errors.note = "Message must be at least 10 characters";
-    } else if (note.length > 100) {
-      errors.note = "Message must be 100 characters or less";
-    } else if (badWordsFilter.isProfane(note)) {
-      errors.note = "Message contains inappropriate language. Please keep it professional.";
-    }
-    return errors;
-  };
-
-  const handleContactSubmit = async (e) => {
-    e.preventDefault();
-
-    // Honeypot check
-    if (honeypotRef.current?.value) {
-      setFormStatus('success');
-      if (nameRef.current) nameRef.current.value = '';
-      if (emailRef.current) emailRef.current.value = '';
-      if (noteRef.current) noteRef.current.value = '';
-      setTimeout(() => setFormStatus('idle'), 4000);
-      return;
-    }
-
-    // Device-level cooldown: catches the same person on a new network/IP.
-    // The server remains the authority; this is an early, friendly stop.
-    try {
-      const lastSent = Number(localStorage.getItem('contact_last_sent') || 0);
-      if (lastSent > 0 && Date.now() - lastSent < DEVICE_RATE_WINDOW_MS) {
-        setFormError('You already sent a message from this device. Please wait a while before sending another.');
-        return;
-      }
-    } catch {
-      /* storage can be unavailable in private mode */
-    }
-
-    const errors = validateForm();
-    if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
-      return;
-    }
-
-    const name = nameRef.current.value.trim();
-    const email = emailRef.current.value.trim();
-    const note = noteRef.current.value.trim();
-
-    if (selfEmailWarning) return;
-
-    const nameBad = looksGibberish(name);
-    const emailBad = looksGibberish(email, 5);
-    const noteBad = looksGibberish(note);
-    if (nameBad || emailBad || noteBad) {
-      setNameGibberish(nameBad);
-      setEmailGibberish(emailBad);
-      setNoteGibberish(noteBad);
-      return;
-    }
-
-    setFormStatus('submitting');
-    setFormError('');
-
-    try {
-      // Preferred path: the Vercel serverless function saves to Supabase AND
-      // sends the email through Resend. Outside Vercel (local dev / static
-      // hosting) that route does not exist, so fall back to the Supabase
-      // insert only — the message is still recorded, just not emailed.
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, note })
-      });
-
-      const isJson = (response.headers.get('content-type') || '').includes('application/json');
-
-      if (response.ok && isJson) {
-        setFormStatus('success');
-      } else if (!isJson || response.status === 404 || response.status === 405) {
-        const { error } = await supabase.from('contact_submissions').insert({
-          name, email, message: note
-        });
-        if (error) throw error;
-        setFormStatus('success');
-      } else {
-        const data = isJson ? await response.json().catch(() => ({})) : {};
-        throw new Error(data.error || 'Message could not be sent.');
-      }
-
-      if (nameRef.current) nameRef.current.value = '';
-      if (emailRef.current) emailRef.current.value = '';
-      if (noteRef.current) noteRef.current.value = '';
-      setNameGibberish(false);
-      setEmailGibberish(false);
-      setNoteGibberish(false);
-      try {
-        localStorage.setItem('contact_last_sent', String(Date.now()));
-      } catch {
-        /* storage can be unavailable in private mode */
-      }
-      setTimeout(() => setFormStatus('idle'), 4000);
-    } catch (err) {
-      console.error('Contact form error', err);
-      setFormError(err.message || 'Could not send your message. Please try again or email me directly.');
-      setFormStatus('idle');
-    }
-  };
-
-  const education = [
-    {
-      degree: "B.S. Information Technology",
-      school: "STI College Santa Rosa",
-      year: "2022 — 2026",
-      desc: "Completed a four-year Information Technology degree focused on software development, databases, systems integration, and practical application projects including RFID attendance, hospital management, and full-stack systems."
-    },
-    {
-      degree: "STEM Strand (Grades 11-12)",
-      school: "Lumil Integrated NHS / Apayao Science HS",
-      year: "2020 — 2022",
-      desc: "Built foundation in science, technology, engineering, and mathematics."
-    },
-    {
-      degree: "Junior High School (Grades 7-10)",
-      school: "San Francisco National Agricultural & Trade HS",
-      year: "2016 — 2020",
-      desc: "San Francisco, Luna, Apayao, Philippines."
-    },
-    {
-      degree: "Elementary (Grades 4-6)",
-      school: "Philippine School Oman",
-      year: "2012 — 2015",
-      desc: "Muscat, Oman."
-    },
-    {
-      degree: "Elementary (Grades 1-3)",
-      school: "San Francisco Elementary School",
-      year: "2009 — 2012",
-      desc: "San Francisco, Luna, Apayao, Philippines."
-    }
-  ];
-
-  const workExperience = [
-    {
-      role: 'Junior GHL Tech Specialist',
-      type: 'Full-time',
-      company: 'GoHighLevel',
-      period: '2026',
-      bullets: [
-        'Configure and maintain GoHighLevel (HighLevel) client workspaces — custom pipelines, calendars, contact tags, and lead-source tracking — to keep sales and marketing data organized end to end.',
-        'Build automated email/SMS workflows for lead nurture, appointment reminders, and follow-ups, reducing manual outreach and speeding up response times.',
-        'Design and launch sales funnels, landing pages, and websites inside GHL, plus snapshot setup and third-party integrations (Zapier, webhooks, APIs).',
-        'Troubleshoot account issues, reputation-management automations (review requests, Google Business Profile), and SaaS-mode configurations for ongoing client success.'
-      ]
-    },
-    {
-      role: 'MIS Technical Support & Software Developer',
-      type: 'Internship',
-      company: 'STI College Santa Rosa',
-      period: 'Jan 2026 — May 2026',
-      bullets: [
-        'Developed and deployed STIRAMS — a full RFID attendance management system (Next.js web dashboard + WPF desktop client) — serving 86 faculty and staff with real-time tap-in/out monitoring and offline sync.',
-        'Built automated Daily Time Record (DTR) generation, replacing manual calculations with instant, accurate reports for printing during payroll periods.',
-        'Maintained and optimized 165 computer units across 4 laboratories, performing system diagnostics, hardware inventories, and OS deployments to ensure operational readiness.',
-        'Provided AV setup and technical support for campus events, including a 12-hour sprint to deliver STITimer for a college competition.'
-      ]
-    },
-    {
-      role: 'Independent Full-Stack Developer',
-      type: 'Freelance / Personal',
-      company: 'Self-Employed',
-      period: '2022 — Present',
-      bullets: [
-        'Shipped 16+ production applications across Android, iOS, Web, Windows Forms, and Unity, covering domains from education and healthcare to e-commerce and disaster response.',
-        'Built AI-integrated products using multi-provider LLM chains (Groq, Gemini, OpenRouter) for quiz generation, tutoring, and music stem separation.',
-        'Deployed full-stack solutions with Supabase, Firebase, PostgreSQL, and Docker CI/CD on Vercel, Render, and Cloudflare.'
-      ]
-    }
-  ];
-
-  const certificates = [
+  const certificates = React.useMemo(() => [
     {
       id: "cert-01",
       name: "Google IT Support Professional Certificate",
@@ -1636,21 +304,531 @@ const ModernPortfolio = () => {
       imageFile: "OperatingSystemsBasics.png",
       pdfFile: "Operating_Systems_Basics_certificate_kuraisler-dev-gmail-com_6857240f-dcd2-4427-b18e-5ebec4ae750b.pdf"
     }
+  ], []);
+  const [issuer,setIssuer] = useState('');
+  const awards = React.useMemo(()=>certificates.filter(cert=>!issuer || cert.issuer===issuer),[issuer,certificates]);
+  const goCertificate = React.useCallback((dir) => {
+    setSelectedCertificate((cur) => {
+      if (!cur) return cur;
+      const idx = awards.findIndex(c => c.id === cur.id);
+      return awards[(idx + dir + awards.length) % awards.length];
+    });
+  }, [awards]);
+  const [showDevtoolsEasterEgg, setShowDevtoolsEasterEgg] = useState(false);
+  const [activeSection, setActiveSection] = useState(initialView.section);
+  const { play, muted, toggleMute } = useConsoleAudio(activeSection, selectedProject);
+  const [draft, setDraft] = useState({});
+  const reducedMotion = useReducedMotion();
+  const [certPage,setCertPage] = useState(0);
+  const [viewCount, setViewCount] = useState(null);
+
+
+  const [formErrors, setFormErrors] = useState({});
+  const [formStatus, setFormStatus] = useState('idle'); // idle, submitting, success
+  const [formError, setFormError] = useState(''); // server / network failure banner
+  const [selfEmailWarning, setSelfEmailWarning] = useState(null);
+  const [nameGibberish, setNameGibberish] = useState(false);
+  const [emailGibberish, setEmailGibberish] = useState(false);
+  const [noteGibberish, setNoteGibberish] = useState(false);
+  const SELF_EMAIL_WARNINGS = {
+    'kuraisler.dev@gmail.com': { text: 'What do you think your doing buckaroo?' },
+    'kuraisler@gmail.com': { text: "That's my email too, can you stop already", big: true }
+  };
+  const DEVICE_RATE_WINDOW_MS = 60 * 60 * 1000;
+  const looksGibberish = (value, consonantRun = 4) => {
+    const t = String(value || '').trim().toLowerCase();
+    if (t.length < 6) return false;
+    if (/([a-z])\1{5,}/.test(t)) return true;
+    const repeatedUnit = (s) => /^(.{1,5}?)\1{2,}$/.test(s);
+    if (repeatedUnit(t.replace(/\s+/g, ''))) return true;
+    if (new Set(t.replace(/\s+/g, '')).size <= 2) return true;
+    const localPart = t.split('@')[0];
+    if (localPart !== t && repeatedUnit(localPart)) return true;
+    if (/\s/.test(t)) return false;
+    if (/q[bdfghjklmnpqrstvwxz]/.test(t)) return true;
+    return new RegExp(`[bcdfghjklmnpqrstvwxz]{${consonantRun},}`).test(t);
+  };
+  const nameRef = React.useRef(null);
+  const emailRef = React.useRef(null);
+  const noteRef = React.useRef(null);
+  const honeypotRef = React.useRef(null);
+  const [started, setStarted] = useState(false);
+  const selectedProjectRef = React.useRef(null);
+  selectedProjectRef.current = selectedProject;
+
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.body.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    themeColor?.setAttribute('content', theme === 'dark' ? '#0b1220' : '#f7f8fa');
+    try { window.localStorage.setItem('portfolio-theme', theme); } catch { /* storage may be blocked */ }
+  }, [theme]);
+
+  useEffect(() => {
+    const syncTheme = (event) => {
+      if (event.key !== 'portfolio-theme') return;
+      setTheme(event.newValue === 'dark' ? 'dark' : 'light');
+    };
+    window.addEventListener('storage', syncTheme);
+    return () => window.removeEventListener('storage', syncTheme);
+  }, []);
+
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    root.classList.add('theme-changing');
+    setTheme(nextTheme);
+    try { window.localStorage.setItem('portfolio-theme', nextTheme); } catch { /* keep theme usable without storage */ }
+    window.setTimeout(() => root.classList.remove('theme-changing'), reducedMotion ? 0 : 180);
+  };
+
+  useEffect(() => {
+    // Browsers expose no dependable "DevTools opened" event. This lightweight
+    // resize heuristic catches docked tools on desktop without debugger traps,
+    // polling loops, blocked shortcuts, or performance penalties.
+    if (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900) return undefined;
+    let hideTimer = null;
+    const detectDockedDevtools = () => {
+      const widthGap = Math.max(0, window.outerWidth - window.innerWidth);
+      const heightGap = Math.max(0, window.outerHeight - window.innerHeight);
+      let alreadyShown = false;
+      try { alreadyShown = window.sessionStorage.getItem('devtools-easter-egg') === 'shown'; } catch { /* optional storage */ }
+      if (!alreadyShown && (widthGap > 220 || heightGap > 220)) {
+        try { window.sessionStorage.setItem('devtools-easter-egg', 'shown'); } catch { /* optional storage */ }
+        setShowDevtoolsEasterEgg(true);
+        console.info('KURAI CTF: Reconnaissance noticed. The public portfolio contains clues, never production secrets.');
+        hideTimer = window.setTimeout(() => setShowDevtoolsEasterEgg(false), 6500);
+      }
+    };
+    const initialCheck = window.setTimeout(detectDockedDevtools, 400);
+    window.addEventListener('resize', detectDockedDevtools, { passive: true });
+    return () => {
+      window.clearTimeout(initialCheck);
+      if (hideTimer) window.clearTimeout(hideTimer);
+      window.removeEventListener('resize', detectDockedDevtools);
+    };
+  }, []);
+
+  const navigate = id => {
+    if (id === activeSection) return;
+    window.history.pushState(null, '', '/#' + id);
+    setActiveSection(id);
+  };
+
+  useEffect(() => {
+    const readScreen = () => {
+      const { section, project, fullscreen } = readCurrentView();
+      setSelectedCertificate(null);
+      setActiveSection(section);
+      if (project && project !== selectedProjectRef.current) {
+        setMediaIndex(0);
+        setConsoleId(project.id);
+      }
+      setSelectedProject(project);
+      setFullscreenMode(fullscreen);
+    };
+    window.addEventListener('popstate', readScreen);
+    window.addEventListener('hashchange', readScreen);
+    return () => {
+      window.removeEventListener('popstate', readScreen);
+      window.removeEventListener('hashchange', readScreen);
+    };
+  }, []);
+
+  // Keep the address bar shareable and canonical: opening a project writes
+  // /projects/<slug> (+ /fullscreen); closing it restores the originating screen.
+  useEffect(() => {
+    if (selectedProject) {
+      const next = projectSharePath(selectedProject, fullscreenMode);
+      if (window.location.pathname !== next) window.history.replaceState(null, '', next);
+    } else if (PROJECT_PATH_ROUTE.test(window.location.pathname)) {
+      window.history.replaceState(null, '', '/#'+activeSection);
+    }
+  }, [selectedProject, fullscreenMode, activeSection]);
+
+  // Fullscreen is a child view of the dialog — never leave it armed after the
+  // dialog is dismissed (Esc, backdrop click, browser Back).
+  useEffect(() => {
+    if (!selectedProject && fullscreenMode) {
+      setFullscreenMode(false);
+    }
+  }, [selectedProject, fullscreenMode]);
+
+  // Per-view document metadata. Crawlers that execute JS (Google) index each
+  // /projects/<slug> URL with its own title, description, social card and
+  // canonical, so every project can rank on its own.
+  useEffect(() => {
+    const ORIGIN = 'https://kuraisler.xyz';
+    const HOME = `${ORIGIN}/`;
+    const DEFAULT_TITLE = 'Mark Crysler Baddo (Kuraisler) | Full-Stack Developer';
+    const DEFAULT_DESCRIPTION =
+      'Mark Crysler Baddo, known online as Kuraisler, is a Filipino full-stack developer building web, Android, desktop, IoT, Windows Forms, and Unity projects.';
+    const DEFAULT_IMAGE = `${ORIGIN}/Portfolio/og-cover.jpg`;
+    const DEFAULT_IMAGE_ALT = 'Mark Crysler Baddo — Kuraisler';
+
+    const setMeta = (key, value) => {
+      const el = document.head.querySelector(`meta[name="${key}"], meta[property="${key}"]`);
+      if (el) el.setAttribute('content', value);
+    };
+    const setCanonical = (href) => {
+      const el = document.head.querySelector('link[rel="canonical"]');
+      if (el) el.setAttribute('href', href);
+    };
+    // Only the default 1200×630 card has known dimensions — drop them when the
+    // image is swapped for a project screenshot of unknown size.
+    const setOgImageSize = (width, height) => {
+      const apply = (key, value) => {
+        let el = document.head.querySelector(`meta[property="${key}"]`);
+        if (!value) {
+          if (el) el.remove();
+          return;
+        }
+        if (!el) {
+          el = document.createElement('meta');
+          el.setAttribute('property', key);
+          document.head.appendChild(el);
+        }
+        el.setAttribute('content', String(value));
+      };
+      apply('og:image:width', width);
+      apply('og:image:height', height);
+    };
+
+    if (selectedProject) {
+      const description = String(selectedProject.desc || selectedProject.subtitle || DEFAULT_DESCRIPTION).replace(/\s+/g, ' ').trim().slice(0, 300);
+      const image = absoluteSiteUrl(selectedProject.screenshots?.[0]) || DEFAULT_IMAGE;
+      // Fullscreen is the same document as the project page, so it always
+      // canonicalises back to /projects/<slug> to avoid a duplicate URL.
+      const canonical = absoluteSiteUrl(projectSharePath(selectedProject, false));
+      const shareUrl = absoluteSiteUrl(projectSharePath(selectedProject, fullscreenMode));
+
+      document.title = `${selectedProject.title} | Mark Crysler Baddo (Kuraisler)`;
+      setMeta('description', description);
+      setCanonical(canonical);
+      setMeta('og:title', `${selectedProject.title} | Kuraisler`);
+      setMeta('og:description', description);
+      setMeta('og:url', shareUrl);
+      setMeta('og:image', image);
+      setMeta('og:image:alt', `${selectedProject.title} — Kuraisler`);
+      setOgImageSize(null, null);
+      setMeta('twitter:title', `${selectedProject.title} | Kuraisler`);
+      setMeta('twitter:description', description);
+      setMeta('twitter:image', image);
+    } else {
+      const label = destinations.find(([id]) => id === activeSection)[1];
+      document.title = activeSection === 'projects' ? DEFAULT_TITLE : label + ' | Kuraisler';
+      setMeta('description', DEFAULT_DESCRIPTION);
+      setCanonical(HOME);
+      setMeta('og:title', 'Kuraisler - Mark Crysler Baddo');
+      setMeta('og:description', "Kurai's developer portfolio: web, mobile, Windows Forms, IoT, and Unity projects by Mark Crysler Baddo.");
+      setMeta('og:url', HOME);
+      setMeta('og:image', DEFAULT_IMAGE);
+      setMeta('og:image:alt', DEFAULT_IMAGE_ALT);
+      setOgImageSize(1200, 630);
+      setMeta('twitter:title', 'Kuraisler - Full-Stack Developer');
+      setMeta('twitter:description', 'Full-Stack Developer Portfolio - C#, .NET, React, Next.js, and more.');
+      setMeta('twitter:image', DEFAULT_IMAGE);
+    }
+  }, [activeSection, selectedProject, fullscreenMode]);
+
+  // Structured data for the project list — generated from the source of truth
+  // so it can never drift out of sync with the portfolio itself.
+  useEffect(() => {
+    const item = {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Projects by Mark Crysler Baddo (Kuraisler)',
+      itemListElement: projects.map((project, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'SoftwareApplication',
+          name: project.title,
+          description: String(project.desc || project.subtitle || '').trim(),
+          url: absoluteSiteUrl(projectSharePath(project)),
+          applicationCategory: project.type || 'WebApplication',
+          operatingSystem: project.stats?.platform || 'Cross-platform',
+          image: absoluteSiteUrl(project.screenshots?.[0]),
+          author: { '@id': 'https://kuraisler.xyz/#mark-crysler-baddo' },
+        },
+      })),
+    };
+    const SCRIPT_ID = 'portfolio-projects-jsonld';
+    let script = document.getElementById(SCRIPT_ID);
+    if (!script) {
+      script = document.createElement('script');
+      script.id = SCRIPT_ID;
+      script.type = 'application/ld+json';
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(item);
+  }, []);
+
+  // Blocks rubber-banding / chain-scrolling behind the open dialog so a drag
+  // that hits the top or bottom edge never yanks the page underneath.
+  useEffect(() => {
+    const modalOpen = Boolean(selectedProject || selectedCertificate);
+
+    if (modalOpen) {
+      document.body.style.overflow = 'hidden';
+      document.body.style.overscrollBehavior = 'none';
+    } else {
+      document.body.style.overflow = '';
+      document.body.style.overscrollBehavior = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+      document.body.style.overscrollBehavior = '';
+    };
+  }, [selectedProject, selectedCertificate]);
+
+  // Record this visit once, then refresh the displayed total automatically.
+  useEffect(() => {
+    let cancelled = false;
+    let recordedLocally = false;
+    const updateViewCount = async (recordView = false) => {
+      try {
+        const response = await fetch('/api/views', { method: recordView ? 'POST' : 'GET', cache: 'no-store' });
+        if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Views API unavailable');
+        const data = await response.json();
+        if (!cancelled && Number.isFinite(data.views)) setViewCount(data.views);
+      } catch {
+        if (recordView && !recordedLocally) {
+          recordedLocally = true;
+          await supabase.from('portfolio_views').insert({ user_agent: navigator.userAgent || '' });
+        }
+        const { data, error } = await supabase.rpc('get_portfolio_view_count');
+        const count = Number(data);
+        if (!cancelled && !error && Number.isFinite(count)) setViewCount(count);
+      }
+    };
+    updateViewCount(true);
+    const interval = window.setInterval(() => updateViewCount(false), 5000);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') updateViewCount(false);
+    };
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, []);
+
+  const OWNER_NAME = 'mark crysler baddo';
+
+  const validateForm = () => {
+    const name = nameRef.current?.value?.trim() || '';
+    const email = emailRef.current?.value?.trim() || '';
+    const note = noteRef.current?.value?.trim() || '';
+    const errors = {};
+
+    if (!name) errors.name = "Name is required";
+    else if (name.length > 30) errors.name = "Name must be 30 characters or less";
+    else if (/[^a-zA-Z\s]/.test(name)) errors.name = "Name can only contain letters and spaces";
+    else if (name.toLowerCase() === OWNER_NAME || name.toLowerCase().replace(/\s+/g, ' ') === OWNER_NAME) {
+      errors.name = "Please use your own name, not the owner's";
+    }
+
+    if (!email) {
+      errors.email = "Email is required";
+    } else if (email.length > 40) {
+      errors.email = "Email must be 40 characters or less";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = "Please enter a valid email address";
+    }
+
+    if (!note) {
+      errors.note = "Message is required";
+    } else if (note.length < 10) {
+      errors.note = "Message must be at least 10 characters";
+    } else if (note.length > 100) {
+      errors.note = "Message must be 100 characters or less";
+    } else if (badWordsFilter.isProfane(note)) {
+      errors.note = "Message contains inappropriate language. Please keep it professional.";
+    }
+    return errors;
+  };
+
+  const handleContactSubmit = async (e) => {
+    e.preventDefault();
+
+    // Honeypot check
+    if (honeypotRef.current?.value) {
+      setFormStatus('success');
+      setDraft({});
+      if (nameRef.current) nameRef.current.value = '';
+      if (emailRef.current) emailRef.current.value = '';
+      if (noteRef.current) noteRef.current.value = '';
+      setTimeout(() => setFormStatus('idle'), 4000);
+      return;
+    }
+
+    // Device-level cooldown: catches the same person on a new network/IP.
+    // The server remains the authority; this is an early, friendly stop.
+    try {
+      const lastSent = Number(localStorage.getItem('contact_last_sent') || 0);
+      if (lastSent > 0 && Date.now() - lastSent < DEVICE_RATE_WINDOW_MS) {
+        setFormError('You already sent a message from this device. Please wait a while before sending another.');
+        return;
+      }
+    } catch {
+      /* storage can be unavailable in private mode */
+    }
+
+    const errors = validateForm();
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    const name = nameRef.current.value.trim();
+    const email = emailRef.current.value.trim();
+    const note = noteRef.current.value.trim();
+
+    if (selfEmailWarning) return;
+
+    const nameBad = looksGibberish(name);
+    const emailBad = looksGibberish(email, 5);
+    const noteBad = looksGibberish(note);
+    if (nameBad || emailBad || noteBad) {
+      setNameGibberish(nameBad);
+      setEmailGibberish(emailBad);
+      setNoteGibberish(noteBad);
+      return;
+    }
+
+    setFormStatus('submitting');
+    setFormError('');
+
+    try {
+      // Preferred path: the Vercel serverless function saves to Supabase AND
+      // sends the email through Resend. Outside Vercel (local dev / static
+      // hosting) that route does not exist, so fall back to the Supabase
+      // insert only — the message is still recorded, just not emailed.
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, note })
+      });
+
+      const isJson = (response.headers.get('content-type') || '').includes('application/json');
+
+      if (response.ok && isJson) {
+        setFormStatus('success');
+      } else if (!isJson || response.status === 404 || response.status === 405) {
+        const { error } = await supabase.from('contact_submissions').insert({
+          name, email, message: note
+        });
+        if (error) throw error;
+        setFormStatus('success');
+      } else {
+        const data = isJson ? await response.json().catch(() => ({})) : {};
+        throw new Error(data.error || 'Message could not be sent.');
+      }
+
+      setDraft({});
+      if (nameRef.current) nameRef.current.value = '';
+      if (emailRef.current) emailRef.current.value = '';
+      if (noteRef.current) noteRef.current.value = '';
+      setNameGibberish(false);
+      setEmailGibberish(false);
+      setNoteGibberish(false);
+      try {
+        localStorage.setItem('contact_last_sent', String(Date.now()));
+      } catch {
+        /* storage can be unavailable in private mode */
+      }
+      setTimeout(() => setFormStatus('idle'), 4000);
+    } catch (err) {
+      console.error('Contact form error', err);
+      setFormError(err.message || 'Could not send your message. Please try again or email me directly.');
+      setFormStatus('idle');
+    }
+  };
+
+  const education = [
+    {
+      degree: "B.S. Information Technology",
+      school: "STI College Santa Rosa",
+      year: "2022 — 2026",
+      desc: "Completed a four-year Information Technology degree focused on software development, databases, systems integration, and practical application projects including RFID attendance, hospital management, and full-stack systems."
+    },
+    {
+      degree: "STEM Strand (Grades 11-12)",
+      school: "Lumil Integrated NHS / Apayao Science HS",
+      year: "2020 — 2022",
+      desc: "Built foundation in science, technology, engineering, and mathematics."
+    },
+    {
+      degree: "Junior High School (Grades 7-10)",
+      school: "San Francisco National Agricultural & Trade HS",
+      year: "2016 — 2020",
+      desc: "San Francisco, Luna, Apayao, Philippines."
+    },
+    {
+      degree: "Elementary (Grades 4-6)",
+      school: "Philippine School Oman",
+      year: "2012 — 2015",
+      desc: "Muscat, Oman."
+    },
+    {
+      degree: "Elementary (Grades 1-3)",
+      school: "San Francisco Elementary School",
+      year: "2009 — 2012",
+      desc: "San Francisco, Luna, Apayao, Philippines."
+    }
+  ];
+
+  const workExperience = [
+    {
+      role: 'Junior GHL Tech Specialist',
+      type: 'Full-time',
+      company: 'Grow My Cleaning Company',
+      period: 'Sept – Dec 2026',
+      metrics: [['12','Sales workflows'],['6','Outreach workflows']],
+      builds: [],
+      bullets: [
+        'Built 12 residential sales workflows and six commercial outreach workflows in reusable GoHighLevel snapshots. Added checks for duplicate reminders and renewals.',
+        'Built hiring pipelines and tested candidate routing, interview calendars and follow-ups.',
+        'Built landing pages and event funnels and updated a live Voice AI prompt for incoming calls.',
+        'Traced failed texts, missed bookings and stalled workflows through execution logs. Documented test results and rollout steps.'
+      ]
+    },
+    {
+      role: 'MIS Technical Support & Software Developer',
+      type: 'Internship',
+      company: 'STI College Santa Rosa',
+      period: 'Jan 2026 — May 2026',
+      metrics: [['86','Staff served'],['165','Computers maintained']],
+      builds: ['STIRAMS Web','STIRAMS WPF','STITimer'],
+      bullets: [
+        'Developed and deployed STIRAMS — a full RFID attendance management system (Next.js web dashboard + WPF desktop client) — serving 86 faculty and staff with real-time tap-in/out monitoring and offline sync.',
+        'Built automated Daily Time Record (DTR) generation, replacing manual calculations with instant, accurate reports for printing during payroll periods.',
+        'Maintained and optimized 165 computer units across 4 laboratories, performing system diagnostics, hardware inventories, and OS deployments to ensure operational readiness.',
+        'Provided AV setup and technical support for campus events, including a 12-hour sprint to deliver STITimer for a college competition.'
+      ]
+    },
+    {
+      role: 'Independent Full-Stack Developer',
+      type: 'Freelance / Personal',
+      company: 'Self-Employed',
+      period: '2022 — Present',
+      metrics: [['16+','Applications'],['5','Platforms']],
+      builds: ['Hearth','SeismicWatch','Musikk'],
+      bullets: [
+        'Shipped 16+ production applications across Android, iOS, Web, Windows Forms, and Unity, covering domains from education and healthcare to e-commerce and disaster response.',
+        'Built AI-integrated products using multi-provider LLM chains (Groq, Gemini, OpenRouter) for quiz generation, tutoring, and music stem separation.',
+        'Deployed full-stack solutions with Supabase, Firebase, PostgreSQL, and Docker CI/CD on Vercel, Render, and Cloudflare.'
+      ]
+    }
   ];
 
 
-  // Category color map for project types.
-  // `text` is used on light surfaces, `textDark` on dark surfaces — the light-mode
-  // shades don't have enough contrast against the dark card background.
-  const categoryColors = {
-    'Featured':       { bg: '#F59E0B', text: '#D97706', textDark: '#FCD34D', border: '#F59E0B' },
-    'IoT':            { bg: '#3B82F6', text: '#2563EB', textDark: '#93C5FD', border: '#3B82F6' },
-    'Game':           { bg: '#EF4444', text: '#DC2626', textDark: '#FCA5A5', border: '#EF4444' },
-    'Websites':       { bg: '#F97316', text: '#EA580C', textDark: '#FDBA74', border: '#F97316' },
-    'Mobile':         { bg: '#10B981', text: '#059669', textDark: '#6EE7B7', border: '#10B981' },
-    'Windows Forms':  { bg: '#8B5CF6', text: '#7C3AED', textDark: '#C4B5FD', border: '#8B5CF6' },
-    'Desktop':        { bg: '#06B6D4', text: '#0891B2', textDark: '#67E8F9', border: '#06B6D4' },
-  };
+
 
   // Dynamically extract unique technologies from all projects
   // Curated tech stack with categories
@@ -1707,16 +885,6 @@ const ModernPortfolio = () => {
     { name: 'Cloudflare R2', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cloudflare/cloudflare-original.svg', category: 'tools' },
   ];
 
-  const seminars = [
-    {
-      name: "Hytec Power Inc.",
-      description: "Industry seminar experience focused on professional exposure, technology practices, and learning from an established power and engineering company.",
-      website: "https://hytecpower.com/",
-      image: "/Seminars/Hytec.jpg"
-    }
-  ];
-
-
   // Curated "best of so far" set. Order here is the order they are shown in.
   const FEATURED_TITLES = ['RN Ready', 'Wiz', 'Musikk', 'STIRAMS Web', 'STIRAMS WPF'];
 
@@ -1740,17 +908,6 @@ const ModernPortfolio = () => {
         return false;
         });
 
-  const groupedProjects = (() => {
-    const groups = {};
-    filteredProjects.forEach((project) => {
-      if (!groups[project.type]) groups[project.type] = [];
-      groups[project.type].push(project);
-    });
-    return ['Mobile', 'Websites', 'IoT', 'Windows Forms', 'Game', 'Desktop']
-      .filter((category) => groups[category])
-      .map((category) => ({ category, projects: groups[category] }));
-  })();
-
   const selectedCertificateUrl = selectedCertificate
     ? selectedCertificate.imageFile
       ? `/Certificates/${encodeURIComponent(selectedCertificate.imageFile)}`
@@ -1767,13 +924,20 @@ const ModernPortfolio = () => {
     </button>
   );
 
-  const navItems = ['About', 'Projects', 'Skills', 'Experience', 'Certificates', 'Education', 'Seminars', 'Contact'];
-  const navItemId = (item) => (item === 'Experience' ? 'work-experience' : item.toLowerCase());
+  const openProject = (project, index = 0) => {
+    if (activeSection === 'projects') setConsoleId(project.id);
+    setMediaIndex(index);
+    setSelectedProject(project);
+  };
 
   return (
+    <>
+    {!started && <Startup play={play} muted={muted} toggleMute={toggleMute}
+      reduced={reducedMotion} onFinish={setStarted} />}
     <div
+      inert={!started}
       data-theme={theme}
-      className="min-h-screen bg-[#FAFAFA] text-[#111] font-sans relative overflow-x-hidden antialiased select-none"
+      className="console-shell bg-[#FAFAFA] text-[#111] font-sans relative overflow-x-clip antialiased select-none"
       style={{ backgroundColor: 'var(--page-bg)', color: 'var(--page-text)' }}
     >
       
@@ -1855,10 +1019,6 @@ const ModernPortfolio = () => {
         ::-webkit-scrollbar-thumb { background: #e5e5e5; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #d4d4d4; }
 
-        /* Do NOT set scroll-behavior: smooth here. Native smooth scrolling
-           fights Lenis's own animation loop and makes scrollTo jump or stall.
-           Lenis provides the smoothing. */
-
         @keyframes project-grid-in {
           0% { opacity: 0; transform: translateY(8px); }
           100% { opacity: 1; transform: translateY(0); }
@@ -1866,148 +1026,10 @@ const ModernPortfolio = () => {
         .animate-project-grid-in {
           animation: project-grid-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
-        
+
         /* Disable text selection */
         body { -webkit-user-select: none; user-select: none; }
 
-        /* Fullscreen Swiper Coverflow */
-        .fs-swiper { width: 100%; height: 100%; padding-top: 40px; padding-bottom: 40px; }
-        /* Paints the current theme backdrop over anything that reaches the screen
-           edges so light screenshots never leave a white corner. The 40px top and
-           bottom bands match .fs-swiper's padding (the active slide never enters
-           them) and 7% is narrower than the active slide's half-width at every
-           desktop breakpoint, so the main image is never touched. */
-        .fs-edge-fade {
-          position: absolute;
-          inset: 0;
-          z-index: 15;
-          pointer-events: none;
-          background:
-            linear-gradient(to bottom, var(--page-bg) 0, transparent 40px, transparent calc(100% - 40px), var(--page-bg) 100%),
-            linear-gradient(to right, var(--page-bg) 0, transparent 7%, transparent 93%, var(--page-bg) 100%);
-        }
-        /* Keep a drag that reaches the edge inside the gallery. */
-        .fs-swiper, .modal-swiper { overscroll-behavior: none; }
-        .fs-swiper .swiper-slide { transition-property: opacity; }
-        .fs-swiper-slide {
-          width: 480px;
-          height: auto;
-          opacity: 0.2;
-          transition: opacity 0.25s ease;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        @media (max-width: 480px) { .fs-swiper-slide { width: 240px; } }
-        @media (min-width: 640px) { .fs-swiper-slide { width: 520px; } }
-        @media (min-width: 768px) { .fs-swiper-slide { width: 640px; } }
-        @media (min-width: 1024px) { .fs-swiper-slide { width: 780px; } }
-        .fs-swiper-slide.swiper-slide-active {
-          opacity: 1;
-          z-index: 10;
-        }
-        /* Neighbours stay hinted but recede into the #0a0a0a backdrop instead of
-           reading as a bright slab beside the active slide. */
-        .fs-swiper-slide.swiper-slide-prev {
-          opacity: 0.2;
-        }
-        .fs-swiper-slide.swiper-slide-next {
-          opacity: 0.2;
-        }
-        .fs-swiper-slide.swiper-slide-hidden {
-          opacity: 0.15;
-          pointer-events: none;
-        }
-        .fs-swiper-slide img,
-        .fs-swiper-slide video {
-          width: 100%;
-          height: auto;
-          max-height: 75vh;
-          display: block;
-          object-fit: contain;
-          border-radius: 16px;
-          pointer-events: none;
-          user-select: none;
-          -webkit-user-drag: none;
-          touch-action: pan-y;
-          backface-visibility: hidden;
-        }
-        .fs-swiper-slide .swiper-zoom-container { width: 100%; height: 100%; }
-        .fs-swiper-slide video { pointer-events: auto; background: #000; }
-        @media (min-width: 1024px) {
-          .fs-swiper-slide.is-wide-project {
-            width: min(1000px, calc(100vw - 80px));
-          }
-        }
-        .fs-swiper-slide.is-landscape img,
-        .fs-swiper-slide.is-landscape video {
-          object-fit: cover;
-          height: 65vh;
-          max-height: none;
-        }
-        @media (max-width: 640px) {
-          .fs-swiper-slide.is-landscape img,
-          .fs-swiper-slide.is-landscape video {
-            object-fit: contain;
-            height: 50vh;
-            max-height: 50vh;
-          }
-        }
-
-        /* Mobile fullscreen: YouTube Shorts style — active image fills screen */
-        @media (max-width: 639px) {
-          .fs-swiper { padding-top: 0; padding-bottom: 0; }
-          .fs-swiper .swiper-wrapper { margin: 0; }
-          .fs-swiper-slide {
-            width: 100vw !important;
-            height: 100vh !important;
-            padding: 12vh 8vw calc(20vh + 32px);
-            opacity: 0;
-            transform: none !important;
-            transition: opacity 0.25s ease;
-            margin: 0 !important;
-          }
-          .fs-swiper-slide.swiper-slide-active {
-            opacity: 1;
-            transform: none !important;
-            scale: 1;
-          }
-          .fs-swiper-slide.swiper-slide-prev,
-          .fs-swiper-slide.swiper-slide-next {
-            transform: none !important;
-            opacity: 0;
-            pointer-events: none;
-          }
-          .fs-swiper-slide img,
-          .fs-swiper-slide video {
-            width: 100%;
-            height: 100%;
-            max-height: none;
-            object-fit: contain;
-            border-radius: 12px;
-          }
-          .fs-swiper-slide .swiper-zoom-container {
-            touch-action: none;
-            overflow: visible;
-          }
-          .fs-swiper-slide .swiper-zoom-container img { touch-action: none; }
-          .fs-swiper-slide.is-landscape img,
-          .fs-swiper-slide.is-landscape video {
-            object-fit: contain;
-            width: 100%;
-            height: 100%;
-            max-height: 100%;
-          }
-          /* Hide nav buttons on mobile fullscreen — swipe only */
-          .fs-swiper-prev,
-          .fs-swiper-next { display: none !important; }
-        }
-        .fs-swiper .swiper-button-next,
-        .fs-swiper .swiper-button-prev { display: none; }
-        /* Modal Swiper Coverflow */
-        /* Docked gallery controls: dark frosted pill with a white ring, so it stays
-           readable on the white card, the dark gallery header and the black
-           fullscreen backdrop alike. */
         .gal-control {
           display: inline-flex;
           align-items: center;
@@ -2033,188 +1055,7 @@ const ModernPortfolio = () => {
         .gal-control:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
         .gal-control.is-icon { width: 40px; padding: 0; }
         .gal-control.is-pill { padding: 0 13px; font-size: 12px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
-        .gal-control.is-copied { background: rgba(5, 150, 105, 0.95); border-color: rgba(255, 255, 255, 0.4); }
-        .gal-control.is-copied:hover { background: rgba(4, 120, 87, 1); border-color: rgba(255, 255, 255, 0.55); }
-        .modal-swiper { width: 100%; height: clamp(212px, 56vw, 232px); touch-action: pan-y; }
-        .modal-swiper .swiper-wrapper { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-        @media (min-width: 640px) { .modal-swiper { height: 400px; } }
-        @media (min-width: 768px) { .modal-swiper { height: 460px; } }
-        .modal-swiper-slide {
-          width: 240px;
-          height: auto;
-          opacity: 0.7;
-          transition: opacity 0.2s ease;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          will-change: transform, opacity;
-          backface-visibility: hidden;
-        }
-        @media (min-width: 640px) { .modal-swiper-slide { width: 300px; } }
-        @media (min-width: 768px) { .modal-swiper-slide { width: 360px; } }
-        .modal-swiper-slide.swiper-slide-active {
-          opacity: 1;
-          z-index: 10;
-          cursor: pointer;
-        }
-        .modal-swiper-slide.swiper-slide-prev {
-          opacity: 0.75;
-        }
-        .modal-swiper-slide.swiper-slide-next {
-          opacity: 0.75;
-        }
-        .modal-swiper-slide.swiper-slide-hidden {
-          opacity: 0;
-          pointer-events: none;
-        }
-        .modal-swiper-slide img,
-        .modal-swiper-slide video {
-          width: 100%;
-          height: auto;
-          max-height: 400px;
-          display: block;
-          object-fit: contain;
-          border-radius: 12px;
-          pointer-events: none;
-          user-select: none;
-          backface-visibility: hidden;
-        }
-        .modal-swiper-slide .swiper-zoom-container,
-        .view-only-player,
-        .view-only-player > * {
-          width: 100%;
-          height: 100%;
-        }
-        .view-only-player { display: flex; align-items: center; justify-content: center; }
-        .view-only-player video { width: 100%; height: 100%; object-fit: contain; }
-        .modal-swiper-slide video { pointer-events: auto; background: #000; }
-        .modal-swiper-slide.is-landscape img,
-        .modal-swiper-slide.is-landscape video {
-          object-fit: cover;
-          height: 300px;
-          max-height: none;
-        }
-        /* Mobile gallery: compact frame with a wider slide so the image sits
-           centered and fully visible (contain, never cropped) while the dialog
-           content below stays in view. */
-        @media (max-width: 639px) {
-          .modal-swiper-slide { width: 78%; }
-          .modal-swiper-slide img,
-          .modal-swiper-slide video {
-            width: 100%;
-            height: 100%;
-            max-height: 100%;
-            object-fit: contain;
-          }
-          .modal-swiper-slide.is-landscape img,
-          .modal-swiper-slide.is-landscape video {
-            object-fit: contain;
-            height: 100%;
-            max-height: 100%;
-          }
-          .fs-swiper-slide.is-landscape img {
-            object-fit: contain;
-            height: 100vh;
-            max-height: 100vh;
-          }
-        }
-        .modal-swiper .swiper-button-next,
-        .modal-swiper .swiper-button-prev { display: none; }
-        .coverflow-btn {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          border: 2px solid rgba(255,255,255,0.25);
-          background: rgba(255,255,255,0.12);
-          color: #fff;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          position: absolute;
-          top: 50%;
-          transform: translateY(-50%);
-          z-index: 20;
-        }
-        .coverflow-btn:hover {
-          background: rgba(255,255,255,0.25);
-          border-color: rgba(255,255,255,0.5);
-          transform: translateY(-50%) scale(1.1);
-        }
-        .coverflow-btn:active {
-          transform: translateY(-50%) scale(0.92);
-        }
-        /* The modal gallery reserves a 28px counter lane on small screens —
-           nudge the arrows back to the image centre (fullscreen arrows are
-           hidden below 640px, so this only reaches the modal). */
-        @media (max-width: 639px) {
-          .coverflow-btn { top: calc(50% - 14px); }
-        }
-        .coverflow-btn.is-prev { left: 8px; }
-        .coverflow-btn.is-next { right: 8px; }
-        @media (min-width: 640px) {
-          .coverflow-btn { width: 48px; height: 48px; }
-          .coverflow-btn.is-prev { left: 12px; }
-          .coverflow-btn.is-next { right: 12px; }
-        }
-        @media (min-width: 768px) {
-          .coverflow-btn { width: 52px; height: 52px; }
-          .coverflow-btn.is-prev { left: 16px; }
-          .coverflow-btn.is-next { right: 16px; }
-        }
-        .coverflow-counter {
-          position: absolute;
-          bottom: 14px;
-          left: 50%;
-          transform: translateX(-50%);
-          background: rgba(0,0,0,0.5);
-          color: #fff;
-          font-size: 12px;
-          font-weight: 600;
-          padding: 5px 16px;
-          border-radius: 20px;
-          z-index: 20;
-          letter-spacing: 0.03em;
-        }
-        /* Fullscreen counter sits on the #0a0a0a overlay, so it uses that exact
-           fill to blend. Declared after .coverflow-counter so it wins the cascade. */
-        .coverflow-counter-fullscreen {
-          position: absolute;
-          bottom: 16px;
-          left: 50%;
-          transform: translateX(-50%);
-          background: #0a0a0a;
-          color: rgba(255, 255, 255, 0.65);
-          font-size: 13px;
-          font-weight: 600;
-          padding: 4px 14px;
-          border-radius: 20px;
-          z-index: 20;
-          letter-spacing: 0.03em;
-        }
-        /* Mobile fullscreen: park the count in the lane under the inset image
-           (image bottom = 80vh − 32px), clamped so it never slides under the
-           bottom sheet on short viewports. */
-        @media (max-width: 639px) {
-          .coverflow-counter-fullscreen {
-            top: min(calc(80vh - 14px), calc(100% - 34px));
-            bottom: auto;
-            pointer-events: none;
-          }
-        }
       `}</style>
-
-      {/* A single-cell GPU translation keeps the ambient grid moving without
-          animating an oversized background layer or triggering layout work. */}
-      {!(selectedProject || fullscreenMode) && (
-      <div className="ambient-grid-bg fixed z-0 pointer-events-none opacity-[0.4]"
-           style={{
-             backgroundImage: 'linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px)',
-             backgroundSize: '40px 40px'
-           }}>
-      </div>
-      )}
 
       {showDevtoolsEasterEgg && (
         <aside
@@ -2243,612 +1084,78 @@ const ModernPortfolio = () => {
         </aside>
       )}
 
-      {/* Desktop Navigation - Top Center (Horizontal & Longer) */}
-       <nav className="site-navigation hidden lg:block fixed top-8 left-1/2 -translate-x-1/2 z-50 w-auto max-w-[calc(100vw-10rem)]">
-         <div className="flex w-full items-center justify-center gap-1.5 bg-white/95 dark:bg-gray-900/95 rounded-full px-2.5 py-2 shadow-lg border border-gray-200 dark:border-gray-700 overflow-x-auto scrollbar-hide">
-          {navItems.map((item) => {
-            const isActive = activeSection === navItemId(item);
-            return (
-            <button 
-              key={item} 
-              onClick={() => scrollToSection(navItemId(item))}
-              className={`relative px-3.5 xl:px-4.5 py-2.5 text-[13px] xl:text-sm font-semibold rounded-full transition-all duration-300 shrink-0 ${
-                isActive
-                  ? 'shadow-lg shadow-blue-500/30'
-                  : 'text-gray-600 hover:text-black hover:bg-gray-50 spark-button hover:-translate-y-0.5'
-              }`}
-              style={isActive ? { background: 'linear-gradient(135deg, #4F46E5, #3B82F6)', color: '#fff' } : undefined}
-            >
-              <span className="relative z-10">{item}</span>
-            </button>
-            );
-          })}
-        </div>
-      </nav>
-
-       <a
-         href="/resume/Mark_Crysler_Baddo_RESUME.pdf?v=20261104-profile"
-         download="Mark_Crysler_Baddo_RESUME.pdf"
-         aria-label="Download resume PDF"
-         title="Download Resume (PDF)"
-         className="!fixed top-4 right-[4.25rem] lg:top-8 lg:right-[5.75rem] z-[60] h-11 px-4 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 shadow-lg flex items-center gap-2 text-sm font-semibold hover:-translate-y-1 hover:shadow-xl transition-all duration-300 spark-button"
-       >
-         <FileDown size={18} />
-         <span>Resume</span>
-       </a>
-
-       <button
-         type="button"
-         onClick={toggleTheme}
-         aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-         title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-         className="!fixed top-4 right-4 lg:top-8 lg:right-10 z-[60] w-11 h-11 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 shadow-lg flex items-center justify-center hover:-translate-y-1 hover:shadow-xl transition-all duration-300 spark-button"
-       >
-         {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-       </button>
-
-       {viewCount !== null && (
-         <div
-           className="site-view-count fixed bottom-4 right-4 lg:bottom-8 lg:right-10 z-[60] min-h-11 px-4 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-200 shadow-lg flex items-center gap-2 text-xs font-semibold tabular-nums"
-           aria-live="polite"
-           title="Live portfolio views"
-         >
-           <Eye size={16} />
-           {viewCount.toLocaleString()} views
-         </div>
-       )}
-
-      {/* Main Content */}
-      <main className="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 lg:px-12 pb-16 lg:pb-20">
-        
-        {/* 1. ABOUT SECTION (Hero) */}
-        <section id="about" className="hero-section flex items-center pt-28 pb-8 sm:pt-32 sm:pb-10 lg:pt-36 lg:pb-12 scroll-mt-20">
-          <div className="w-full animate-fade-in-up">
-            
-            <div className="flex flex-col md:flex-row gap-8 md:gap-12 items-center md:items-start justify-between">
-              <div className="hero-copy min-w-0 flex-1 text-center md:text-left">
-                <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold tracking-[-0.04em] text-[#111] mb-4 leading-[0.95]">
-                  Mark Crysler <br />
-                  Baddo.
-                </h1>
-                
-                <p className="text-lg sm:text-xl md:text-2xl text-gray-500 font-medium tracking-tight mb-6 md:mb-8">
-                  Full-Stack Developer
-                </p>
-
-                <div className="flex flex-wrap gap-3 md:gap-4 delay-200 animate-fade-in-up opacity-0 justify-center md:justify-start">
-                  <SocialButton href="https://github.com/Kuraisura" icon={<Github size={16} />} label="GitHub" />
-                  <SocialButton href="https://www.linkedin.com/in/mark-crysler-baddo-b14999364/" icon={<Linkedin size={16} />} label="LinkedIn" />
-                  <SocialButton href="https://www.facebook.com/cryslerr/" icon={<Facebook size={16} />} label="Facebook" />
-                  <SocialButton href="https://www.youtube.com/@RyoshuYT" icon={<Youtube size={16} />} label="YouTube" />
-                  <SocialButton href="https://tryhackme.com/p/kuraisler.dev" icon={<SiTryhackme size={16} aria-hidden="true" />} label="TryHackMe" />
-                  <SocialButton href="https://www.tiktok.com/@ryoshuyt_" icon={<SiTiktok size={16} aria-hidden="true" />} label="TikTok" />
-                </div>
-              </div>
-
-              <div className="hero-portrait relative flex-shrink-0 delay-100 animate-fade-in-up opacity-0">
-                <img
-                  src="/Portfolio/profile.jpg"
-                  alt="Profile"
-                  loading="lazy"
-                  className="w-full h-full object-cover rounded-full border-4 border-white shadow-xl relative z-10"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 2. PROJECTS SECTION */}
-        <section id="projects" className="flex items-center py-8 sm:py-10 lg:py-12 scroll-mt-20 delay-100 animate-fade-in-up opacity-0">
-          <div className="w-full">
-            <div className="sm:contents">
-            <div className="project-section-heading flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-4 md:gap-6">
-              <div>
-                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#111] mb-2 flex items-center gap-2 md:gap-3">
-                  <Globe size={24} className="theme-icon md:w-8 md:h-8" />
-                  Projects
-                  <span className="text-xs md:text-sm font-normal text-gray-400 bg-gray-100 px-2 md:px-3 py-1 rounded-full">{filteredProjects.length}</span>
-              </h2>
-            </div>
-            
-            {/* Filter Tabs */}
-            <div className="w-full overflow-x-auto pb-2 scrollbar-hide">
-              <div className="flex flex-wrap p-1.5 bg-gray-100/80 dark:bg-gray-800/80 rounded-full gap-1">
-                {['Featured', 'All', 'Mobile', 'Websites', 'IoT', 'Windows Forms', 'Game', 'Desktop'].map((tab) => {
-                  const tabKey = tab === 'All' ? 'all' : tab === 'Featured' ? 'featured' : tab;
-                  const isSelected = activeTab === tabKey;
-                  const catColor = categoryColors[tab];
-                  // Idle tabs carry a faint tint of their category colour so the
-                  // coding is legible before selection, in both themes.
-                  const idleStyle = catColor ? { '--cat-color': catColor.bg } : undefined;
-                  const activeStyle = catColor
-                    ? { backgroundColor: catColor.bg, color: '#fff', '--cat-color': catColor.bg }
-                    : { background: 'linear-gradient(135deg, #4F46E5, #3B82F6)', color: '#fff' };
-                  return (
-                    <button
-                      key={tab}
-                      onClick={() => {
-                        setClickedTab(tab);
-                        setActiveTab(tabKey);
-                        setTimeout(() => setClickedTab(null), 300);
-                      }}
-                      className={`project-filter-tab relative px-4 py-2 text-xs sm:text-sm font-semibold rounded-full transition-all duration-300 shrink-0 ${
-                        isSelected
-                          ? 'is-selected shadow-lg'
-                          : 'hover:bg-white/60 dark:hover:bg-gray-700/60 spark-button'
-                      } hover:-translate-y-0.5 ${
-                        clickedTab === tab ? 'animate-tab-click animate-tab-glow' : ''
-                      }`}
-                      style={isSelected ? activeStyle : idleStyle}
-                    >
-                      <span className="relative z-10">{tab}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-            {/* Desktop project presentation mode. Carousel remains the default. */}
-            <div className="hidden sm:flex justify-end mb-3">
-              <div className="inline-flex items-center gap-1 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/90 p-1 shadow-sm" role="group" aria-label="Project view mode">
-                <button
-                  type="button"
-                  onClick={() => setProjectViewMode('carousel')}
-                  aria-pressed={projectViewMode === 'carousel'}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${projectViewMode === 'carousel' ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : 'text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'}`}
-                >
-                  <GalleryHorizontalEnd size={14} /> Carousel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setProjectViewMode('grid')}
-                  aria-pressed={projectViewMode === 'grid'}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${projectViewMode === 'grid' ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : 'text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'}`}
-                >
-                  <Grid3X3 size={14} /> 3x3 Grid
-                </button>
-              </div>
-            </div>
-
-            {/* Sort Order Dropdown. Featured keeps its curated order, so the control is hidden there. */}
-            <div className={`${activeTab === 'featured' ? 'hidden' : projectViewMode === 'grid' ? 'flex' : 'flex sm:hidden'} justify-end mb-4 md:mb-6`}>
-              <div className="flex items-center gap-2 bg-white dark:bg-gray-800/90 border border-gray-200 dark:border-gray-700 rounded-full px-3 py-1.5 shadow-sm">
-                <span className="text-xs md:text-sm font-medium text-gray-500">Sort:</span>
-                <div className="flex gap-1 bg-gray-100 dark:bg-gray-700/60 rounded-full p-0.5">
-                  <button
-                    onClick={() => {
-                      setSortOrder('newest');
-                    }}
-                    className={`flex items-center gap-1 px-2.5 py-1 text-xs md:text-sm font-semibold rounded-full transition-all duration-300 ${
-                      sortOrder === 'newest'
-                        ? 'bg-white dark:bg-gray-700 shadow text-gray-900 dark:text-white animate-tab-click'
-                        : 'text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-white'
-                    }`}
-                  >
-                    <ArrowDownNarrowWide size={14} />
-                    Newest
-                  </button>
-                  <button
-                    onClick={() => {
-                      setSortOrder('oldest');
-                    }}
-                    className={`flex items-center gap-1 px-2.5 py-1 text-xs md:text-sm font-semibold rounded-full transition-all duration-300 ${
-                      sortOrder === 'oldest'
-                        ? 'bg-white dark:bg-gray-700 shadow text-gray-900 dark:text-white animate-tab-click'
-                        : 'text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-white'
-                    }`}
-                  >
-                    <ArrowDownWideNarrow size={14} />
-                    Oldest
-                  </button>
-                </div>
-              </div>
-            </div>
-            </div>
-           {activeTab === '__legacy_carousel__' ? (
-            filteredProjects.length > 0 ? (
-            <div className="relative">
-              {/* Left Arrow */}
-              <button
-                onClick={handlePrevSlide}
-                className="absolute left-0 md:left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 bg-white rounded-full shadow-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-all hover:scale-110"
-                aria-label="Previous project"
-              >
-                <ChevronLeft size={20} className="text-gray-700 md:w-6 md:h-6" />
-              </button>
-
-              {/* Right Arrow */}
-              <button
-                onClick={handleNextSlide}
-                className="absolute right-0 md:right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 bg-white rounded-full shadow-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-all hover:scale-110"
-                aria-label="Next project"
-              >
-                <ChevronRight size={20} className="text-gray-700 md:w-6 md:h-6" />
-              </button>
-
-              {/* Carousel Container */}
-              <div className="overflow-hidden px-8 md:px-16">
-                <div 
-                  ref={dragRef}
-                  className={`flex ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-                  style={{ 
-                    transform: `translateX(-${currentSlide * 100}%)`,
-                    transition: enableTransition ? 'transform 500ms ease-out' : 'none'
-                  }}
-                  onMouseDown={handleDragStart}
-                  onMouseMove={handleDragMove}
-                  onMouseUp={handleDragEnd}
-                  onMouseLeave={handleDragEnd}
-                  onTouchStart={handleDragStart}
-                  onTouchMove={handleDragMove}
-                  onTouchEnd={handleDragEnd}
-                >
-                  {/* Clone last project at the beginning for seamless loop */}
-                  <div 
-                    key={`clone-last`}
-                    onClick={() => {
-                      if (!hasMovedEnough) {
-                        setSelectedProject(filteredProjects[filteredProjects.length - 1]);
-                        setCoverflowIndex(0);
-                      }
-                    }}
-                    className="w-full flex-shrink-0 px-2 md:px-4 cursor-pointer"
-                  >
-                    <div className="relative bg-white rounded-2xl md:rounded-3xl border border-gray-100 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:border-gray-200 hover:-translate-y-1 transition-all duration-300 h-[320px] sm:h-[360px] md:h-[420px]">
-                      <div className={`absolute inset-0 bg-gradient-to-tr ${filteredProjects[filteredProjects.length - 1].gradient} opacity-0 hover:opacity-100 transition-opacity duration-300 ease-out rounded-2xl md:rounded-3xl`}></div>
-                      <div className="relative z-10 h-full p-4 sm:p-6 md:p-8 flex flex-col justify-between">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <div className="flex items-center gap-2 mb-3 md:mb-4">
-                              <span className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full ${filteredProjects[filteredProjects.length - 1].color}`}></span>
-                              <span className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                {filteredProjects[filteredProjects.length - 1].type}
-                              </span>
-                            </div>
-                            <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#111] mb-2 md:mb-3 tracking-tight">
-                              {filteredProjects[filteredProjects.length - 1].title}
-                            </h3>
-                            <p className="text-gray-500 text-xs sm:text-sm md:text-base leading-relaxed max-w-sm font-medium line-clamp-2 md:line-clamp-3">
-                              {filteredProjects[filteredProjects.length - 1].desc}
-                            </p>
-                          </div>
-                          <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center text-gray-400 flex-shrink-0">
-                            <ArrowUpRight size={16} className="md:w-[18px] md:h-[18px]" />
-                          </div>
-                        </div>
-                        <div className="tech-tags flex flex-wrap gap-1.5 md:gap-2 mt-4 md:mt-8">
-                          {filteredProjects[filteredProjects.length - 1].tech.map(t => (
-                            <span key={t} className="px-2 md:px-3 py-0.5 md:py-1 bg-white/60 border border-black/5 text-[10px] md:text-xs font-semibold text-gray-600 rounded-full">
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Real projects */}
-                  {filteredProjects.map((project) => (
-                    <div 
-                      key={project.id}
-                      onClick={() => {
-                        if (!hasMovedEnough) {
-                          setSelectedProject(project);
-                          setCoverflowIndex(0);
-                        }
-                      }}
-                      className="w-full flex-shrink-0 px-2 md:px-4 cursor-pointer"
-                    >
-                      <div className="relative bg-white rounded-2xl md:rounded-3xl border border-gray-100 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:border-gray-200 hover:-translate-y-1 transition-all duration-300 h-[320px] sm:h-[360px] md:h-[420px]">
-                        {/* Spotlight Gradient Background */}
-                        <div className={`absolute inset-0 bg-gradient-to-tr ${project.gradient} opacity-0 hover:opacity-100 transition-opacity duration-300 ease-out rounded-2xl md:rounded-3xl`}></div>
-
-                        {/* Content */}
-                        <div className="relative z-10 h-full p-4 sm:p-6 md:p-8 flex flex-col justify-between">
-                          <div className="flex justify-between items-start">
-                            <div>
-                              <div className="flex items-center gap-2 mb-3 md:mb-4">
-                                <span className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full ${project.color}`}></span>
-                                <span className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                  {project.type}
-                                </span>
-                              </div>
-                              <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#111] mb-2 md:mb-3 tracking-tight">
-                                {project.title}
-                              </h3>
-                              <p className="text-gray-500 text-xs sm:text-sm md:text-base leading-relaxed max-w-sm font-medium line-clamp-2 md:line-clamp-3">
-                                {project.desc}
-                              </p>
-                            </div>
-                            
-                            <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center text-gray-400 flex-shrink-0">
-                              <ArrowUpRight size={16} className="md:w-[18px] md:h-[18px]" />
-                            </div>
-                          </div>
-
-                          {/* Tech Stack Pills */}
-                          <div className="flex flex-wrap gap-1.5 md:gap-2 mt-4 md:mt-8">
-                            {project.tech.map(t => (
-                              <span key={t} className="px-2 md:px-3 py-0.5 md:py-1 bg-white/60 border border-black/5 text-[10px] md:text-xs font-semibold text-gray-600 rounded-full">
-                                {t}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
-                  {/* Clone first project at the end for seamless loop */}
-                  <div 
-                    key={`clone-first`}
-                    onClick={() => {
-                      if (!hasMovedEnough) {
-                        setSelectedProject(filteredProjects[0]);
-                        setCoverflowIndex(0);
-                      }
-                    }}
-                    className="w-full flex-shrink-0 px-2 md:px-4 cursor-pointer"
-                  >
-                    <div className="relative bg-white rounded-2xl md:rounded-3xl border border-gray-100 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:border-gray-200 hover:-translate-y-1 transition-all duration-300 h-[320px] sm:h-[360px] md:h-[420px]">
-                      <div className={`absolute inset-0 bg-gradient-to-tr ${filteredProjects[0].gradient} opacity-0 hover:opacity-100 transition-opacity duration-300 ease-out rounded-2xl md:rounded-3xl`}></div>
-                      <div className="relative z-10 h-full p-4 sm:p-6 md:p-8 flex flex-col justify-between">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <div className="flex items-center gap-2 mb-3 md:mb-4">
-                              <span className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full ${filteredProjects[0].color}`}></span>
-                              <span className="text-[10px] md:text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                {filteredProjects[0].type}
-                              </span>
-                            </div>
-                            <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#111] mb-2 md:mb-3 tracking-tight">
-                              {filteredProjects[0].title}
-                            </h3>
-                            <p className="text-gray-500 text-xs sm:text-sm md:text-base leading-relaxed max-w-sm font-medium line-clamp-2 md:line-clamp-3">
-                              {filteredProjects[0].desc}
-                            </p>
-                          </div>
-                          <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center text-gray-400 flex-shrink-0">
-                            <ArrowUpRight size={16} className="md:w-[18px] md:h-[18px]" />
-                          </div>
-                        </div>
-                        <div className="tech-tags flex flex-wrap gap-1.5 md:gap-2 mt-4 md:mt-8">
-                          {filteredProjects[0].tech.map(t => (
-                            <span key={t} className="px-2 md:px-3 py-0.5 md:py-1 bg-white/60 border border-black/5 text-[10px] md:text-xs font-semibold text-gray-600 rounded-full">
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              {/* Dot Indicators */}
-              <div className="flex justify-center gap-2 mt-8">
-                {filteredProjects.map((_, idx) => {
-                  // Calculate actual slide index (accounting for cloned slides)
-                  const actualSlide = currentSlide === 0 ? filteredProjects.length - 1 
-                    : currentSlide === filteredProjects.length + 1 ? 0 
-                    : currentSlide - 1;
-                  
-                  return (
-                    <button
-                      key={idx}
-                      onClick={() => {
-                        const newSlide = idx + 1;
-                        setCurrentSlide(newSlide);
-                      }}
-                      className={`h-1.5 md:h-2 rounded-full transition-all duration-300 ${
-                        idx === actualSlide
-                          ? 'w-6 md:w-8 brand-gradient'
-                          : 'w-1.5 md:w-2 bg-gray-300 hover:bg-gray-400'
-                      }`}
-                      aria-label={`Go to slide ${idx + 1}`}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-            ) : (
-              <div className="text-center py-20 text-gray-400">
-                No projects available
-              </div>
-            )
-          ) : (
-            <div className="relative">
-              <div key={`${activeTab}-${sortOrder}`} className="mobile-project-grid sm:hidden grid grid-cols-2 min-[480px]:grid-cols-3 gap-3 pb-10 animate-project-grid-in">
-                {filteredProjects.length > 0 ? filteredProjects.map((project) => {
-                  const catColor = categoryColors[project.type];
-                  const initials = project.title.split(/\s+/).map((word) => word[0]).join('').slice(0, 2).toUpperCase();
-                  return (
-                    <button
-                      type="button"
-                      key={project.id}
-                      onClick={() => {
-                        setSelectedProject(project);
-                        setCoverflowIndex(0);
-                        setGalleryTab('screenshots');
-                      }}
-                      className="project-card group relative aspect-square overflow-hidden bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl text-left active:scale-95 transition-transform duration-200"
-                      style={catColor ? { '--cat-color': catColor.border } : undefined}
-                      aria-label={`View ${project.title}`}
-                    >
-                      <div className={`absolute inset-0 flex items-center justify-center bg-gradient-to-br ${project.gradient}`}>
-                        <span className="text-lg font-black tracking-tight text-gray-400 dark:text-gray-500">{initials}</span>
-                      </div>
-                      <ProjectArtwork project={project} compact />
-                      <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/80 via-black/45 to-transparent pt-8">
-                        <span className="block text-[10px] leading-tight font-bold text-white line-clamp-2">{project.title}</span>
-                        <span className="mt-0.5 block text-[8px] leading-tight font-semibold text-white line-clamp-1">{project.date}</span>
-                      </div>
-                    </button>
-                  );
-                }) : (
-                  <div className="col-span-3 py-12 text-center text-gray-400">No projects found in this category yet.</div>
-                )}
-              </div>
-
-              {/* Desktop: Draggable auto-scrolling rows per category */}
-              <div key={activeTab + '-desktop'} className="hidden sm:block pb-10 animate-project-grid-in">
-                {filteredProjects.length === 0 ? (
-                  <div className="w-full py-12 text-center text-gray-400">
-                    No projects found in this category yet.
-                  </div>
-                ) : projectViewMode === 'carousel' ? (
-                  groupedProjects.map(({ category, projects }, groupIdx) => (
-                    <DraggableRow
-                      key={category}
-                      category={category}
-                      projects={projects}
-                      catColor={categoryColors[category]}
-                      reverse={groupIdx % 2 === 1}
-                      externalPaused={!!(selectedProject || fullscreenMode)}
-                      onSelect={(project) => { setSelectedProject(project); setCoverflowIndex(0); setGalleryTab('screenshots'); }}
-                    />
-                  ))
-                ) : (
-                  <div className="space-y-10">
-                    {groupedProjects.map(({ category, projects }) => (
-                      <section key={category} aria-labelledby={`project-grid-${category.replace(/\s+/g, '-').toLowerCase()}`}>
-                        <div className="mb-4 flex items-center gap-3">
-                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: categoryColors[category]?.bg }} />
-                          <h3 id={`project-grid-${category.replace(/\s+/g, '-').toLowerCase()}`} className="text-sm font-bold uppercase tracking-wider text-gray-500">{category}</h3>
-                          <span className="text-xs font-medium text-gray-400">{projects.length} project{projects.length === 1 ? '' : 's'}</span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-5">
-                          {projects.map((project) => (
-                            <button
-                              type="button"
-                              key={project.id}
-                              onClick={() => { setSelectedProject(project); setCoverflowIndex(0); setGalleryTab('screenshots'); }}
-                              className="project-card group relative aspect-[3/2] overflow-hidden rounded-2xl border border-gray-100 bg-white text-left shadow-sm transition-transform duration-300 hover:-translate-y-1 dark:bg-gray-800 dark:border-gray-700"
-                              style={{ '--cat-color': categoryColors[project.type]?.border }}
-                              aria-label={`View ${project.title}, created ${project.date}`}
-                            >
-                              <ProjectArtwork project={project} compact />
-                              <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/50 to-transparent px-4 pb-4 pt-12">
-                                <span className="block text-base font-bold leading-tight text-white">{project.title}</span>
-                                <span className="mt-1 block text-[11px] font-semibold text-white">{project.date}</span>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      </section>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-          </div>
-        </section>
-
-        {/* 3. SKILLS SECTION */}
-        <section id="skills" className="flex items-center py-8 sm:py-10 lg:py-12 scroll-mt-20 delay-200 animate-fade-in-up opacity-0">
-          <div className="w-full">
-            <div className="flex items-center justify-center md:justify-between mb-8 md:mb-12">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#111] flex items-center gap-2 md:gap-3">
-                <Zap size={24} className="theme-icon md:w-8 md:h-8" />
-                Frameworks & Technologies
-              </h2>
-            </div>
-
-            <div className="space-y-4 md:space-y-5">
-              {techCategories.map((category) => {
-                const categoryTech = techStack.filter((tech) => tech.category === category.id);
-                return (
-                  <section key={category.id} aria-labelledby={`technology-${category.id}`} className="tech-category-group">
-                    <div className="mb-2 flex items-baseline gap-2 border-l-2 border-blue-500 pl-2.5">
-                      <h3 id={`technology-${category.id}`} className="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 md:text-sm">
-                        {category.label}
-                      </h3>
-                      <span className="text-[10px] font-medium text-gray-400 md:text-xs">{categoryTech.length}</span>
-                    </div>
-                    <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10">
-                      {categoryTech.map((tech) => (
-                        <div
-                          key={tech.name}
-                          className="group flex h-14 min-w-0 flex-col items-center justify-center rounded-lg border border-gray-100 bg-white px-1.5 py-1 text-center dark:border-gray-700/60 dark:bg-gray-800/80 sm:h-16 md:h-[4.5rem]"
-                          title={tech.name}
-                        >
-                          <div className={`mb-1 flex h-5 w-5 items-center justify-center md:h-6 md:w-6 ${tech.darkBg ? 'dark-bg-icon' : ''}`}>
-                            <img src={tech.icon} alt="" aria-hidden="true" loading="lazy" decoding="async" className="tech-logo-img h-full w-full object-contain" />
-                          </div>
-                          <span className="line-clamp-2 text-[8px] font-semibold leading-tight text-gray-600 dark:text-gray-300 sm:text-[9px] md:text-[10px]">{tech.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                );
+      <MotionConfig reducedMotion="user">
+        <ConsoleNav items={destinations} active={activeSection} navigate={navigate} toggle={viewerThemeToggle}
+          views={viewCount} muted={muted} toggleMute={toggleMute} blocked={!!(selectedProject || selectedCertificate)} />
+        <ScreenStage id={activeSection} blocked={!!(selectedProject || selectedCertificate)}>
+          {activeSection === 'projects' && <ProjectConsole play={play} projects={filteredProjects} artwork={getProjectArtwork}
+            filter={activeTab} setFilter={setActiveTab} order={sortOrder} setOrder={setSortOrder}
+            id={consoleId} setId={setConsoleId} open={openProject} />}
+          {activeSection === 'about' &&
+        <section id="about" className="player-profile">
+          <div className="player-bio">
+            <div className="profile-title">Player profile <span>Silang, Cavite · Philippines</span></div>
+            <h1>Mark Crysler Baddo</h1>
+            <h2>Full-stack developer &amp; gamer</h2>
+            <p>I’m Mark, also known as Kuraisler. I love when game controls feel like second nature. I aim for that same ease when people plan a date in Hearth or check nearby hazards in SeismicWatch.</p>
+            <p>I built an RFID attendance system for 86 faculty and staff at STI College Santa Rosa. At Grow My Cleaning Company, I automated sales and hiring workflows in GoHighLevel and investigated missed bookings.</p>
+            <p>I earned the Google IT Support Professional Certificate and studied networking with Cisco and cybersecurity with TryHackMe.</p>
+            <div className="featured-builds">
+              {['Hearth','SeismicWatch','STIRAMS Web'].map(title=>{
+                const project=projects.find(p=>p.title===title);
+                return <button key={title} onClick={()=>openProject(project)}>
+                  <img src={getProjectArtwork(project)} alt=""/><span>{title}</span><ArrowUpRight size={15}/>
+                </button>;
               })}
             </div>
+            <div className="player-stats">
+              <button onClick={() => navigate('projects')}><b>{projects.length}</b> Projects</button>
+              <button onClick={() => navigate('work-experience')}><b>{workExperience.length}</b> Roles</button>
+              <button onClick={() => navigate('certificates')}><b>{certificates.length}</b> Certificates</button>
+            </div>
           </div>
+          <aside className="player-card">
+            <div className="player-photo">
+              <img src="/Portfolio/profile.jpg" alt="Mark Crysler Baddo" />
+            </div>
+            <nav className="social-deck" aria-label="Social profiles">
+                  <SocialButton href="https://github.com/Kuraisura" icon={<Github size={20} />} label="GitHub" />
+                  <SocialButton href="https://www.linkedin.com/in/mark-crysler-baddo-b14999364/" icon={<Linkedin size={20} />} label="LinkedIn" />
+                  <SocialButton href="https://www.facebook.com/cryslerr/" icon={<Facebook size={20} />} label="Facebook" />
+                  <SocialButton href="https://www.youtube.com/@RyoshuYT" icon={<Youtube size={20} />} label="YouTube" />
+                  <SocialButton href="https://tryhackme.com/p/kuraisler.dev" icon={<SiTryhackme size={20} aria-hidden="true" />} label="TryHackMe" />
+                  <SocialButton href="https://www.tiktok.com/@cryslerhb_" icon={<SiTiktok size={20} aria-hidden="true" />} label="TikTok" />
+            </nav>
+          </aside>
         </section>
 
-        {/* 4. WORK EXPERIENCE SECTION */}
-        <section id="work-experience" className="flex items-center py-8 sm:py-10 lg:py-12 scroll-mt-20">
+        }
+        {activeSection === 'skills' && <SkillsScreen categories={techCategories} skills={techStack} onProject={openProject}/>}
+        {activeSection === 'work-experience' && <TimelineScreen key="jobs" jobs={workExperience} onProject={openProject}/>}
+        {activeSection === 'education' && <TimelineScreen key="schools" schools={education}/>}
+        {activeSection === 'certificates' &&
+        <section id="certificates" className="screen-body">
           <div className="w-full">
             <div className="flex items-center justify-between mb-6 sm:mb-8 md:mb-12 gap-3">
               <div className="min-w-0">
                 <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-[#111] flex items-center gap-2 md:gap-3">
-                  <Briefcase size={20} className="theme-icon md:w-8 md:h-8 flex-shrink-0" />
-                  Work Experience
-                </h2>
-                <p className="text-xs sm:text-sm md:text-base text-gray-500 mt-1 sm:mt-2">Internship, freelance, and professional development roles.</p>
-              </div>
-              <span className="text-xs md:text-sm font-normal text-gray-400 bg-gray-100 px-2 md:px-3 py-1 rounded-full flex-shrink-0">{workExperience.length}</span>
-            </div>
-
-            <div className="relative pl-4 sm:pl-6 md:pl-8">
-              <div className="absolute left-0 sm:left-1 md:left-2 top-2 bottom-2 w-px bg-gradient-to-b from-blue-500 via-gray-200 to-transparent" aria-hidden="true"></div>
-              <div className="space-y-4 sm:space-y-5 md:space-y-6">
-                {workExperience.map((job) => (
-                  <article key={job.role} className="group relative bg-white border border-gray-100 rounded-xl sm:rounded-2xl p-3 sm:p-5 md:p-6 hover:border-gray-300 hover:shadow-lg transition-all duration-300">
-                    <span className="absolute -left-4 sm:-left-6 md:-left-8 top-4 sm:top-6 h-2.5 w-2.5 rounded-full bg-blue-500 ring-4 ring-white shadow" aria-hidden="true"></span>
-                    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 mb-1">
-                      <div className="min-w-0">
-                        <h3 className="text-sm sm:text-base md:text-lg font-bold text-[#111] leading-snug">{job.role}</h3>
-                        <p className="text-xs sm:text-sm font-semibold text-blue-600">{job.company} <span className="font-normal text-gray-400">· {job.type}</span></p>
-                      </div>
-                      <span className="text-[10px] sm:text-xs font-semibold text-gray-500 bg-gray-100 px-2 py-1 rounded-full whitespace-nowrap">{job.period}</span>
-                    </div>
-                    <ul className="mt-2 sm:mt-3 space-y-1.5 sm:space-y-2">
-                      {job.bullets.map((bullet, index) => (
-                        <li key={index} className="flex gap-2 text-[11px] sm:text-xs md:text-sm text-gray-600 leading-relaxed">
-                          <span className="mt-1.5 h-1 w-1 rounded-full bg-blue-500 flex-shrink-0" aria-hidden="true"></span>
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. CERTIFICATES SECTION */}
-        <section id="certificates" className="flex items-center py-8 sm:py-10 lg:py-12 scroll-mt-20">
-          <div className="w-full">
-            <div className="flex items-center justify-between mb-6 sm:mb-8 md:mb-12 gap-3">
-              <div className="min-w-0">
-                <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-[#111] flex items-center gap-2 md:gap-3">
-                  <Award size={20} className="theme-icon md:w-8 md:h-8 flex-shrink-0" />
+                  <Trophy size={20} className="theme-icon md:w-8 md:h-8 flex-shrink-0" />
                   Certificates
                 </h2>
               </div>
-              <span className="text-xs md:text-sm font-normal text-gray-400 bg-gray-100 px-2 md:px-3 py-1 rounded-full flex-shrink-0">{certificates.length}</span>
+              <span className="award-count">{awards.length} earned</span>
             </div>
 
-            <div className="certificate-grid grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4">
-              {certificates.map((cert, index) => (
+            <div className="issuer-list">
+              {['',...new Set(certificates.map(c=>c.issuer))].map(name=>
+                <button key={name} aria-pressed={issuer===name} onClick={()=>{setIssuer(name);setCertPage(0);}}>{name||'All'}</button>)}
+            </div>
+            <div key={issuer+certPage} className="certificate-grid grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4">
+              {awards.slice(certPage*4,certPage*4+4).map((cert, index) => (
                 <div key={index} className="group p-3 sm:p-4 md:p-5 bg-white border border-gray-100 rounded-xl sm:rounded-2xl hover:border-gray-300 hover:shadow-lg transition-all duration-300 flex flex-col">
                   <div className="flex justify-between items-start mb-3">
                     <div className="p-2.5 bg-gray-50 rounded-xl group-hover:bg-black group-hover:text-white transition-colors duration-300">
-                      <Award size={18} />
+                      <Trophy size={28} />
                     </div>
                     {cert.pdfFile && (
                       <a
@@ -2863,7 +1170,7 @@ const ModernPortfolio = () => {
                       </a>
                     )}
                   </div>
-                  <h3 className="text-sm font-bold text-[#111] mb-1 line-clamp-2">{cert.name}</h3>
+                  <h3 className="text-sm font-bold text-[#111] mb-1">{cert.name}</h3>
                   <p className="text-xs font-semibold text-gray-500 mb-2">{cert.issuer}</p>
                   <div className="space-y-1 mb-3 text-[11px] text-gray-600">
                     <div className="flex justify-between">
@@ -2897,108 +1204,42 @@ const ModernPortfolio = () => {
                 </div>
               ))}
             </div>
+            {awards.length>4 && <div className="cert-pager" aria-label="Certificate pages">
+              {Array.from({length:Math.ceil(awards.length/4)},(_,i)=>
+                <button key={i} aria-label={'Certificate page '+(i+1)} aria-pressed={certPage===i} onClick={()=>setCertPage(i)}>{i+1}</button>)}
+            </div>}
           </div>
         </section>
 
-        {/* 6. EDUCATION SECTION */}
-        <section id="education" className="flex items-center py-8 sm:py-10 lg:py-12 scroll-mt-20">
-          <div className="w-full">
-            <div className="flex items-center mb-6 sm:mb-8 md:mb-12">
-              <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-[#111] flex items-center gap-2 md:gap-3">
-                <GraduationCap size={20} className="theme-icon md:w-8 md:h-8 flex-shrink-0" />
-                Education Timeline
-              </h2>
-            </div>
-
-          {/* Compact, readable cards on phones; full cards below for tablets and desktops. */}
-          <div className="sm:hidden grid grid-cols-1 min-[380px]:grid-cols-2 gap-3">
-            {education.map((edu) => (
-              <div key={edu.degree} className="min-w-0 p-3 bg-white border border-gray-100 rounded-xl">
-                <p className="text-xs font-bold text-[#111] leading-snug">{edu.degree}</p>
-                <p className="text-[11px] leading-relaxed text-gray-500 mt-1">{edu.school}</p>
-                <p className="text-[11px] font-semibold text-gray-500 mt-2">{edu.year}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Desktop: Full cards */}
-          <div className="hidden sm:grid sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4 lg:gap-6">
-            {education.map((edu, index) => (
-              <div key={index} className="group p-3 sm:p-4 md:p-6 lg:p-8 bg-white border border-gray-100 rounded-xl sm:rounded-2xl lg:rounded-3xl hover:border-gray-300 hover:shadow-sm transition-all duration-300">
-                <div className="flex justify-between items-start mb-2 sm:mb-3 md:mb-4">
-                  <div className="p-1.5 sm:p-2 md:p-3 bg-gray-50 rounded-lg md:rounded-xl group-hover:bg-black group-hover:text-white transition-colors duration-300">
-                    <Award size={16} className="sm:w-5 sm:h-5 md:w-6 md:h-6" />
-                  </div>
-                  <span className="px-1.5 sm:px-2 md:px-3 py-0.5 bg-gray-100 rounded-full text-[9px] sm:text-[10px] md:text-xs font-semibold text-gray-600">
-                    {edu.year}
-                  </span>
-                </div>
-                <h3 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-[#111] mb-1">{edu.degree}</h3>
-                <p className="text-[10px] sm:text-xs md:text-sm font-semibold text-gray-500 mb-2 sm:mb-3 md:mb-4">{edu.school}</p>
-                <p className="text-gray-600 leading-relaxed text-[10px] sm:text-xs md:text-sm">
-                  {edu.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-          </div>
-        </section>
-
-        {/* 7. SEMINARS SECTION */}
-        <section id="seminars" className="flex items-center py-8 sm:py-10 lg:py-12 scroll-mt-20">
-          <div className="w-full">
-            <div className="flex items-center mb-6 sm:mb-8 md:mb-12">
-              <div>
-                <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-[#111] flex items-center gap-2 md:gap-3">
-                  <GraduationCap size={20} className="theme-icon md:w-8 md:h-8 flex-shrink-0" />
-                  Seminars
-                </h2>
-                <p className="text-xs sm:text-sm md:text-base text-gray-500 mt-1 sm:mt-2">Professional learning and industry exposure.</p>
-              </div>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-3 md:gap-4 lg:gap-6">
-              {seminars.map((seminar) => (
-                <article key={seminar.name} className="group overflow-hidden bg-white border border-gray-100 rounded-xl sm:rounded-2xl lg:rounded-3xl hover:border-gray-300 hover:shadow-lg transition-all duration-300">
-                  <div className="aspect-[16/8] bg-gray-100 overflow-hidden">
-                    <img src={seminar.image} alt={`${seminar.name} seminar`} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  </div>
-                  <div className="p-3 sm:p-5 md:p-7">
-                    <h3 className="text-base sm:text-xl md:text-2xl font-bold text-[#111] mb-1 sm:mb-2">{seminar.name}</h3>
-                    <p className="text-xs sm:text-sm md:text-base text-gray-600 leading-relaxed mb-3 sm:mb-5">{seminar.description}</p>
-                    <a href={seminar.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-[#111] text-white text-xs sm:text-sm font-semibold rounded-lg sm:rounded-xl hover:bg-gray-800 transition-colors">
-                      Visit Website <ArrowUpRight size={14} className="sm:w-4 sm:h-4" />
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 8. CONTACT SECTION (Form) */}
+        }
+        {activeSection === 'contact' &&
         <footer id="contact" className="flex items-center py-8 sm:py-10 lg:py-12 scroll-mt-20">
           <div className="w-full">
-           <div className="max-w-2xl mx-auto px-4 md:px-0">
+           <div className="contact-layout">
              <div className="text-center mb-8 md:mb-12">
-               <div className="inline-flex p-3 md:p-4 bg-gray-50 rounded-full mb-4 md:mb-6">
+               <div className="signal" aria-hidden="true">
+                 {Array.from({length:39},(_,i)=><i key={i} style={{height:12+Math.abs(Math.cos(i*.41))*46+'%',animationDelay:-i*.13+'s'}}/>)}
                  <Mail size={24} className="theme-icon md:w-8 md:h-8" />
                </div>
-               <h2 className="text-2xl sm:text-3xl font-bold text-[#111] mb-2 md:mb-3 tracking-tight">Let's bring your next idea to life.</h2>
+               <h2 className="text-2xl sm:text-3xl font-bold text-[#111] mb-2 md:mb-3 tracking-tight">Let's build something.</h2>
                <p className="text-sm md:text-base text-gray-500">
-                 Have a project in mind? Let's turn your idea into a fast, reliable, and user-focused digital experience.
+                 Tell me what you’re building, who it’s for, and where I can help.
                </p>
                
                <div className="flex flex-col md:flex-row justify-center gap-3 md:gap-6 mt-4 md:mt-6 text-xs md:text-sm text-gray-600">
                  <div className="flex items-center justify-center gap-2">
-                   <Mail size={14} className="md:w-4 md:h-4" /> kuraisler.dev@gmail.com
+                   <Mail size={14} className="md:w-4 md:h-4" /> <a href="mailto:kuraisler.dev@gmail.com">kuraisler.dev@gmail.com</a>
                  </div>
                  <div className="flex items-center justify-center gap-2">
-                   <Phone size={14} className="md:w-4 md:h-4" /> +63 945 293 4417
+                   <Phone size={14} className="md:w-4 md:h-4" /> <a href="tel:+639452934417">+63 945 293 4417</a>
                  </div>
                </div>
              </div>
 
-             <form onSubmit={handleContactSubmit} className="relative space-y-3 md:space-y-4" autoComplete="off">
+             <form onChange={e => {
+               const {id, value} = e.target;
+               if (['name','email','note'].includes(id)) setDraft(previous => ({...previous,[id]:value}));
+             }} onSubmit={handleContactSubmit} className="relative space-y-3 md:space-y-4" autoComplete="off">
                {/* Honeypot. Hidden from sight and from assistive tech, but still in
                    the DOM so naive spam bots fill it and get silently dropped. */}
                <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
@@ -3029,7 +1270,7 @@ const ModernPortfolio = () => {
                      <input 
                        type="text" 
                        id="name"
-                       ref={nameRef}
+                       ref={nameRef} defaultValue={draft.name || ''}
                        maxLength={30}
                        pattern="[a-zA-Z ]*"
                        inputMode="text"
@@ -3058,7 +1299,7 @@ const ModernPortfolio = () => {
                      <input 
                        type="email" 
                        id="email"
-                       ref={emailRef}
+                       ref={emailRef} defaultValue={draft.email || ''}
                        maxLength={40}
                        autoComplete="off"
                         onInput={(event) => {
@@ -3087,7 +1328,7 @@ const ModernPortfolio = () => {
                    <textarea 
                     id="note"
                     rows={4}
-                    ref={noteRef}
+                    ref={noteRef} defaultValue={draft.note || ''}
                     maxLength={100}
                     autoComplete="off"
                     onInput={(event) => {
@@ -3101,6 +1342,7 @@ const ModernPortfolio = () => {
                          : 'border-gray-200 focus:border-black focus:ring-1 focus:ring-black'
                    }`}
                   ></textarea>
+                  <div className="note-meter"><progress max="100" value={draft.note?.length||0} aria-label="Message length"/>{draft.note?.length||0} / 100</div>
                   {formErrors.note && (
                      <p className="text-red-500 text-[10px] md:text-xs flex items-center gap-1"><AlertCircle size={12} /> {formErrors.note}</p>
                    )}
@@ -3143,523 +1385,22 @@ const ModernPortfolio = () => {
 
            <div className="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-6 pt-12 md:pt-16 mt-12 md:mt-16 border-t border-gray-100 w-full text-center">
             <div className="text-xs md:text-sm font-medium text-gray-400">
-              © 2025 Mark Crysler Baddo. <br className="md:hidden"/> Based in Silang, Cavite.
+              © {new Date().getFullYear()} Mark Crysler Baddo. <br className="md:hidden"/> Based in Silang, Cavite.
             </div>
           </div>
            </div>
           </div>
         </footer>
-      </main>
+        }
+        </ScreenStage>
+      </MotionConfig>
 
-      {/* Project Modal with Spring Animation */}
-      {selectedProject && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 md:p-6">
-          <div
-            className="absolute inset-0 bg-black/30 transition-opacity duration-500"
-            onClick={() => setSelectedProject(null)}
-          ></div>
-          
-          <div className="project-dialog-frame relative w-full max-w-3xl">
-            <div
-              ref={projectModalRef}
-              tabIndex={-1}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="project-modal-title"
-              onWheel={(event) => event.stopPropagation()}
-              onTouchMove={(event) => event.stopPropagation()}
-              className="project-dialog-scroll relative bg-white w-full overflow-y-auto overscroll-contain animate-scale-in outline-none"
-            >
-            {/* Modal Header with Swiper Coverflow Gallery or Hero Image */}
-            {selectedProject.screenshots && selectedProject.screenshots.length > 0 ? (
-              <div className="project-gallery-stage relative overflow-hidden rounded-t-2xl md:rounded-t-[32px] max-sm:pb-7">
-                {/* Gallery toggle tabs for projects with showcase */}
-                {selectedProject.showcase && selectedProject.showcase.length > 0 && (
-                  <div className="absolute top-3 left-1/2 -translate-x-1/2 max-sm:left-3 max-sm:translate-x-0 z-30 flex gap-1 bg-black/50 backdrop-blur-sm rounded-full p-1">
-                    <button
-                      onClick={() => { setGalleryTab('screenshots'); setCoverflowIndex(0); }}
-                      className={`px-3 py-1 rounded-full text-[10px] md:text-xs font-semibold transition-all ${galleryTab === 'screenshots' ? 'bg-white/20 text-white ring-1 ring-white/50' : 'text-white/70 hover:text-white'}`}
-                    >
-                      Images
-                    </button>
-                    <button
-                      onClick={() => { setGalleryTab('showcase'); setCoverflowIndex(0); }}
-                      className={`px-3 py-1 rounded-full text-[10px] md:text-xs font-semibold transition-all ${galleryTab === 'showcase' ? 'bg-white/20 text-white ring-1 ring-white/50' : 'text-white/70 hover:text-white'}`}
-                    >
-                      Showcase
-                    </button>
-                  </div>
-                )}
-                <Swiper
-                  key={`${selectedProject.id}-${galleryTab}`}
-                  onSwiper={(swiper) => {
-                    modalSwiperRef.current = swiper;
-                    setCoverflowIndex(0);
-                    setModalMediaIndex(0);
-                    requestAnimationFrame(() => {
-                      if (!swiper.destroyed) {
-                        swiper.update();
-                        swiper.slideTo(0, 0);
-                        writeSlideCounter(modalCounterRef, 0, swiper.slides.length);
-                      }
-                    });
-                  }}
-                  onTouchStart={() => {
-                    modalDraggingRef.current = true;
-                  }}
-                  onTouchEnd={() => finishSwiperDrag('modal')}
-                  onSlideChange={(swiper) => {
-                    swiper.zoom?.out();
-                    setModalMediaIndex(swiper.realIndex);
-                    writeSlideCounter(modalCounterRef, swiper.realIndex, swiper.slides.length);
-                  }}
-                  effect={'slide'}
-                  grabCursor={true}
-                  allowTouchMove={true}
-                  simulateTouch={true}
-                  touchRatio={1}
-                  touchAngle={45}
-                  threshold={3}
-                  resistanceRatio={0.85}
-                  followFinger={true}
-                  longSwipes={true}
-                  longSwipesRatio={0.15}
-                  shortSwipes={true}
-                  touchStartPreventDefault={false}
-                  touchMoveStopPropagation={true}
-                  nested={true}
-                  centeredSlides={true}
-                  slidesPerView={1.15}
-                  breakpoints={{
-                    640: { slidesPerView: 1.5 },
-                    768: { slidesPerView: 1.8 },
-                  }}
-                  observer={true}
-                  observeParents={true}
-                  watchSlidesProgress={true}
-                  roundLengths={true}
-                  preventInteractionOnTransition={false}
-                  modules={[]}
-                  className="modal-swiper"
-                  loop={false}
-                  rewind={true}
-                  watchOverflow={false}
-                  speed={450}
-                  onClick={(swiper) => {
-                    if (swiper.allowClick && swiper.clickedSlide?.classList.contains('swiper-slide-active') && !isVideoMedia(swiper.clickedSlide?.querySelector('video')?.currentSrc)) {
-                      setCoverflowIndex(swiper.realIndex);
-                      setFullscreenMode(true);
-                    }
-                  }}
-                >
-                  {(galleryTab === 'showcase' && selectedProject.showcase ? selectedProject.showcase : selectedProject.screenshots).map((src, idx) => (
-                      <SwiperSlide
-                        key={src}
-                        className={`modal-swiper-slide${
-                          galleryTab === 'screenshots' && selectedProject.landscapeIndices && selectedProject.landscapeIndices.includes(idx)
-                            ? ' is-landscape'
-                            : ''
-                        }`}
-                      >
-                        {isVideoMedia(src) ? (
-                          <ViewOnlyVideo src={src} onReady={() => runSwiperUpdate('modal')} />
-                        ) : (
-                          <img
-                            src={src}
-                            alt={findProjectMedia(selectedProject, src)?.title || `${selectedProject.title} screenshot ${idx + 1}`}
-                            loading="eager"
-                            decoding="async"
-                            draggable={false}
-                            onLoad={() => runSwiperUpdate('modal')}
-                          />
-                        )}
-                      </SwiperSlide>
-                  ))}
-                </Swiper>
-                <button
-                  type="button"
-                  className="modal-swiper-prev coverflow-btn is-prev"
-                  aria-label="Previous screenshot"
-                  onClick={() => {
-                    const swiper = modalSwiperRef.current;
-                    if (!swiper || swiper.destroyed) return;
-                    if (swiper.isBeginning) swiper.slideTo(swiper.slides.length - 1);
-                    else swiper.slidePrev();
-                  }}
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <button
-                  type="button"
-                  className="modal-swiper-next coverflow-btn is-next"
-                  aria-label="Next screenshot"
-                  onClick={() => {
-                    const swiper = modalSwiperRef.current;
-                    if (!swiper || swiper.destroyed) return;
-                    if (swiper.isEnd) swiper.slideTo(0);
-                    else swiper.slideNext();
-                  }}
-                >
-                  <ChevronRight size={20} />
-                </button>
-                <div className="coverflow-counter" ref={modalCounterRef}>
-                </div>
-              </div>
-            ) : selectedProject.image ? (
-              <div className="relative h-48 sm:h-64 md:h-80 bg-gray-100 overflow-hidden rounded-t-2xl md:rounded-t-[32px]">
-                <img 
-                  src={selectedProject.image} 
-                  alt={selectedProject.title} 
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
-              </div>
-            ) : (
-              <div className={`h-32 sm:h-40 md:h-48 bg-gradient-to-br ${selectedProject.gradient} relative overflow-hidden rounded-t-2xl md:rounded-t-[32px]`}>
-              </div>
-            )}
-            
-            <ProjectMediaCaption
-              project={selectedProject}
-              asset={(galleryTab === 'showcase' ? selectedProject.showcase : selectedProject.screenshots)?.[modalMediaIndex]}
-            />
-
-            {/* Modal Content */}
-            <div className="px-4 sm:px-6 md:px-8 pb-6 md:pb-10 pt-2">
-              <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
-                {(() => {
-                  // Use the same category palette as the cards rather than the
-                  // per-project Tailwind `color` class, so the modal matches.
-                  const modalCat = categoryColors[selectedProject.type];
-                  return (
-                    <>
-                      <span
-                        className="cat-dot w-1.5 h-1.5 md:w-2 md:h-2 rounded-full"
-                        style={modalCat ? { backgroundColor: modalCat.bg, color: modalCat.bg } : undefined}
-                      ></span>
-                      <span
-                        className="cat-label text-xs md:text-sm font-semibold uppercase tracking-wide"
-                        style={modalCat ? { '--cat-text': modalCat.text, '--cat-text-dark': modalCat.textDark } : undefined}
-                      >
-                        {selectedProject.type}
-                      </span>
-                      <span className="text-xs md:text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                        · {selectedProject.subtitle}
-                      </span>
-                    </>
-                  );
-                })()}
-              </div>
-              
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4 md:mb-6">
-                {selectedProject.logo && (
-                  <div className="project-title-logo" aria-hidden="true">
-                    <img src={selectedProject.logo} alt="" draggable={false} />
-                  </div>
-                )}
-                <h2 id="project-modal-title" className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#111] tracking-tight mr-auto">
-                  {selectedProject.title}
-                </h2>
-                {selectedProject.website && (
-                  <a
-                    href={selectedProject.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 bg-blue-600 text-white px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-sm font-semibold hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-600/20 transition-all duration-300 active:scale-95"
-                  >
-                    View Website <Globe size={14} />
-                  </a>
-                )}
-                {selectedProject.link && (
-                  <a
-                    href={selectedProject.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 bg-[#111] text-white px-3 sm:px-4 py-2 rounded-full text-[11px] sm:text-sm font-semibold hover:bg-black/90 hover:shadow-lg hover:shadow-black/20 transition-all duration-300 active:scale-95"
-                  >
-                    View Repository <ArrowUpRight size={14} />
-                  </a>
-                )}
-              </div>
-              {selectedProject.date && (
-                <p className="text-xs md:text-sm text-gray-400 mb-2 md:mb-3">Created: {selectedProject.date}</p>
-              )}
-              <p className="project-summary">{selectedProject.desc}</p>
-              <ProjectDetails project={selectedProject} />
-            </div>
-          </div>
-
-          {/* Reserved header keeps controls clear of the scrolling description. */}
-          <div className="absolute top-2 left-4 right-3 z-40 flex h-10 items-center gap-2">
-            <span className="min-w-0 mr-auto truncate text-xs sm:text-sm font-semibold" style={{ color: 'var(--page-text)' }}>{selectedProject.title}</span>
-            {viewerThemeToggle}
-            <button
-              type="button"
-              onClick={copyProjectLink}
-              className={`gal-control is-pill${linkCopied ? ' is-copied' : ''}`}
-              aria-label="Copy link to this project"
-              title="Copy link to this project"
-            >
-              {linkCopied ? <CheckCircle2 size={16} /> : <Link2 size={16} />}
-              <span className="hidden sm:inline">{linkCopied ? 'Link copied' : 'Copy link'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedProject(null)}
-              className="gal-control is-icon"
-              aria-label="Close project details"
-              title="Close"
-            >
-              <X size={18} />
-            </button>
-          </div>
-          </div>
-        </div>
-      )}
-
-      {/* Fullscreen Coverflow + Bottom Sheet Mode */}
-      {fullscreenMode && selectedProject && selectedProject.screenshots && (
-        <div className="fixed inset-0 z-[120] project-fullscreen themed-viewer flex flex-col overscroll-contain">
-          {/* Top-left navigation: back to the project dialog + project identity */}
-          <div className="absolute top-3 left-3 md:top-5 md:left-6 z-40 flex items-center gap-3 max-w-[55vw] sm:max-w-[60vw]">
-            <button
-              type="button"
-              onClick={() => { setFullscreenMode(false); setSheetExpanded(false); }}
-              className="gal-control is-pill"
-              aria-label="Back to project details"
-              title="Back to project details"
-            >
-              <ChevronLeft size={17} />
-              <span className="hidden sm:inline">Back to details</span>
-            </button>
-            {[selectedProject.type, selectedProject.subtitle].filter(Boolean).length > 0 && (
-              <div className="hidden sm:block min-w-0">
-                <div className="viewer-title text-sm font-semibold leading-tight truncate">{selectedProject.title}</div>
-                <div className="viewer-muted text-[10px] font-semibold uppercase tracking-[0.16em] leading-tight truncate">
-                  {[selectedProject.type, selectedProject.subtitle].filter(Boolean).join(' · ')}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Top-right toolbar: share + exit */}
-          <div className="absolute top-3 right-3 md:top-5 md:right-6 z-40 flex items-center gap-2">
-            {viewerThemeToggle}
-            <button
-              type="button"
-              onClick={copyProjectLink}
-              className={`gal-control is-pill${linkCopied ? ' is-copied' : ''}`}
-              aria-label="Copy link to this project"
-              title="Copy link to this project"
-            >
-              {linkCopied ? <CheckCircle2 size={16} /> : <Link2 size={16} />}
-              <span className="hidden sm:inline">{linkCopied ? 'Link copied' : 'Copy link'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => { setFullscreenMode(false); setSheetExpanded(false); }}
-              className="gal-control is-icon"
-              aria-label="Exit fullscreen"
-              title="Exit fullscreen"
-            >
-              <X size={18} />
-            </button>
-          </div>
-
-          {/* Fullscreen Swiper Coverflow */}
-          <div className="flex-1 min-h-0 relative">
-            <Swiper
-              key={`${selectedProject.id}-${galleryTab}`}
-              onSwiper={(swiper) => {
-                fullscreenSwiperRef.current = swiper;
-                const selectedIndex = coverflowIndex;
-                setFullscreenMediaIndex(selectedIndex);
-                requestAnimationFrame(() => {
-                  if (!swiper.destroyed) {
-                    swiper.update();
-                    swiper.slideTo(selectedIndex, 0);
-                    writeSlideCounter(fullscreenCounterRef, selectedIndex, swiper.slides.length);
-                  }
-                });
-              }}
-              onTouchStart={() => {
-                fsDraggingRef.current = true;
-              }}
-              onTouchEnd={() => finishSwiperDrag('fs')}
-              onSlideChange={(swiper) => {
-                swiper.zoom?.out();
-                setFullscreenMediaIndex(swiper.realIndex);
-                writeSlideCounter(fullscreenCounterRef, swiper.realIndex, swiper.slides.length);
-              }}
-              effect={'coverflow'}
-              grabCursor={true}
-              allowTouchMove={true}
-              simulateTouch={true}
-              centeredSlides={true}
-              slidesPerView={'auto'}
-              observer={true}
-              observeParents={true}
-              watchSlidesProgress={true}
-              touchRatio={1}
-              threshold={10}
-              coverflowEffect={{
-                rotate: 20,
-                stretch: 0,
-                depth: 350,
-                modifier: 1,
-                slideShadows: false,
-              }}
-              modules={[EffectCoverflow, Zoom]}
-              zoom={typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? {
-                maxRatio: 4,
-                minRatio: 1,
-                toggle: true,
-              } : false}
-              className="fs-swiper"
-              loop={false}
-              rewind={true}
-              watchOverflow={false}
-              speed={400}
-            >
-                  {(galleryTab === 'showcase' && selectedProject.showcase ? selectedProject.showcase : selectedProject.screenshots).map((src, idx) => (
-                    <SwiperSlide
-                      key={src}
-                      className={`fs-swiper-slide${['Websites', 'IoT', 'Windows Forms', 'Game', 'Desktop'].includes(selectedProject.type) ? ' is-wide-project' : ''}${
-                        galleryTab === 'screenshots' && selectedProject.landscapeIndices && selectedProject.landscapeIndices.includes(idx)
-                          ? ' is-landscape'
-                          : ''
-                      }`}
-                    >
-                      {isVideoMedia(src) ? (
-                        <ViewOnlyVideo src={src} onReady={() => runSwiperUpdate('fs')} />
-                      ) : (
-                        <div className="swiper-zoom-container">
-                          <img
-                            src={src}
-                            loading="eager"
-                            decoding="sync"
-                            alt={findProjectMedia(selectedProject, src)?.title || `${selectedProject.title} screenshot ${idx + 1}`}
-                            draggable={false}
-                            onLoad={() => runSwiperUpdate('fs')}
-                          />
-                        </div>
-                      )}
-                    </SwiperSlide>
-                  ))}
-            </Swiper>
-
-            {/* Re-paints the backdrop over the screen edges so neighbouring
-                slides never leave a white corner behind the controls. */}
-            <div className="fs-edge-fade" aria-hidden="true"></div>
-
-            {/* Custom nav buttons */}
-            <button
-              type="button"
-              className="fs-swiper-prev coverflow-btn is-prev"
-              aria-label="Previous screenshot"
-              onClick={() => {
-                const swiper = fullscreenSwiperRef.current;
-                if (!swiper || swiper.destroyed) return;
-                if (swiper.isBeginning) swiper.slideTo(swiper.slides.length - 1);
-                else swiper.slidePrev();
-              }}
-            >
-              <ChevronLeft size={24} />
-            </button>
-            <button
-              type="button"
-              className="fs-swiper-next coverflow-btn is-next"
-              aria-label="Next screenshot"
-              onClick={() => {
-                const swiper = fullscreenSwiperRef.current;
-                if (!swiper || swiper.destroyed) return;
-                if (swiper.isEnd) swiper.slideTo(0);
-                else swiper.slideNext();
-              }}
-            >
-              <ChevronRight size={24} />
-            </button>
-
-            <div className="coverflow-counter coverflow-counter-fullscreen" ref={fullscreenCounterRef}>
-            </div>
-          </div>
-
-          {/* Bottom Sheet — tap to expand/collapse */}
-          <Motion.div
-            ref={sheetRef}
-            className="viewer-detail-sheet relative border-t flex-shrink-0 overflow-hidden"
-            initial={false}
-            animate={{
-              height: sheetExpanded ? 'var(--viewer-sheet-height)' : '88px',
-            }}
-            transition={{
-              type: 'spring',
-              stiffness: 300,
-              damping: 30,
-              mass: 0.8,
-            }}
-          >
-            {/* Tap handle */}
-            <div
-              className="flex flex-col items-center pt-3 pb-2 cursor-pointer select-none"
-              onClick={() => setSheetExpanded((prev) => !prev)}
-            >
-              <div className={`transition-transform duration-300 ${sheetExpanded ? 'rotate-180' : 'animate-bounce-up'}`}>
-                <svg width="28" height="16" viewBox="0 0 28 16" fill="none" className="viewer-muted mb-1">
-                  <path d="M2 2L14 12L26 2" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </div>
-              <span className="text-[10px] viewer-muted font-medium tracking-wider uppercase mb-1 select-none">
-                {sheetExpanded ? 'Tap to close' : 'Tap for details'}
-              </span>
-            </div>
-
-            {/* Scrollable content */}
-            <div
-              ref={sheetContentRef}
-              className="px-6 sm:px-10 md:px-16 pb-8 overflow-y-auto overscroll-contain"
-              style={{
-                height: sheetExpanded ? 'calc(var(--viewer-sheet-height) - 64px)' : '0px',
-                pointerEvents: sheetExpanded ? 'auto' : 'none',
-              }}
-              onWheel={(e) => e.stopPropagation()}
-              onTouchMove={(e) => e.stopPropagation()}
-            >
-              <div className="max-w-4xl mx-auto">
-                <ProjectMediaCaption
-                  project={selectedProject}
-                  asset={(galleryTab === 'showcase' ? selectedProject.showcase : selectedProject.screenshots)?.[fullscreenMediaIndex]}
-                />
-                <div className="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
-                  <span className="text-xs md:text-sm font-semibold uppercase tracking-wide viewer-muted">
-                    {selectedProject.type}
-                  </span>
-                  <span className="text-xs md:text-sm font-semibold viewer-muted uppercase tracking-wide">
-                    · {selectedProject.subtitle}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4 md:mb-6">
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold viewer-title tracking-tight mr-auto">
-                    {selectedProject.title}
-                  </h2>
-                  {selectedProject.website && (
-                    <a href={selectedProject.website} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blue-600 px-3 sm:px-4 py-2 text-[11px] sm:text-sm font-semibold text-white hover:bg-blue-500 transition-colors">
-                      View Website <Globe size={14} />
-                    </a>
-                  )}
-                  {selectedProject.link && (
-                    <a href={selectedProject.link} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1.5 rounded-full viewer-secondary-link border px-3 sm:px-4 py-2 text-[11px] sm:text-sm font-semibold viewer-title transition-colors">
-                      View Repository <ArrowUpRight size={14} />
-                    </a>
-                  )}
-                </div>
-                <p className="project-summary">{selectedProject.desc}</p>
-                <ProjectDetails project={selectedProject} />
-              </div>
-            </div>
-          </Motion.div>
-        </div>
-      )}
+      {selectedProject && <ProjectViewer key={selectedProject.id} project={selectedProject}
+        artwork={getProjectArtwork(selectedProject)} index={mediaIndex} setIndex={setMediaIndex}
+        full={fullscreenMode} expand={setFullscreenMode} close={()=>setSelectedProject(null)}
+        themeToggle={viewerThemeToggle} player={ViewOnlyVideo} play={play}/>}
+      {started && <ConsoleControls screen={activeSection} navigate={navigate} project={selectedProject}
+        full={fullscreenMode} certificate={selectedCertificate} play={play}/>}
 
       {selectedCertificate && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6">
@@ -3670,7 +1411,6 @@ const ModernPortfolio = () => {
             aria-label="Close certificate preview"
           />
           <div
-            ref={certificateModalRef}
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
@@ -3718,7 +1458,7 @@ const ModernPortfolio = () => {
                 type="button"
                 onClick={(e) => { e.stopPropagation(); goCertificate(-1); }}
                 className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 viewer-control rounded-full flex items-center justify-center transition-all shadow-lg flex-shrink-0"
-                aria-label="Previous certificate"
+                hidden={awards.length===1} aria-label="Previous certificate"
               >
                 <ChevronLeft size={20} />
               </button>
@@ -3742,7 +1482,7 @@ const ModernPortfolio = () => {
                 type="button"
                 onClick={(e) => { e.stopPropagation(); goCertificate(1); }}
                 className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 viewer-control rounded-full flex items-center justify-center transition-all shadow-lg flex-shrink-0"
-                aria-label="Next certificate"
+                hidden={awards.length===1} aria-label="Next certificate"
               >
                 <ChevronRight size={20} />
               </button>
@@ -3751,27 +1491,13 @@ const ModernPortfolio = () => {
         </div>
       )}
     </div>
+    </>
   );
 };
 
-// Sub-components
-  const SocialButton = ({ icon, label, href }) => (
-    <a 
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="social-button flex items-center gap-2.5 px-6 py-3.5 bg-white dark:bg-gray-800/90 border border-gray-200/80 dark:border-gray-700/80 rounded-2xl text-gray-700 dark:text-gray-200 font-semibold hover:border-gray-300 dark:hover:border-gray-600 hover:text-black dark:hover:text-white hover:-translate-y-1 transition-all duration-300 active:scale-95"
-    >
-      <span className="relative z-10 flex items-center gap-2.5">
-        {icon}
-        <span>{label}</span>
-      </span>
-    </a>
-  );
-
-const FooterLink = ({ label, href }) => (
-  <a href={href} className="text-sm font-semibold text-gray-500 hover:text-black transition-colors">
-    {label}
+const SocialButton = ({ icon, label, href }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className="social-tile" data-platform={label}>
+    <span>{icon}</span>{label}<ArrowUpRight className="social-launch" size={15} />
   </a>
 );
 

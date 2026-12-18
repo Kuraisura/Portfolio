@@ -1,0 +1,115 @@
+{
+  "Chrono Android": [
+    {
+      "title": "Schedule",
+      "description": "Daily tasks with scheduled times and progress. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/Chrono_Android-schedule.png"
+    },
+    {
+      "title": "Calendar",
+      "description": "Choose a date to review the tasks planned for that day. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/Chrono_Android-calendar.png"
+    },
+    {
+      "title": "Journal",
+      "description": "Keep notes alongside scheduled work. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/Chrono_Android-journal.png"
+    },
+    {
+      "title": "Profile",
+      "description": "Review account details and personal activity. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/Chrono_Android-profile.png"
+    }
+  ],
+  "Chrono Desktop": [
+    {
+      "title": "Schedule",
+      "description": "Daily tasks with scheduled times and progress. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/Chrono_Desktop-schedule.png"
+    },
+    {
+      "title": "Calendar",
+      "description": "Choose a date to review the tasks planned for that day. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/Chrono_Desktop-calendar.png"
+    },
+    {
+      "title": "Journal",
+      "description": "Keep notes alongside scheduled work. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/Chrono_Desktop-journal.png"
+    },
+    {
+      "title": "Profile",
+      "description": "Review account details and personal activity. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/Chrono_Desktop-profile.png"
+    },
+    {
+      "title": "Settings",
+      "description": "Adjust the workspace appearance and reminder preferences. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/Chrono_Desktop-settings.png"
+    }
+  ],
+  "Neural Lens": [
+    {
+      "title": "Dashboard",
+      "description": "Daily attendance totals and the employee directory in the Neural Eye interface. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/NeuralLens-dashboard.png"
+    },
+    {
+      "title": "Reports",
+      "description": "Filter attendance by date and department, then review the distribution. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/NeuralLens-reports.png"
+    },
+    {
+      "title": "Leave requests",
+      "description": "Review pending, approved and rejected time-off requests. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/NeuralLens-leaves.png"
+    },
+    {
+      "title": "Enrollment",
+      "description": "The enrollment screen pairs employee information with a camera preview. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/NeuralLens-enroll.png"
+    },
+    {
+      "title": "Sign in",
+      "description": "Staff sign-in for the attendance dashboard. Local preview with sample data.",
+      "asset": "/Portfolio/Modules/NeuralLens-login.png"
+    }
+  ],
+  "Vanguard 2.0": [
+    {
+      "asset": "/Portfolio/Vanguard/overview.jpg",
+      "title": "After-hours enquiry",
+      "description": "The opening scene follows a first-time visitor asking for an appointment after the clinic closes."
+    },
+    {
+      "asset": "/Portfolio/Vanguard/how-it-works.jpg",
+      "title": "Workflow explorer",
+      "description": "Five interactive cards trace an enquiry from the initial message to the morning handoff."
+    },
+    {
+      "asset": "/Portfolio/Vanguard/detail.jpg",
+      "title": "Booking details",
+      "description": "The expanded card shows the elapsed time, booking channel and outcome of a sample appointment."
+    },
+    {
+      "asset": "/Portfolio/Vanguard/morning-list.jpg",
+      "title": "Morning handoff",
+      "description": "Staff can filter overnight enquiries to see which ones still need a person."
+    },
+    {
+      "asset": "/Portfolio/Vanguard/included.jpg",
+      "title": "Reply settings",
+      "description": "A switch demonstrates the difference between sending an approved booking reply and passing the enquiry to staff."
+    },
+    {
+      "asset": "/Portfolio/Vanguard/questions.jpg",
+      "title": "Clinic questions",
+      "description": "Expandable answers explain how the site, reply approval and handoff work together."
+    },
+    {
+      "asset": "/Portfolio/Vanguard/pilot.jpg",
+      "title": "Pilot brief",
+      "description": "The browser prepares a draft brief from the practice name, contact email and first priority."
+    }
+  ]
+}

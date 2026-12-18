@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, Code2, Film, Images, X } from 'lucide-react';
+import ModuleStack from './ModuleStack';
+import ProjectDetails from './ProjectDetails';
+import ProjectMediaCaption from './ProjectMediaCaption';
+import { findProjectMedia } from '../utils/projectMedia';
+import { themes } from '../data/projectThemes';
+import './viewer.css';
+
+export default function ProjectViewer({ project, artwork, index, setIndex, full, expand, close, themeToggle, player, play }) {
+  const [tab, setTab] = useState('screenshots');
+  const stack = useRef(null);
+  const viewer = useRef(null);
+  const savedImage = useRef(index);
+  const [tone,glow] = themes[project.title] || ['#8bc8ff','#524bcb'];
+  const assets = tab === 'showcase' ? project.showcase : project.screenshots;
+  const tabs = [['screenshots','Modules',<Images size={16}/>],['details','Details',<Code2 size={16}/>]];
+  if (project.showcase?.length) tabs.push(['showcase','Showcase',<Film size={16}/>]);
+
+  function changeTab(next) {
+    if (tab === next) return;
+    if (tab === 'screenshots') savedImage.current = index;
+    setIndex(next === 'showcase' ? 0 : savedImage.current);
+    setTab(next);
+    play('select');
+    viewer.current.scrollTop = 0;
+  }
+
+  useEffect(() => {
+    const tile = viewer.current.querySelector('.filmstrip [aria-pressed=true]');
+    if (!tile) return;
+    const strip = tile.parentElement;
+    strip.scrollTo({left:tile.offsetLeft - (strip.clientWidth - tile.offsetWidth)/2,
+      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  }, [index,tab,full]);
+
+  useEffect(() => {
+    const node = viewer.current;
+    node.scrollTop = 0;
+    const focus = node.querySelector('.module-scroll') || node.querySelector('.detail-reader');
+    focus?.focus({preventScroll:true});
+  }, [full]);
+
+  function back() {
+    if (full) expand(false);
+    else if (tab !== 'screenshots') changeTab('screenshots');
+    else close();
+  }
+
+  return <div ref={viewer} className={'project-hub' + (full ? ' expanded-view' : '')}
+    style={{'--tone':tone,'--glow':glow}} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <div className="hub-shell">
+      <header className="hub-header">
+        <button className="hub-round" data-back aria-label={full?'Exit fullscreen':'Back'} onClick={back}><ArrowLeft/></button>
+        <img className="hub-icon" src={artwork} alt=""/>
+        <div className="hub-title">
+          <span>{project.type} · {project.stats.year}</span>
+          <h2 id="project-modal-title">{project.title}</h2>
+        </div>
+        {themeToggle}
+        <button className="hub-round" aria-label="Close project details" onClick={close}><X/></button>
+      </header>
+      {!full && <div className="hub-toolbar">
+        <div className="hub-tabs">
+          {tabs.map(([key,text,icon])=><button key={key} aria-pressed={tab===key} onClick={()=>changeTab(key)}>
+            {icon}{text}
+          </button>)}
+        </div>
+        <div className="hub-links">
+          {project.website && <a href={project.website} target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={16}/></a>}
+          {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer">Repository <ArrowUpRight size={16}/></a>}
+        </div>
+      </div>}
+      {tab === 'details' ? (
+        <div className="detail-reader" tabIndex={0} role="region" aria-label="Project details">
+          <p>{project.desc}</p>
+          <ProjectDetails project={project}/>
+        </div>
+      ) : (
+        <div className="hub-content" key={tab}>
+          <div className="hub-preview">
+            <ModuleStack ref={stack} key={String(full)} project={project} assets={assets} initial={index}
+              onChange={setIndex} videoPlayer={player} onExpand={full?undefined:()=>expand(true)}/>
+          </div>
+          {!full && <aside className="hub-info">
+            <div className="hub-kicker"><i/>{project.status}</div>
+            <h3>{project.subtitle}</h3>
+            <p>{project.desc}</p>
+            <div className="hub-tech">{project.tech.slice(0,5).map(t=><span key={t}>{t}</span>)}</div>
+            <div className="hub-caption" key={assets[index]}>
+              <small>{tab==='showcase'?'Showcase':'Module'} {String(index+1).padStart(2,'0')} / {String(assets.length).padStart(2,'0')}</small>
+              <ProjectMediaCaption project={project} asset={assets[index]} />
+            </div>
+            <time>{project.date}</time>
+          </aside>}
+          {!full && <div className="filmstrip" aria-label="Module previews">
+            {assets.map((src,i)=>{
+              const item=findProjectMedia(project,src);
+              return <button key={src} aria-pressed={i===index} aria-label={item?.title || 'Module '+(i+1)}
+                onClick={()=>{stack.current?.go(i);play('select');}}>
+                <img alt="" loading="lazy" src={item?.poster || (tab==='showcase'?artwork:src)}/>
+                <span>{String(i+1).padStart(2,'0')}</span>
+              </button>;
+            })}
+          </div>}
+        </div>
+      )}
+    </div>
+  </div>;
+}

@@ -1,8 +1,73 @@
 import projectMedia from './projectMedia.json' with { type: 'json' };
+import localModules from './localModules.json' with { type: 'json' };
+import hearthModules from './hearthModules.json' with { type: 'json' };
 
 // Project descriptions reviewed against repository source and available demos in October 2026.
 // Group technologies by responsibility; derive flat tags for existing card consumers.
 const projectEntries = [
+  {
+    id: 21,
+    title: 'Vanguard 2.0',
+    subtitle: 'After-hours clinic enquiries',
+    type: 'Websites',
+    date: 'November 27, 2026',
+    logo: '/Portfolio/Vanguard/logo.png',
+    size: 'medium',
+    color: 'bg-sky-800',
+    gradient: 'from-sky-900 to-amber-100',
+    status: 'Interactive demo',
+    stats: { platform: 'Web', year: '2026', status: 'Interactive demo' },
+    desc: 'A clinic website that follows a patient enquiry from the first message after closing to the next morning’s staff handoff.',
+    purpose: 'I built Vanguard Expert Growth Solutions around a fictional dental clinic. The walkthrough shows where an approved reply can handle a routine enquiry and where staff need to take over.',
+    audience: 'Practice managers and front desk teams evaluating how to handle enquiries outside office hours.',
+    features: [
+      'Explore a sample booking timeline using draggable cards and keyboard controls.',
+      'Filter the morning list by whether an enquiry needs attention.',
+      'Compare reply settings and prepare a pilot brief locally in the browser.'
+    ],
+    implementation: [
+      { title: 'Scenario data', detail: 'TypeScript records define the example events, times and follow-up states displayed across the site.' },
+      { title: 'Interactive storytelling', detail: 'React coordinates the intro, story cards, detail panels and pilot dialog. The carousel uses spring motion and supports reduced motion.' }
+    ],
+    stackGroups: [
+      { label: 'Frontend', items: ['React', 'TypeScript', 'CSS'] },
+      { label: 'Build and icons', items: ['Vite', 'Phosphor Icons'] }
+    ],
+    scope: 'A demonstration using fictional clinic data. The landing page adapts Kedhareswer Naidu’s MIT-licensed Himal Journeys template. Bookings and timing figures are illustrative.'
+  },
+  {
+    id: 20,
+    title: 'Hearth',
+    subtitle: 'A shared space for two',
+    type: 'Mobile',
+    date: 'November 28, 2026',
+    logo: '/Portfolio/Hearth/icon.webp',
+    size: 'medium',
+    color: 'bg-orange-500',
+    gradient: 'from-orange-200 to-rose-100',
+    status: 'Private build',
+    stats: { platform: 'Android', year: '2026', status: 'Private build' },
+    desc: 'A private Android app for two people to chat, call, share a screen and make plans together.',
+    purpose: 'I built Hearth to keep everyday conversations and future plans together. A place shared in chat can become the destination for a date, and a finished call stays in the conversation.',
+    audience: 'Couples who want a shared space across two phones, especially when they live apart.',
+    modules: hearthModules,
+    features: [
+      'Pair two accounts by invitation and choose what to share.',
+      'Send voice notes and stickers, start a call or share a computer screen.',
+      'Save music links and places, then turn ideas into plans with dates and assigned tasks.'
+    ],
+    implementation: [
+      { title: 'Mobile interface', detail: 'I designed five main tabs around the things partners do together. Custom illustrations and short labels distinguish each tab on a small screen.' },
+      { title: 'Shared data', detail: 'A self-hosted Node.js service stores paired accounts, conversations and plans in SQLite. The phones connect over a private network.' },
+      { title: 'Live rooms', detail: 'WebRTC connects the call participants. A browser companion lets a computer join as a screen source.' }
+    ],
+    stackGroups: [
+      { label: 'Mobile', items: ['React Native', 'Expo', 'TypeScript'] },
+      { label: 'Server', items: ['Node.js', 'SQLite'] },
+      { label: 'Connectivity', items: ['WebRTC', 'Tailscale'] }
+    ],
+    scope: 'Private Android build with a desktop browser companion. The module gallery shows v9 UI designs with sample content. Individual screens may differ in the running app.'
+  },
   {
     "id": 12,
     "title": "SeismicWatch",
@@ -1296,10 +1361,12 @@ const projectEntries = [
 ];
 
 export const projects = projectEntries.map((project) => {
-  const media = projectMedia[project.link.split('/').at(-1)] || { screenshots: [] };
+  const modules = localModules[project.title] || project.modules;
+  const media = modules ? { screenshots: modules } : projectMedia[project.link.split('/').at(-1)] || { screenshots: [] };
   const showcase = [...new Set([...(project.showcase || []), ...(media.videos || []).map((video) => video.asset)])];
   return {
     ...project,
+    screenshots: project.screenshots || modules?.map(item => item.asset) || [],
     media,
     ...(showcase.length ? { showcase } : {}),
     tech: project.stackGroups.flatMap((group) => group.items),

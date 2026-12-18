@@ -1,0 +1,21 @@
+// Accent, secondary light and opening module for each title.
+export const themes = {
+  'Vanguard 2.0': ['#fad089','#236084',0],
+  Hearth: ['#ffb574','#a273ef',0],
+  SeismicWatch: ['#60eac5','#1073a5',2],
+  'STIRAMS Web': ['#5da5ff','#134ecc',1],
+  'STIRAMS WPF': ['#f6c358','#2575dc',3],
+  'Neural Lens': ['#1de6fa','#6940ee',0],
+  'YT Converter': ['#ff666b','#8b2147',1],
+  Raiko: ['#e1a594','#874929',0],
+  'Chrono Desktop': ['#36e5fd','#214ddb',0],
+  'Silid 1201': ['#f36e50','#751f29',4],
+  Wiz: ['#c9a3ff','#6139e6',11],
+  Musikk: ['#58efde','#365a9e',2],
+  'Chrono Android': ['#88dcff','#197e92',0],
+  STITimer: ['#ffae34','#cf3750',1],
+  'RN Ready': ['#84bbff','#635bff',0],
+  JournalEase: ['#ffc073','#ad5068',4],
+  'Pet Haven': ['#b8ef98','#168586',2],
+  'St. Benedict Hospital Management System': ['#6fe1f1','#1769ca',2],
+};

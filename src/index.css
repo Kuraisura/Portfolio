@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-@import 'lenis/dist/lenis.css';
+
 
 @tailwind base;
 @tailwind components;
@@ -242,11 +242,6 @@ body {
   opacity: 0.78;
 }
 
-.carousel-row-shell {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 250px;
-}
-
 @keyframes devtools-easter-egg-in {
   from { opacity: 0; transform: translate3d(24px, 0, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -427,72 +422,6 @@ body[data-theme='dark'] .group:hover .dark-bg-icon,
   background: rgba(255, 255, 255, 0.25);
 }
 
-/* 4. Drop shadow + shine hover effect on social buttons */
-.social-button {
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.08), 0 1px 3px 0 rgba(0, 0, 0, 0.04);
-  transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.social-button:hover {
-  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.16), 0 4px 8px -2px rgba(0, 0, 0, 0.06);
-}
-
-body[data-theme='dark'] .social-button,
-[data-theme='dark'] .social-button {
-  box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.4), 0 1px 3px 0 rgba(0, 0, 0, 0.2);
-}
-
-body[data-theme='dark'] .social-button:hover,
-[data-theme='dark'] .social-button:hover {
-  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.65), 0 0 16px 0 rgba(91, 140, 255, 0.2);
-}
-
-/* Light mode glossy shine sweep on hover */
-.social-button::before {
-  content: '';
-  position: absolute;
-  top: -60%;
-  left: -100%;
-  width: 60%;
-  height: 220%;
-  background: linear-gradient(
-    105deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.1) 20%,
-    rgba(255, 255, 255, 0.95) 45%,
-    rgba(191, 219, 254, 0.75) 50%,
-    rgba(255, 255, 255, 0.95) 55%,
-    rgba(255, 255, 255, 0.1) 80%,
-    transparent 100%
-  );
-  transform: rotate(25deg);
-  pointer-events: none;
-  opacity: 0;
-  z-index: 5;
-}
-
-body:not([data-theme='dark']) .social-button:hover::before,
-[data-theme='light'] .social-button:hover::before {
-  opacity: 1;
-  animation: social-shine-sweep 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes social-shine-sweep {
-  0% {
-    left: -100%;
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    left: 160%;
-    opacity: 0;
-  }
-}
-
 /* Hide scrollbar for carousel */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -518,7 +447,7 @@ body:not([data-theme='dark']) .social-button:hover::before,
 .viewer-control:hover, .viewer-secondary-link:hover { background: var(--surface-muted); }
 .viewer-theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 9999px; }
 .viewer-control:focus-visible, .viewer-secondary-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.project-dialog-frame .gal-control:not(.is-copied), .project-fullscreen .gal-control:not(.is-copied) {
+.project-dialog-frame .gal-control, .project-fullscreen .gal-control {
   background: var(--surface-subtle); color: var(--page-text); border-color: var(--border); box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
 }
 .project-dialog-frame .gal-control:focus-visible, .project-fullscreen .gal-control:focus-visible { outline-color: var(--accent); }
@@ -530,32 +459,14 @@ body[data-theme='dark'] .text-gray-900 { color: var(--page-text); }
 html.theme-changing :is(.gal-control, .viewer-control, .viewer-secondary-link) { transition: none; }
 
 .project-gallery-stage { background: var(--surface-muted); }
-.project-dialog-frame .coverflow-btn,
-.project-fullscreen .coverflow-btn {
-  background: var(--surface); color: var(--page-text); border-color: var(--border);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
-}
-.project-dialog-frame .coverflow-btn:hover,
-.project-fullscreen .coverflow-btn:hover { background: var(--surface-subtle); border-color: var(--muted-text); }
-.project-gallery-stage .coverflow-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
 /* Responsive layout: readable content and viewport-bounded viewers. */
 main { min-width: 0; }
 main :is(p, dd, li, h1, h2, h3, h4) { overflow-wrap: anywhere; }
 main :is(input, textarea, select) { max-width: 100%; min-width: 0; }
-.hero-portrait { width: clamp(13rem, 28vw, 24rem); height: auto; aspect-ratio: 1; }
-.hero-copy h1 { font-size: clamp(2.25rem, 6.1vw, 6rem); }
 .project-details-facts > div, .project-details-intro > section { min-width: 0; }
 .project-dialog-frame { max-height: calc(100dvh - 1.5rem); }
 .project-dialog-scroll { max-height: min(calc(90dvh - 3.5rem), calc(100dvh - 5rem)); }
-.project-gallery-stage .modal-swiper { height: clamp(180px, 48dvh, 460px); }
-.project-gallery-stage .modal-swiper-slide { height: 100%; }
-.project-gallery-stage .modal-swiper-slide :is(img, video) { max-height: 100%; object-fit: contain; }
 .project-fullscreen { --viewer-sheet-height: 65dvh; }
-.project-fullscreen .fs-swiper { padding-top: 64px; padding-bottom: 36px; }
-.project-fullscreen .fs-swiper-slide { height: 100%; min-height: 0; }
-.project-fullscreen .fs-swiper-slide :is(img, video),
-.project-fullscreen .fs-swiper-slide.is-landscape :is(img, video) { height: 100%; max-height: 100%; object-fit: contain; }
 .project-fullscreen .viewer-detail-sheet { min-height: 0; }
 .certificate-viewer { max-height: calc(100dvh - 1.5rem); }
 .certificate-viewer .viewer-header > :first-child { flex: 1; min-width: 0; }
@@ -565,20 +476,15 @@ main :is(input, textarea, select) { max-width: 100%; min-width: 0; }
 }
 @media (max-width: 639px) {
   .project-fullscreen { --viewer-sheet-height: 55dvh; }
-  .project-fullscreen .fs-swiper-slide { height: 100% !important; padding: 0 8vw 20px; }
-  .project-fullscreen .fs-swiper-slide.is-landscape img { height: 100%; max-height: 100%; }
   .project-dialog-scroll { max-height: calc(94dvh - 3.5rem); }
   .project-details-facts { gap: 0.5rem; }
   .project-details-build li { grid-template-columns: 1.25rem minmax(0, 1fr); gap: 0.5rem; }
   .project-summary { font-size: 0.9375rem; line-height: 1.6; }
-  .social-button { padding: 0.75rem 1rem; font-size: 0.875rem; }
 }
 @media (max-height: 500px) {
   .project-dialog-frame { max-height: calc(100dvh - 1rem); }
   .project-dialog-scroll { max-height: calc(100dvh - 4.5rem); }
-  .project-gallery-stage .modal-swiper { height: clamp(140px, 48dvh, 220px); }
   .project-fullscreen { --viewer-sheet-height: 62dvh; }
-  .project-fullscreen .fs-swiper { padding-top: 52px; padding-bottom: 24px; }
   .certificate-viewer { height: calc(100dvh - 1rem); max-height: calc(100dvh - 1rem); }
   .certificate-viewer .viewer-header { padding-block: 0.375rem; }
 }

@@ -1,0 +1,100 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+const storageKey = 'kuraisler-muted';
+// Frequency, start offset, decay and peak gain. All cues are synthesized locally.
+const cues = {
+  startup: [
+    [146.83, 0, 1.6, .056], [220, .055, 1.45, .038],
+    [369.99, .13, 1.25, .033], [554.37, .21, 1.1, .024],
+    [880, .33, .92, .018], [1108.73, .4, .78, .009],
+  ],
+  hover: [[988, 0, .078, .023], [1480, .008, .064, .008]],
+  navigate: [[330, 0, .21, .044], [494, .035, .24, .032], [740, .075, .28, .016]],
+  select: [[554, 0, .16, .038], [831, .045, .26, .032]],
+  open: [[370, 0, .26, .05], [554, .055, .32, .036], [1109, .09, .38, .019]],
+  back: [[494, 0, .12, .035], [330, .04, .19, .025]],
+};
+
+export function useConsoleAudio(screen, project) {
+  const [muted, setMuted] = useState(() => {
+    try { return localStorage.getItem(storageKey) === 'true'; } catch { return false; }
+  });
+  const audio = useRef(null);
+  const lastHover = useRef(-Infinity);
+  const previous = useRef({ screen, project });
+
+  const unlock = useCallback(() => {
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      if (!audio.current) {
+        const context = new Context();
+        const master = context.createGain();
+        master.connect(context.destination);
+        audio.current = { context, master };
+      }
+      const { context } = audio.current;
+      if (context.state !== 'running') context.resume().catch(() => {});
+      return audio.current;
+    } catch { return null; }
+  }, []);
+
+  useEffect(() => {
+    if (muted) return;
+    const prime = () => {
+      unlock();
+      if (audio.current?.context.state === 'running') detach();
+    };
+    const events = ['pointerdown', 'pointerup', 'keydown'];
+    const detach = () => events.forEach(name => window.removeEventListener(name, prime, true));
+    events.forEach(name => window.addEventListener(name, prime, true));
+    return detach;
+  }, [muted, unlock]);
+
+  useEffect(() => () => {
+    audio.current?.context.close().catch(() => {});
+    audio.current = null;
+  }, []);
+
+  const play = useCallback((cue) => {
+    if (muted || document.hidden) return;
+    if (cue === 'hover') {
+      if (performance.now() - lastHover.current < 75) return;
+      lastHover.current = performance.now();
+    }
+    // Schedule the opening chord on the first gesture, even while audio resumes.
+    const startup = cue === 'startup';
+    const system = startup ? unlock() : audio.current;
+    if (!system || (!startup && system.context.state !== 'running')) return;
+    const {context, master} = system;
+    for (const [hz, delay, length, peak] of cues[cue]) {
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      const t = context.currentTime + delay;
+      oscillator.frequency.setValueAtTime(hz * .985, t);
+      oscillator.frequency.exponentialRampToValueAtTime(hz, t + .025);
+      envelope.gain.setValueAtTime(0, t);
+      envelope.gain.linearRampToValueAtTime(peak, t + (startup ? .047 : .008));
+      envelope.gain.exponentialRampToValueAtTime(.00001, t + length);
+      oscillator.connect(envelope).connect(master);
+      oscillator.start(t);
+      oscillator.stop(t + length);
+    }
+  }, [muted, unlock]);
+
+  useEffect(() => {
+    const last = previous.current;
+    previous.current = { screen, project };
+    if (project !== last.project) play(project ? 'open' : 'back');
+    else if (screen !== last.screen) play('navigate');
+  }, [screen, project, play]);
+
+  function toggleMute() {
+    const system = muted ? unlock() : audio.current;
+    if (system) system.master.gain.setTargetAtTime(muted ? 1 : 0, system.context.currentTime, .005);
+    try { localStorage.setItem(storageKey, String(!muted)); } catch { /* session only */ }
+    setMuted(!muted);
+  }
+
+  return { play, muted, toggleMute };
+}

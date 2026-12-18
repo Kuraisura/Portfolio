@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="32" viewBox="0 0 30 32">
+  <defs><linearGradient id="ice" x2=".6" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#67d7ff"/></linearGradient></defs>
+  <path d="M2 2L25 17L14 18L8 27Z" fill="url(#ice)" stroke="#061c45" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M5 6L14 17L9 23Z" fill="#2467cf"/>
+</svg>

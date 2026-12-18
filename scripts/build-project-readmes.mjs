@@ -78,6 +78,7 @@ const setup = {
 const escapeHtml = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 for (const project of projects) {
+  if (!project.link) continue;
   const repo = project.link.split('/').at(-1);
   const tree = JSON.parse(fs.readFileSync(path.join(auditRoot, repo, 'tree.json'), 'utf8'));
   const files = new Set(tree.tree.filter((entry) => entry.type === 'blob').map((entry) => entry.path));
@@ -117,7 +118,7 @@ for (const project of projects) {
   }
   const readmePath = path.join(auditRoot, repo, 'files', 'README.md');
   const old = fs.existsSync(readmePath) ? fs.readFileSync(readmePath, 'utf8') : '';
-  const images = project.media?.screenshots?.map((note) => ({ caption: note.title, src: note.file })) || [...old.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)]
+  const images = project.media?.screenshots?.filter(note => note.file).map((note) => ({ caption: note.title, src: note.file })) || [...old.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)]
     .filter((match) => files.has(match[2]))
     .map((match) => ({ caption: match[1].split(' — ')[0], src: match[2] }));
   if (images.length) {

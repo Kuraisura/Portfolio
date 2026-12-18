@@ -1,0 +1,58 @@
+.console-shell {--hint-height:calc(44px + env(safe-area-inset-bottom));}
+.console-shell .screen-stage {bottom:calc(var(--hint-height) + var(--bottom));}
+.console-shell .console-bar nav {bottom:var(--hint-height);}
+.control-hints {
+  display:flex; position:fixed; inset:auto 0 0; height:var(--hint-height); align-items:center;
+  justify-content:flex-end; gap:clamp(15px,2.6vw,44px); padding:0 5vw env(safe-area-inset-bottom);
+  z-index:210; color:var(--muted-text); background:var(--page-bg); border-top:1px solid #819dc82b;
+  font-size:12px; font-weight:550; white-space:nowrap;
+}
+.control-hints :is(span,button) { display:flex; align-items:center; gap:8px; }
+.control-hints button { min-height:34px; }
+.control-hints kbd { font-weight:600;font-size:11px;line-height:1.2; font-family:inherit; padding:3px 7px; border:1px solid #869ecc59; background:var(--surface-subtle); color:var(--page-text); border-radius:7px; }
+body[data-control=pad] .control-hints kbd {font-size:14px;line-height:1;}
+body[data-control] .console-shell :focus:not(.module-slot button) {outline:3px solid #77dcff!important; outline-offset:3px;box-shadow:0 0 0 4px #10386e,0 0 25px #4398ff80!important;}
+body[data-control] .console-shell :is(.module-scroll,.detail-reader):focus { outline-offset:-4px; border-radius:20px; }
+.console-shell .project-hub .hub-preview .module-scroll:focus { outline:none!important;box-shadow:none!important; }
+body[data-control] .hub-preview:has(.module-scroll:focus) { outline:3px solid #77dcff; outline-offset:2px; }
+body[data-control] .console-shell .detail-reader:focus {outline-offset:-4px;}
+body[data-control] .console-shell :focus {scroll-margin:10px;}
+.console-shell .certificate-viewer {max-height:calc(100dvh - var(--hint-height) - 30px);margin-bottom:var(--hint-height);}
+.pad-editor {position:fixed;inset:0 0 var(--hint-height);z-index:190;background:#031028e8;display:grid;align-items:center;justify-items:center;overflow:auto;color:white;}
+.pad-editor>div {width:min(700px,96%);padding:clamp(10px,3vw,30px);background:#0f2346;border:1px solid #97bffc66;border-radius:24px;}
+.pad-editor h3 {font-size:22px;font-weight:bold;}
+.pad-editor output {display:block;min-height:54px;margin:16px 0;overflow-wrap:anywhere;padding:12px;background:#071327;border-radius:12px;}
+.pad-keys,.pad-functions {display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(4px,.8vw,10px);}
+.pad-functions {grid-template-columns:repeat(4,1fr);margin-top:12px;}
+.pad-editor button {background:#243e66;border-radius:8px;min-height:40px;}
+.pad-editor button:hover,.pad-editor button:focus {background:#4164ac;}
+@media(min-width:801px) and (min-height:540px){
+  .screen .device-stage {height:clamp(220px,calc(100dvh - 414px),610px);}
+}
+@media(max-width:1100px) and (min-height:501px){
+  .console-shell {--bottom:62px;}
+  .console-shell .console-bar nav {padding-bottom:5px;}
+}
+@media(max-width:700px){
+  .control-hints {justify-content:center;gap:14px;font-size:11px;padding-inline:6px;}
+  .control-hints :is(span,button){gap:5px;}
+  .control-hints span:nth-child(2),.control-hints span:nth-child(3):not(:nth-last-child(2)){display:none;}
+  .console-shell {--hint-height:calc(36px + env(safe-area-inset-bottom));}
+}
+@media(hover:none) and (pointer:coarse) {
+  body:not([data-control]) .control-hints span:first-child,body:not([data-control]) .control-hints span:nth-child(2),body:not([data-control]) .control-hints kbd {display:none;}
+  body:not([data-control]) .control-hints span:nth-last-child(2)::before {content:'Tap to';}
+  body:not([data-control]) .control-hints button::before {content:'←';}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .console-shell {--hint-height:calc(32px + env(safe-area-inset-bottom));}
+  .control-hints {font-size:11px;}
+}
+@media (hover:hover) and (pointer:fine) and (forced-colors:none) {
+  .console-shell :is(.module-card button,.module-controls [aria-label="Toggle zoom"]) {cursor:url('/zoom-in.svg') 12 12,zoom-in;}
+  .console-shell .module-zoom,.console-shell .module-zoom * {cursor:url('/zoom-out.svg') 12 12,zoom-out;}
+  .console-shell :is(button:disabled,input:disabled) {cursor:not-allowed;}
+  .console-shell :is(input,textarea):enabled {cursor:url('/text-cursor.svg') 12 15,text;}
+  .console-shell :is(.game-rail,.filmstrip) {cursor:ew-resize;}
+  .console-shell :is(button,a,select):enabled:active,.console-shell a:active,.startup button:active,.startup button:active * {cursor:url('/cursor-press.svg') 16 16,pointer!important;}
+}
