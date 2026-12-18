@@ -165,8 +165,8 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
         get('.module-zoom').scrollBy(horizontal?delta*120:0,horizontal?0:delta*120);
         return;
       }
-      if(horizontal && current.closest('.library-head,.module-controls')){
-        const row=items(current.closest('.library-head,.module-controls'));
+      if(horizontal && current.closest('.library-head,.module-controls,.device-options')){
+        const row=items(current.closest('.library-head,.module-controls,.device-options'));
         move(row[(row.indexOf(current)+delta+row.length)%row.length]);
         return;
       }
@@ -190,9 +190,12 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
         if(next){focus(next);next.click();}
         return;
       }
+      if(current.closest('.device-options')) {
+        move(delta>0?get('.module-scroll'):get('.hub-tabs [aria-pressed=true]') || get('[data-back]'));return;
+      }
       if(current.matches('.module-scroll')){
         if(horizontal){module(delta);return;}
-        if(delta<0){move(get('.hub-tabs [aria-pressed=true]') || get('[data-back]'));return;}
+        if(delta<0){move(get('.device-options [aria-pressed=true]') || get('.hub-tabs [aria-pressed=true]') || get('[data-back]'));return;}
         move(get('.module-controls select'));return;
       }
       if(current.matches('.detail-reader') && !horizontal){
@@ -200,7 +203,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
         else root.scrollBy({top:delta*root.clientHeight*.52,behavior:'instant'});
         return;
       }
-      if(current.closest('.hub-tabs') && key==='ArrowDown'){move(entry());return;}
+      if(current.closest('.hub-tabs') && key==='ArrowDown'){move(get('.device-options [aria-pressed=true]') || entry());return;}
       if(current.closest('.module-controls') && !horizontal){
         move(delta<0?get('.module-scroll'):get('.filmstrip [aria-pressed=true]'));return;
       }

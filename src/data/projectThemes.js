@@ -1,5 +1,6 @@
 // Accent, secondary light and opening module for each title.
 export const themes = {
+  Ryoshu: ['#ff647b','#8b1439',0],
   'Vanguard 2.0': ['#fad089','#236084',0],
   Hearth: ['#ffb574','#a273ef',0],
   SeismicWatch: ['#60eac5','#1073a5',2],

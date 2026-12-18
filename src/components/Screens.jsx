@@ -101,14 +101,8 @@ function Campus({schools}) {
   const item=schools[index];
   return <section className="screen-body" id="education">
     <h2><GraduationCap/>Education</h2>
-    <div className="campus" style={{'--sun':(80-index*12)+'%','--sky':(234+index*19)}}>
-      <svg viewBox="0 0 1000 340" preserveAspectRatio="none" aria-hidden="true">
-        <path fill="#54539a" d="M0 240L145 100 260 209 455 135 580 200 760 81 855 156 1000 72V340H0Z"/>
-        <path fill="#30356e" d="M0 190L165 247 343 168 523 268 695 150 824 212 923 143 1000 182V340H0Z"/>
-        <path fill="#141e4a" d="M0 270Q270 180 540 288T1000 206V340H0Z"/>
-        <g fill="#111936"><path d="M688 289V208H877V289ZM674 204L782 159 891 204ZM775 169V123H780V169ZM780 123L815 133 780 144Z"/>
-        {[0,1,2,3,4,5].map(i=><rect key={i} x={706+i*28} y="221" width="11" height="31" fill="#ffc99d"/>)}</g>
-      </svg>
+    <div className="campus">
+      <img className="night-scene" alt="" src="/campus-night.png" style={{objectPosition:(82-index*4)+'% center'}}/>
       <article key={index} aria-live="polite"><small>{item.year}</small><h3>{item.degree}</h3><h4>{item.school}</h4><p>{item.desc}</p></article>
     </div>
     <div className="timeline-list school-path">{schools.map((school,i)=>

@@ -6,6 +6,42 @@ import hearthModules from './hearthModules.json' with { type: 'json' };
 // Group technologies by responsibility; derive flat tags for existing card consumers.
 const projectEntries = [
   {
+    id: 22,
+    title: 'Ryoshu',
+    subtitle: 'Guitar cover library & practice studio',
+    type: 'Websites',
+    date: 'November 2026',
+    logo: '/Portfolio/Ryoshu/logo.svg',
+    status: 'In development',
+    stats: { platform: 'Web', year: '2026', status: 'In development' },
+    desc: 'A practice studio for my guitar covers. Find a recording, slow down a tricky passage and follow the guitar tab as it plays.',
+    purpose: 'I wanted guitarists to move from watching a cover to practising a few bars without switching between a video player and a separate score.',
+    audience: 'Guitarists learning electric and acoustic arrangements by ear and from tablature.',
+    features: [
+      'Search eleven covers and filter by instrument.',
+      'Set an A–B loop and adjust playback from quarter speed to 1.5×.',
+      'Compare a draft tab with the guitar stem or original mix and export MIDI.'
+    ],
+    implementation: [
+      { title: 'Synchronized playback', detail: 'The video clock drives the score, chord cues and audio so the same passage stays in view when playback speed changes.' },
+      { title: 'Notation', detail: 'AlphaTab renders the draft guitar parts. The player can audition written notes against the recorded performance.' }
+    ],
+    stackGroups: [
+      { label: 'Interface', items: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Motion'] },
+      { label: 'Playback', items: ['AlphaTab', 'HTML5 Video', 'MIDI'] }
+    ],
+    scope: 'Electric tabs are drafts under review. Acoustic tabs are in preparation and checkout is not connected.',
+    modules: [
+      ['home','Home','The opening page introduces the guitar collection and links to featured performances.'],
+      ['library','Cover library','Search by song or artist and filter the collection by instrument.'],
+      ['studio','Practice studio','Loop a section of the performance and follow its timed chord cues.'],
+      ['tabs','Guitar tab','The notation view pairs the draft score with playback and comparison controls.']
+    ].map(([name,title,description])=>({
+      title, description, asset: '/Portfolio/Ryoshu/'+name+'-desktop.jpg',
+      ipad: '/Portfolio/Ryoshu/'+name+'-ipad.jpg', phone: '/Portfolio/Ryoshu/'+name+'-phone.jpg'
+    }))
+  },
+  {
     id: 21,
     title: 'Vanguard 2.0',
     subtitle: 'After-hours clinic enquiries',

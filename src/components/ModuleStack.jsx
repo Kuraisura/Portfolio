@@ -1,8 +1,8 @@
 import { useImperativeHandle, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
+import { Monitor, Tablet, Smartphone, Maximize2, ArrowRight, ArrowLeft, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import { findProjectMedia } from '../utils/projectMedia';
 
-export default function ModuleStack({ ref, project, assets, initial, onChange, onExpand, videoPlayer }) {
+export default function ModuleStack({ ref, project, assets, initial, device, setDevice, onChange, onExpand, videoPlayer }) {
   const Video = videoPlayer;
   const viewport = useRef(null);
   const current = useRef(initial);
@@ -20,42 +20,28 @@ export default function ModuleStack({ ref, project, assets, initial, onChange, o
   const go = (i) => {
     const node = viewport.current;
     setZoom(false);
-    node.scrollTo({top: i * node.getBoundingClientRect().height, behavior: reduced || Math.abs(i - current.current) > 1 ? 'instant' : 'smooth'});
+    node.scrollTo({left: i * node.clientWidth, behavior: reduced || Math.abs(i - current.current) > 1 ? 'instant' : 'smooth'});
   };
 
   useImperativeHandle(ref, () => ({ go }));
 
   useLayoutEffect(() => {
     const node = viewport.current;
-    const slots = [...node.firstElementChild.children];
+    const slots = node.firstElementChild.children;
+    let width = 0;
     const paint = () => {
-      if (!node.clientHeight) return;
-      const stride = node.getBoundingClientRect().height;
-      const step = Math.max(0, Math.min(slots.length - 1, node.scrollTop / stride));
-      const next = Math.round(step);
-      if (next !== current.current) {
-        current.current = next;
-        setIndex(next);
-        onChange(next);
-        setZoom(false);
-      }
-      slots.forEach((slot, i) => {
-        const depth = Math.max(0, step - i);
-        const rise = Math.max(0, i - step);
-        const card = slot.firstElementChild;
-        card.style.visibility = depth >= 3 || rise > 1 ? 'hidden' : 'visible';
-        if (depth >= 3 || rise > 1) return;
-        card.style.transform = reduced ? '' : `perspective(950px) translateY(${depth * (stride - 9)}px) rotateX(${-rise * 17}deg) scale(${1 - depth * .055})`;
-        card.style.filter = reduced || step === i ? '' : `blur(${rise * 4}px) brightness(${1 - depth * .16})`;
-        card.style.opacity = reduced ? 1 : Math.min(1, 3 - depth);
-      });
+      if (!width || width !== node.clientWidth) return;
+      const next = Math.max(0,Math.min(slots.length-1,Math.round(node.scrollLeft/width)));
+      if (next === current.current) return;
+      current.current = next;
+      setIndex(next);
+      onChange(next);
+      setZoom(false);
     };
-    let height = 0;
     const align = () => {
-      if (height === node.clientHeight) return;
-      height = node.clientHeight;
-      node.scrollTop = current.current * node.getBoundingClientRect().height;
-      paint();
+      if (width === node.clientWidth) return;
+      width = node.clientWidth;
+      node.scrollLeft = current.current * width;
     };
     align();
     // A conventional wheel notch is often too short to reach the next snap point.
@@ -67,7 +53,7 @@ export default function ModuleStack({ ref, project, assets, initial, onChange, o
       e.preventDefault();
       if (e.timeStamp - lastWheel < 340) return;
       lastWheel = e.timeStamp;
-      node.scrollTo({ top: target * node.getBoundingClientRect().height, behavior: reduced ? 'instant' : 'smooth' });
+      node.scrollTo({ left: target * node.clientWidth, behavior: reduced ? 'instant' : 'smooth' });
     };
     node.addEventListener('wheel', wheel, { passive: false });
     const observer = new ResizeObserver(align);
@@ -81,22 +67,32 @@ export default function ModuleStack({ ref, project, assets, initial, onChange, o
   }, [onChange, reduced]);
 
   const video = (src) => /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(src);
+  const preview = src => findProjectMedia(project,src)?.[device] || src;
+  const captured = findProjectMedia(project,assets[index])?.[device];
   return (
     <div className={'module-stack' + (onExpand ? '' : ' expanded-stack')}>
+      {!video(assets[index]) && <div className="device-options" role="group" aria-label="Device preview">
+        {[
+          ['original','Original',<Maximize2 size={15}/>],['desktop','Desktop',<Monitor size={15}/>],
+          ['ipad','iPad',<Tablet size={15}/>],['phone','Phone',<Smartphone size={15}/>]
+        ].map(([value,label,icon])=><button key={value} aria-pressed={device===value}
+          onClick={()=>{setDevice(value);setZoom(false);}}>{icon}{label}</button>)}
+        {device!=='original' && <small>{captured || (device==='desktop' && findProjectMedia(project,assets[index])?.ipad) ? 'Layout capture' : 'Original fit to frame'}</small>}
+      </div>}
       <div ref={viewport} className="module-scroll" tabIndex={0} aria-label="Project modules" role="region"
         onKeyDown={e => {
-          if (!['ArrowDown','ArrowUp'].includes(e.key)) return;
+          if (!['ArrowRight','ArrowLeft'].includes(e.key)) return;
           e.preventDefault();
-          go(index + (e.key === 'ArrowDown' ? 1 : -1));
+          go(index + (e.key === 'ArrowRight' ? 1 : -1));
         }}>
         <div className="module-track">
           {assets.map((src, i) => (
             <div className="module-slot" key={src} inert={i !== index}>
-              <div className="module-card">
+              <div className="module-card" data-device={video(src)?"original":device}>
                 {video(src) ? i === index && <Video src={src} /> :
                   <button type="button" onClick={() => onExpand ? onExpand() : setZoom(true)}
                     aria-label={onExpand ? 'Expand module' : 'Zoom in'}>
-                    <img src={src} alt={title(src,i)} loading={Math.abs(index-i) < 2 ? 'eager' : 'lazy'} draggable="false" />
+                    <img src={preview(src)} alt={title(src,i)} loading={Math.abs(index-i) < 2 ? 'eager' : 'lazy'} draggable="false" />
                   </button>}
               </div>
             </div>
@@ -104,13 +100,13 @@ export default function ModuleStack({ ref, project, assets, initial, onChange, o
         </div>
       </div>
       {zoom && <div className="module-zoom" onClick={() => setZoom(false)}>
-        <img src={assets[index]} alt={title(assets[index],index)} />
+        <img src={preview(assets[index])} alt={title(assets[index],index)} />
         <button aria-label="Zoom out"><ZoomOut /></button>
       </div>}
       <div className="module-controls">
-        <button disabled={!index} aria-label="Previous module" onClick={() => go(index-1)}><ArrowUp /></button>
+        <button disabled={!index} aria-label="Previous module" onClick={() => go(index-1)}><ArrowLeft /></button>
         <span>{index+1} / {assets.length}</span>
-        <button disabled={index === assets.length-1} aria-label="Next module" onClick={() => go(index+1)}><ArrowDown /></button>
+        <button disabled={index === assets.length-1} aria-label="Next module" onClick={() => go(index+1)}><ArrowRight /></button>
         <select aria-label="Select module" value={index} onChange={e => go(Number(e.target.value))}>
           {assets.map((src,i) => <option value={i} key={src}>{title(src,i)}</option>)}
         </select>

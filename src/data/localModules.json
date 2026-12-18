@@ -79,37 +79,51 @@
     {
       "asset": "/Portfolio/Vanguard/overview.jpg",
       "title": "After-hours enquiry",
-      "description": "The opening scene follows a first-time visitor asking for an appointment after the clinic closes."
+      "description": "The opening scene follows a first-time visitor asking for an appointment after the clinic closes.",
+      "phone": "/Portfolio/Vanguard/overview-phone.jpg",
+      "ipad": "/Portfolio/Vanguard/overview-ipad.jpg"
     },
     {
       "asset": "/Portfolio/Vanguard/how-it-works.jpg",
       "title": "Workflow explorer",
-      "description": "Five interactive cards trace an enquiry from the initial message to the morning handoff."
+      "description": "Five interactive cards trace an enquiry from the initial message to the morning handoff.",
+      "phone": "/Portfolio/Vanguard/how-it-works-phone.jpg",
+      "ipad": "/Portfolio/Vanguard/how-it-works-ipad.jpg"
     },
     {
       "asset": "/Portfolio/Vanguard/detail.jpg",
       "title": "Booking details",
-      "description": "The expanded card shows the elapsed time, booking channel and outcome of a sample appointment."
+      "description": "The expanded card shows the elapsed time, booking channel and outcome of a sample appointment.",
+      "phone": "/Portfolio/Vanguard/detail-phone.jpg",
+      "ipad": "/Portfolio/Vanguard/detail-ipad.jpg"
     },
     {
       "asset": "/Portfolio/Vanguard/morning-list.jpg",
       "title": "Morning handoff",
-      "description": "Staff can filter overnight enquiries to see which ones still need a person."
+      "description": "Staff can filter overnight enquiries to see which ones still need a person.",
+      "phone": "/Portfolio/Vanguard/morning-list-phone.jpg",
+      "ipad": "/Portfolio/Vanguard/morning-list-ipad.jpg"
     },
     {
       "asset": "/Portfolio/Vanguard/included.jpg",
       "title": "Reply settings",
-      "description": "A switch demonstrates the difference between sending an approved booking reply and passing the enquiry to staff."
+      "description": "A switch demonstrates the difference between sending an approved booking reply and passing the enquiry to staff.",
+      "phone": "/Portfolio/Vanguard/included-phone.jpg",
+      "ipad": "/Portfolio/Vanguard/included-ipad.jpg"
     },
     {
       "asset": "/Portfolio/Vanguard/questions.jpg",
       "title": "Clinic questions",
-      "description": "Expandable answers explain how the site, reply approval and handoff work together."
+      "description": "Expandable answers explain how the site, reply approval and handoff work together.",
+      "phone": "/Portfolio/Vanguard/questions-phone.jpg",
+      "ipad": "/Portfolio/Vanguard/questions-ipad.jpg"
     },
     {
       "asset": "/Portfolio/Vanguard/pilot.jpg",
       "title": "Pilot brief",
-      "description": "The browser prepares a draft brief from the practice name, contact email and first priority."
+      "description": "The browser prepares a draft brief from the practice name, contact email and first priority.",
+      "phone": "/Portfolio/Vanguard/pilot-phone.jpg",
+      "ipad": "/Portfolio/Vanguard/pilot-ipad.jpg"
     }
   ]
 }

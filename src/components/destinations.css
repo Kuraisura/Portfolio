@@ -37,10 +37,10 @@
 .impact span {display:flex;flex-wrap:wrap;gap:9px;align-items:center;font-size:13px;font-weight:550}
 .impact b {font-size:30px;line-height:1;color:var(--tint);letter-spacing:-.05em}
 .record .project-links:not(:empty) {margin-top:22px}
-.campus {position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(170deg,hsl(var(--sky) 57% 35%),#df94a4 62%,#ffc080);display:flex;align-items:center;border-radius:28px;min-height:360px;box-shadow:0 22px 50px #04093d26;color:white}
-.campus:after,.campus svg {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.campus {position:relative;isolation:isolate;overflow:hidden;background:#071028;display:flex;align-items:center;border-radius:28px;min-height:360px;box-shadow:0 22px 50px #04093d26;color:white}
+.campus:after,.campus .night-scene {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .campus:after {content:"";background:linear-gradient(95deg,#0a123af5,#15193bd9 40%,transparent 73%)}
-.campus:before {content:"";position:absolute;left:var(--sun);top:12%;width:13%;aspect-ratio:1;border-radius:50%;background:#fff4c9;box-shadow:0 0 66px #ffcf92;transition:left .75s;z-index:-2}
+.campus .night-scene {object-fit:cover;z-index:-2;transition:object-position .9s ease}
 .campus article {padding:clamp(24px,4vw,64px);width:63%;animation:card-arrival .45s}
 .campus small {letter-spacing:.13em;color:#ffd9ae;font-weight:700}
 .campus h3 {font-size:clamp(24px,3vw,44px);font-weight:650;line-height:1.07;letter-spacing:-.04em;margin:16px 0}
@@ -81,7 +81,7 @@
  .featured-builds button {font-size:11px;padding:7px 2px;overflow-wrap:anywhere}
  .campus {align-items:end;min-height:365px}
  .campus article {padding:148px 20px 20px;width:100%}
- .campus svg {height:190px}
+ .campus .night-scene {height:190px}
  .campus:after {background:linear-gradient(transparent 80px,#111936 188px)}
  .campus p {font-size:14px;margin-top:10px}
  .campus h3 {margin:8px 0}

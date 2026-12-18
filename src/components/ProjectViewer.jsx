@@ -9,6 +9,7 @@ import './viewer.css';
 
 export default function ProjectViewer({ project, artwork, index, setIndex, full, expand, close, themeToggle, player, play }) {
   const [tab, setTab] = useState('screenshots');
+  const [device,setDevice] = useState('original');
   const stack = useRef(null);
   const viewer = useRef(null);
   const savedImage = useRef(index);
@@ -79,7 +80,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
       ) : (
         <div className="hub-content" key={tab}>
           <div className="hub-preview">
-            <ModuleStack ref={stack} key={String(full)} project={project} assets={assets} initial={index}
+            <ModuleStack ref={stack} device={device} setDevice={setDevice} key={String(full)} project={project} assets={assets} initial={index}
               onChange={setIndex} videoPlayer={player} onExpand={full?undefined:()=>expand(true)}/>
           </div>
           {!full && <aside className="hub-info">
@@ -98,7 +99,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
               const item=findProjectMedia(project,src);
               return <button key={src} aria-pressed={i===index} aria-label={item?.title || 'Module '+(i+1)}
                 onClick={()=>{stack.current?.go(i);play('select');}}>
-                <img alt="" loading="lazy" src={item?.poster || (tab==='showcase'?artwork:src)}/>
+                <img alt="" loading="lazy" src={item?.[device] || item?.poster || (tab==='showcase'?artwork:src)}/>
                 <span>{String(i+1).padStart(2,'0')}</span>
               </button>;
             })}

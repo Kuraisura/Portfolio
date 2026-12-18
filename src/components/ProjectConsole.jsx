@@ -59,7 +59,7 @@ function AmbientLines({ project }) {
     if (project.title.startsWith('Chrono')) {
       return <ellipse key={i} cx="1030" cy="450" rx={320+i*12} ry={160+i*7} transform={`rotate(${i*.75-36} 1030 450)`} />;
     }
-    if (['Musikk','SeismicWatch','Neural Lens','STITimer'].includes(project.title)) {
+    if (['Ryoshu','Musikk','SeismicWatch','Neural Lens','STITimer'].includes(project.title)) {
       const points = Array.from({length:181}, (_, n) => {
         const amplitude = Math.sin(n*.085+phase)**8 * (100+i*2);
         return [n*8, y+amplitude*Math.sin(n*.75+i*.07)];
