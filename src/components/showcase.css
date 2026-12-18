@@ -1,0 +1,256 @@
+/* Shared console surfaces. Keep headings outside the animated content. */
+.screen:not([data-screen=projects]) {
+  background:radial-gradient(ellipse at 90% 16%,color-mix(in srgb,var(--signal) 6%,transparent),transparent 60%),var(--page-bg);
+}
+.screen .section-heading::after {content:'';position:absolute;bottom:-1px;left:0;height:2px;width:42px;background:var(--signal);}
+.screen .section-heading {position:relative;}
+.screen .section-heading h2,#certificates .section-heading h2 {font-weight:600;}
+.screen .screen-body .project-links button,#about .featured-builds button,
+#certificates .issuer-list button,#skills .skill-summary button {
+  background:var(--surface-subtle);border:1px solid var(--rule);border-radius:22px;
+}
+#certificates .issuer-list button[aria-pressed=true],#skills .skill-summary button[aria-pressed=true] {
+  background:var(--page-text);color:var(--page-bg);
+}
+.screen .screen-body .project-links button:hover,#about .featured-builds button:hover,
+#certificates .issuer-list button:hover,#skills .skill-summary button:hover {border-color:var(--signal);}
+#skills .skill-panel,#education .journey-stage .record,#contact .contact-layout form {
+  border:1px solid var(--rule);border-radius:16px;
+  background:linear-gradient(130deg,color-mix(in srgb,var(--signal) 5%,transparent),transparent 58%),var(--surface);
+}
+#education .journey-stage .record {border-inline-start:3px solid var(--signal);}
+#education .record>small,#work-experience .journey-stage .record h4 {color:var(--signal);}
+#contact .contact-layout form button[type=submit] {border-radius:30px;}
+#contact .contact-layout>div:first-child a:hover {color:var(--signal);text-decoration:underline;text-underline-offset:4px;}
+#contact .contact-layout form :is(input,textarea) {font-family:var(--display);}
+#about .player-bio h1 {font-weight:580;letter-spacing:-.04em;}
+#about .player-bio h2 {font-weight:450;}
+#about .player-bio .profile-title span {font:500 13px 'Space Grotesk Variable',sans-serif;color:var(--muted-text);}
+#about .player-photo .build-preview {position:absolute;inset:0;object-fit:contain;background:var(--surface);}
+#about .profile-links {grid-column:1/-1;min-width:0;}
+#about .profile-filters {display:flex;gap:20px;border-bottom:1px solid var(--rule);margin-bottom:12px;}
+#about .profile-filters button {
+  min-height:40px;color:var(--muted-text);font-size:14px;border-bottom:2px solid transparent;
+}
+#about .profile-filters button[aria-pressed=true] {color:var(--page-text);border-color:var(--signal);}
+#about .social-deck {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+#about .social-tile {
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;
+  min-width:0;min-height:68px;font-size:13px;font-weight:480;padding:7px 2px;
+  background:var(--surface);border:1px solid var(--rule);border-radius:11px;box-shadow:none;animation:none;
+}
+#about .social-tile .social-launch {display:none;}
+#about .social-tile span {height:28px;width:28px;border-radius:8px;}
+.social-tile[data-platform=Steam] {--brand:#174b72;}
+.social-tile[data-platform=Roblox] {--brand:#2759df;}
+.social-tile[data-platform=Discord] {--brand:#5865f2;}
+#about .social-tile:is(:hover,:focus-visible) {border-color:var(--signal);background:var(--surface-subtle);}
+@media(min-width:901px) {
+  #about.player-profile {align-items:start;}
+  #about .player-card {align-content:start;gap:12px;}
+  #about .player-photo {width:100%;height:clamp(195px,31svh,355px);aspect-ratio:auto;}
+  #about .player-photo img:first-child {object-position:50% 35%;}
+  #about .player-bio {align-self:start;}
+}
+@media(max-width:900px) {
+  #about .player-card {display:contents;}
+  #about .profile-links {width:100%;}
+}
+@media(max-width:530px) {
+  #about .player-bio .profile-title span {font-size:11px;}
+  #about .profile-filters {justify-content:center;}
+}
+#certificates .certificate-grid .credential {border-radius:14px;}
+.issuer-mark {
+  width:46px;height:46px;display:grid;place-items:center;border-radius:11px;font-size:30px;
+  background:white;overflow:hidden;
+}
+.issuer-mark img {width:100%;height:100%;object-fit:contain;}
+.issuer-mark[data-issuer="TryHackMe"] {background:#202b3d;}
+.issuer-mark[data-issuer="STI College Santa Rosa"] {background:#ffed00;}
+.issuer-mark[data-issuer="ServiceDesk Simulator"] {background:#03182b;}
+.issuer-mark[data-issuer="ServiceDesk Simulator"] img {width:32px;height:32px;}
+#certificates .credential button {border-radius:24px;min-height:40px;}
+
+/* The selected module is the subject. Keep the controls on the same axis. */
+.project-hub:not(.expanded-view) {
+  background:radial-gradient(ellipse at 72% 36%,color-mix(in srgb,var(--glow) 19%,transparent),transparent 54%),var(--page-bg);
+}
+.project-hub:not(.expanded-view) .hub-content {
+  grid-template-columns:minmax(290px, .86fr) minmax(0,1.54fr);
+  grid-template-rows:1fr auto;gap:16px clamp(20px,4vw,76px);
+}
+.project-hub:not(.expanded-view) .hub-preview {
+  grid-column:2;grid-row:1;border:0;background:none;border-radius:0;
+}
+.project-hub .hub-content .hub-info {
+  grid-column:1;grid-row:1;align-self:start;padding:0 0 0 4px;gap:20px;min-width:0;
+}
+.project-hub .hub-info .hub-caption {
+  padding:0;margin:0;border:0;overflow-wrap:anywhere;
+}
+.project-hub .hub-caption .module-progress {position:static;margin-bottom:16px;}
+.project-hub .hub-caption small {font:600 12px 'Space Grotesk Variable',sans-serif;letter-spacing:.1em;}
+.project-hub .hub-caption .project-media-caption h3 {
+  font:550 clamp(28px,3.1vw,56px)/1.06 var(--display);letter-spacing:-.035em;margin:12px 0;
+}
+.project-hub .hub-caption .project-media-caption p {font:400 clamp(15px,1.22vw,20px)/1.5 var(--display);max-width:44ch;}
+.module-context {width:100%;padding-top:18px;border-top:1px solid #91a5b540;}
+.module-context h3 {font:530 19px/1.25 var(--display);margin:8px 0;}
+.module-context .hub-tech {margin:12px 0;flex-wrap:wrap;}
+.module-context time {display:block;}
+.project-hub .hub-preview .module-controls {justify-content:center;}
+.project-hub:not(.expanded-view) .module-scroll {height:clamp(260px,calc(100svh - 474px),730px);}
+.project-hub .hub-content .filmstrip {grid-column:1/-1;grid-row:2;gap:12px;padding:8px;align-items:start;}
+.project-hub .filmstrip button {
+  display:grid;grid-template-rows:1fr auto;flex:0 0 clamp(106px,11vw,175px);
+  aspect-ratio:1.4;overflow:hidden;background:var(--surface);border-radius:10px;
+}
+.project-hub .filmstrip button img {position:absolute;inset:0 0 auto;height:calc(100% - 25px);width:100%;border-radius:0;}
+.project-hub .filmstrip button span {top:5px;bottom:auto;}
+.project-hub .filmstrip strong {
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;grid-row:2;
+  display:block;font:450 12px/25px var(--display);padding:0 7px;text-align:left;min-width:0;
+}
+.project-hub .filmstrip button {grid-template-columns:minmax(0,1fr);}
+
+/* Project case study, with a persistent chapter index on wider screens. */
+.project-hub .detail-reader {
+  display:grid;width:min(100%,1240px);grid-template-columns:minmax(180px,22%) minmax(0,1fr);
+  padding:0 0 48px;gap:36px clamp(22px,5vw,80px);align-items:start;
+}
+.case-cover {
+  grid-column:1/-1;display:grid;align-items:center;grid-template-columns:41% 54%;gap:5%;
+  padding:clamp(20px,3vw,48px) 0;border-bottom:1px solid #91a5b540;
+}
+.case-intro>span,.case-nav span {font:500 13px 'Space Grotesk Variable',sans-serif;color:var(--hub-accent);}
+.case-intro h3 {font:550 clamp(32px,4vw,68px)/1.04 var(--display);letter-spacing:-.04em;margin:14px 0;}
+.case-intro p {font-size:clamp(15px,1.2vw,20px);line-height:1.55;color:var(--muted-text);}
+.case-intro .overview-image {
+  display:inline-flex;align-items:center;gap:10px;background:var(--page-text);color:var(--page-bg);
+  border-radius:32px;min-height:46px;padding:0 20px;margin-top:22px;font-weight:550;
+}
+.case-art {position:relative;height:clamp(255px,44svh,510px);display:flex;align-items:center;justify-content:center;isolation:isolate;}
+.case-art::before {
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--tone) 21%,transparent),transparent 70%);
+}
+.case-art button {height:100%;max-width:100%;min-width:0;}
+.case-art img {width:100%;height:100%;object-fit:contain;}
+.case-art.handheld {gap:3%;}
+.case-art.handheld button {width:29%;}
+.case-art.handheld button:first-child {order:1;width:34%;}
+.case-art.handheld button:nth-child(2) {rotate:-6deg;scale:.88;}
+.case-art.handheld button:nth-child(3) {order:2;rotate:6deg;scale:.88;}
+.case-art.wide button {position:absolute;width:83%;height:85%;top:3%;right:2%;rotate:3deg;}
+.case-art.wide button:first-child {z-index:1;right:auto;left:2%;top:13%;rotate:-3deg;}
+.case-art.wide button:hover,.case-art.wide button:focus-visible {z-index:2;}
+.case-nav {position:sticky;top:24px;display:grid;}
+.case-nav button {display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid #91a5b540;text-align:left;}
+.case-nav button:hover {color:var(--hub-accent);}
+.detail-reader .project-details {--detail-muted:var(--muted-text);--detail-text:var(--page-text);--detail-border:#91a5b540;}
+.detail-reader [data-chapter] {scroll-margin-top:24px;}
+.detail-reader .project-details > section {padding-top:22px;border-top:1px solid #91a5b540;}
+.detail-reader .project-details .project-details-step {font-size:16px;}
+@media(max-width:839px) {
+  .project-hub:not(.expanded-view) .hub-content {grid-template-columns:100%;grid-template-rows:auto auto auto;gap:14px;}
+  .project-hub:not(.expanded-view) .hub-preview {grid-column:1;grid-row:1;}
+  .project-hub:not(.expanded-view) .module-scroll {height:clamp(205px,39svh,490px);}
+  .project-hub .hub-content .hub-info {grid-column:1;grid-row:3;padding:0 6px;}
+  .project-hub .detail-reader {grid-template-columns:100%;gap:18px;}
+  .case-cover {grid-template-columns:100%;gap:14px;padding:0 5px 20px;}
+  .case-art {grid-row:1;height:min(33svh,60vw);}
+  .case-nav {position:static;display:flex;flex-wrap:wrap;gap:0 18px;padding:0 5px;}
+  .case-nav button {font-size:13px;gap:6px;}
+  .case-nav span {font-size:11px;}
+  .detail-reader .project-details {padding-inline:5px;}
+  .project-hub .hub-caption .project-media-caption h3 {font-size:26px;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .screen:not([data-screen=projects]) :is(.player-bio,.profile-links .social-deck,.skill-layout,.journey-stage,.certificate-grid,.contact-layout,.build-preview) {
+    animation:console-reveal .25s cubic-bezier(.2,.78,.25,1) both;
+  }
+  @keyframes console-reveal {from {opacity:0;transform:translateX(14px)}}
+  @media(hover:hover) and (pointer:fine) {
+    :is(.tilt-surface,.case-art button,.console-home .device,.filmstrip button,.project-hub:not(.expanded-view) .module-card button)>img {
+      transform:perspective(950px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+      transition:transform .22s ease-out;
+    }
+    :is(.tilt-surface,.case-art button,.console-home .device,.filmstrip button,.project-hub:not(.expanded-view) .module-card button):hover>img {
+      transform:perspective(950px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) scale(.985);
+    }
+    .console-home .phones .slot-1:hover {transform:rotateY(13deg) rotateZ(-5deg);}
+    .console-home .phones .slot1:hover {transform:rotateY(-13deg) rotateZ(5deg);}
+  }
+}
+/* Only use the side space when a portrait capture has room on both sides. */
+.module-neighbor {display:none;}
+@media(min-width:840px) {
+  @container (min-aspect-ratio: 11/10) {
+    .module-neighbor {
+      position:absolute;display:grid;place-items:center;width:22cqw;height:73cqh;
+      pointer-events:auto;opacity:.58;perspective:900px;
+    }
+    .module-neighbor.before {left:3%;transform:rotate(-5deg);}
+    .module-neighbor.after {right:3%;transform:rotate(5deg);}
+    .module-neighbor img {width:100%;height:73cqh;object-fit:contain;}
+    .module-neighbor:is(:hover,:focus-visible) {opacity:1;}
+  }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .module-neighbor img {
+    transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+    transition:transform .2s ease-out;
+  }
+}
+
+/* Keep motion inside controls so their hit areas and focus rings stay put. */
+.flight-path {position:relative;display:inline-block;}
+.flight-path svg {
+  position:absolute;left:calc(100% + .12em);bottom:.08em;
+  width:1.16em;color:var(--signal);overflow:visible;pointer-events:none;
+}
+.flight-path g {transform-box:fill-box;transform-origin:center;}
+#contact .contact-layout form:focus-within {border-color:var(--signal);}
+#contact .contact-layout form label:has(+ :focus) {color:var(--signal);}
+
+@keyframes console-float {
+  50% {translate:0 -4px;}
+}
+@keyframes plane-glide {
+  0%,100% {transform:translate(-2px,2px) rotate(4deg);}
+  50% {transform:translate(3px,-5px) rotate(-5deg);}
+}
+@keyframes flight-trace {to {stroke-dashoffset:-28;}}
+@media (prefers-reduced-motion:no-preference) {
+  .screen:not([inert]) :is(.reactor,.featured-builds button>img,
+    .cylinder:not([data-dragging]) button[aria-pressed=true] .ring-icon,
+    .certificate-grid .credential:first-child .issuer-mark) {
+    animation:console-float 4.4s ease-in-out infinite;
+  }
+  .screen:not([inert]) .featured-builds button:nth-child(2)>img {animation-delay:-1.4s;}
+  .screen:not([inert]) .featured-builds button:nth-child(3)>img {animation-delay:-2.8s;}
+  .flight-path g {animation:plane-glide 4s ease-in-out infinite;}
+  .flight-path svg>path {animation:flight-trace 3s linear infinite;}
+  .screen :is(.social-tile>span,.skill-grid button img,.ring-icon,.issuer-mark,
+    .journey-controls button svg,.contact-layout svg) {
+    transition:scale .28s ease,rotate .32s ease,translate .3s ease;
+  }
+  .screen :is(.social-tile,.skill-grid button,.cylinder button,.contact-layout button):is(:focus-visible,:active) :is(.ring-icon,img,svg),
+  .credential:focus-within .issuer-mark {
+    scale:1.07;
+  }
+  [inert] .screen :is(.reactor,.featured-builds button>img,.ring-icon,.issuer-mark,.flight-path *) {
+    animation-play-state:paused;
+  }
+  @media (hover:hover) and (pointer:fine) {
+    .social-tile:hover>span,.skill-grid button:hover img,
+    .cylinder:not([data-dragging]) button:hover .ring-icon,.credential:hover .issuer-mark {
+      scale:1.12;rotate:-6deg;
+    }
+    .journey-controls button:enabled:hover svg {scale:1.2;}
+    .contact-layout div:has(>a:hover)>svg {rotate:-12deg;scale:1.18;}
+    .contact-layout button[type=submit]:enabled:hover svg,
+    .contact-layout:has(form:focus-within) .flight-path svg {translate:4px -4px;}
+  }
+}

@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2, LayoutGrid, User, Zap, Briefcase, Trophy, GraduationCap, Mail, X, FileDown, ArrowDownUp, SlidersHorizontal, Eye, Volume2, VolumeX } from 'lucide-react';
+import { tiltProps } from '../utils/tilt';
+import Wordmark from './Wordmark';
+import ProjectFilter from './ProjectFilter';
+import useSlideDrag from './useSlideDrag';
+import { memo, useLayoutEffect, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2, LayoutGrid, User, Zap, Briefcase, Trophy, GraduationCap, Mail, X, FileDown, ArrowDownUp, Eye, Volume2, VolumeX } from 'lucide-react';
 import { findProjectMedia } from '../utils/projectMedia';
 import { motion as M } from 'motion/react';
 import './console.css';
@@ -16,7 +20,7 @@ export function ConsoleNav({ items, active, navigate, toggle, views, muted, togg
     return () => clearInterval(timer);
   }, []);
   return <header className="console-bar" inert={blocked}>
-    <button className="console-brand" onClick={() => navigate('projects')}><span>Kuraisler</span></button>
+    <button className="console-brand" aria-label="Kuraisler" onClick={() => navigate('projects')}><Wordmark/></button>
     <nav aria-label="Portfolio screens" onKeyDown={event => {
       if (!['ArrowRight','ArrowLeft'].includes(event.key)) return;
       event.preventDefault();
@@ -52,7 +56,7 @@ const editions = {
   'Chrono Desktop': 'PC', 'Chrono Android': 'Android',
 };
 
-function AmbientLines({ project }) {
+const AmbientLines = memo(function AmbientLines({ project }) {
   const lines = Array.from({length: 28}, (_, i) => {
     const y = 420 + i * 5;
     const phase = project.id * .71;
@@ -70,26 +74,29 @@ function AmbientLines({ project }) {
     return <path key={i} d={`M -80 ${y-80} C 510 ${500-i*6+height},710 ${790+i*5-height},1560 ${130+i*10}`} />;
   });
   return <svg viewBox="0 0 1440 760" preserveAspectRatio="none">{lines}</svg>;
-}
+});
 
-const categories = ['All','Featured','Mobile','Websites','IoT','Windows Forms','Game','Desktop'];
 export default function ProjectConsole({ play, projects, artwork, open, filter, setFilter, order, setOrder, id, setId }) {
   const [moduleIndex, setModule] = useState(null);
   const [grid, setGrid] = useState(false);
   const rail = useRef(null);
+
   const index = Math.max(0, projects.findIndex(p => p.id === id));
   const project = projects[index];
   const [accent, glow, start] = themes[project.title] || ['#67a9ff','#4956e2',0];
   const assets = project.screenshots;
   const position = moduleIndex?.project === project.id ? moduleIndex.index : start;
-  const preview = index => {
+  const direction = useRef(1);
+  const preview = (index,delta) => {
+    direction.current=delta;
     play('select');
     setModule({ project: project.id, index });
   };
   const hover = e => { if (e.pointerType === 'mouse') play('hover'); };
   const wrap = i => (i + assets.length) % assets.length;
   const label = i => findProjectMedia(project,assets[i])?.title || 'Module '+(i+1);
-  function choose(p) {
+  function choose(p,delta=Math.sign(projects.indexOf(p)-index)) {
+    direction.current=delta;
     play('select');
     setId(p.id);
     setModule(null);
@@ -101,29 +108,94 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
     const tile = list.children[index];
     if (!tile) return;
     const adjust = () => {
-      const x = list.children[Math.max(0, index - 1)].offsetLeft - 10;
-      list.scrollTo({left: x, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      const left = tile.offsetLeft-12;
+      const right = tile.offsetLeft+tile.offsetWidth+12-list.clientWidth;
+      const x = Math.max(right,Math.min(left,list.scrollLeft));
+      list.scrollTo({left:x,behavior: Math.abs(x-list.scrollLeft)>list.clientWidth || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     };
     adjust();
     window.addEventListener('resize', adjust);
     return () => window.removeEventListener('resize', adjust);
   }, [index, filter, grid, order]);
-  function step(delta) { choose(projects[(index + delta + projects.length) % projects.length]); }
+  function step(delta) { choose(projects[(index + delta + projects.length) % projects.length],delta); }
+  const wheelStep = useEffectEvent(delta => step(delta));
+  const feature = useRef(null);
+  // Keep buttons mounted so focus and pointer capture survive every change.
+  useLayoutEffect(()=>{
+    const root=feature.current;
+    if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const animation=root.querySelector('.device-stage').animate([
+      {transform:'translateX('+direction.current*9+'%)',opacity:.25},
+      {transform:'translateX(0)',opacity:1}
+    ],{duration:290,easing:'cubic-bezier(.16,.78,.25,1)'});
+    return ()=>animation.cancel();
+  },[project.id,position,grid]);
+  useLayoutEffect(()=>{
+    if (!feature.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const animation=feature.current.querySelector('.console-copy').animate([
+      {transform:'translateX('+direction.current*26+'px)',opacity:.4},
+      {transform:'translateX(0)',opacity:1}
+    ],{duration:240,easing:'ease-out'});
+    return ()=>animation.cancel();
+  },[project.id,grid]);
+  const swipe = useSlideDrag(
+    node => node.clientWidth,
+    (node,width,dx) => {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        node.style.translate = Math.max(-width*.12,Math.min(width*.12,dx*.45))+'px';
+    },
+    (node,_,delta) => {
+      node.style.translate = '';
+      if (delta) step(delta);
+    },
+    {touchTaps:true}
+  );
+  const scrub = useSlideDrag(
+    node => node.scrollLeft,
+    (node,left,dx) => {node.scrollLeft = left-dx;},
+    () => {}
+  );
+  // One horizontal trackpad gesture selects one project. Leave vertical pans alone.
+  useEffect(() => {
+    const node = feature.current;
+    if (!node) return;
+    let last = -Infinity;
+    let total = 0;
+    let fired = false;
+    function wheel(e) {
+      const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+      if (e.ctrlKey || !dx || (!e.shiftKey && Math.abs(dx)<=Math.abs(e.deltaY))) return;
+      e.preventDefault();
+      if (e.timeStamp-last>140 || Math.sign(dx)!==Math.sign(total)) {
+        total = 0;
+        fired = false;
+      }
+      last = e.timeStamp;
+      total += dx*(e.deltaMode ? 24 : 1);
+      if (!fired && Math.abs(total)>=24) {
+        fired = true;
+        wheelStep(Math.sign(total));
+      }
+    }
+    node.addEventListener('wheel',wheel,{passive:false});
+    return () => node.removeEventListener('wheel',wheel);
+  },[grid]);
   return <section id="projects" className="console-home" data-title={project.title} style={{'--tone':accent,'--glow':glow}}>
-    <div key={project.id} className="console-sky" aria-hidden="true">
+    <div className="console-sky" aria-hidden="true">
       <AmbientLines project={project} />
     </div>
     <div className="library-head">
-      <h1>Projects <span>{projects.length}</span></h1>
-      <label><SlidersHorizontal size={15}/><select aria-label="Project category" value={filter} onChange={e => {play('select');setFilter(e.target.value);setId(null);setModule(null);}}>
-        {categories.map(c => <option key={c} value={['All','Featured'].includes(c)?c.toLowerCase():c}>{c}</option>)}
-      </select></label>
-      {filter !== 'featured' && <button onClick={() => setOrder(order === 'newest' ? 'oldest':'newest')}><ArrowDownUp size={15}/>{order === 'newest' ? 'Newest':'Oldest'}</button>}
+      <h1>Projects <span className="library-count">{!grid && String(index+1).padStart(2,'0')+' / '}{String(projects.length).padStart(2,'0')}</span></h1>
+      <ProjectFilter value={filter} onChange={value=>{
+        play('select');setFilter(value);setId(null);setModule(null);
+      }}/>
+      <button className="library-order" disabled={filter==='featured'} title={filter==='featured' ? 'Featured projects use a fixed order' : 'Change project order'} onClick={() => setOrder(order === 'newest' ? 'oldest':'newest')}><ArrowDownUp size={15}/>{order === 'newest' ? 'Newest':'Oldest'}</button>
       <button aria-label="Project grid" aria-pressed={grid} onClick={() => setGrid(!grid)}>{grid ? <X size={18}/> : <LayoutGrid size={18}/>}</button>
     </div>
     <div className={grid ? 'game-grid' : 'rail-frame'}>
       {!grid && <button aria-label="Previous project" disabled={projects.length===1} onClick={() => step(-1)}><ChevronLeft/></button>}
-      <div ref={rail} className="game-rail" onKeyDown={e=>{
+      <div ref={rail} className="game-rail" {...(!grid && scrub)}
+        onPointerDown={e=>{if (!grid && e.pointerType==='mouse') scrub.onPointerDown(e);}} onKeyDown={e=>{
         if (['ArrowLeft','ArrowRight'].includes(e.key)) {
           e.preventDefault();
           const i=(Array.from(rail.current.children).indexOf(e.target)+(e.key==='ArrowLeft'?-1:1)+projects.length)%projects.length;
@@ -133,19 +205,20 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
       }}>
         {projects.map((p,i) => <button key={p.id} aria-label={p.title} title={p.title} onPointerEnter={hover}
           aria-pressed={index===i} onClick={() => !grid && index===i ? open(project,position) : choose(p)}>
-          <img src={artwork(p)} alt="" />
+          <img draggable="false" decoding="async" src={artwork(p)} alt="" />
           {editions[p.title] && <small>{editions[p.title]}</small>}
           {grid && <span>{p.title}</span>}
         </button>)}
       </div>
       {!grid && <button aria-label="Next project" disabled={projects.length===1} onClick={() => step(1)}><ChevronRight/></button>}
     </div>
-    {!grid && <div key={project.id} className="console-feature">
+    {!grid && <div ref={feature} className="console-feature" {...swipe}>
       <div className="console-copy">
         <div className="console-meta"><b>{project.type}</b> {project.stats.year} <i/> {project.status}</div>
         <h2 className={project.title.length>18?'long-title':''}>{project.title}</h2>
         <h3>{project.subtitle}</h3>
         <p>{project.desc}</p>
+        <div className="build-stack">{project.tech.slice(0,3).map(name=><span key={name}>{name}</span>)}</div>
         <button className="launch" onPointerEnter={hover} onClick={()=>open(project,position)}>View project <ArrowRight size={20}/></button>
       </div>
       <div className="console-preview">
@@ -153,16 +226,16 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
           {(project.type==='Mobile'?[-1,0,1]:[0]).map(delta=>{
             const i=project.title === 'Hearth' && !position && delta
               ? (delta === -1 ? 1 : 8) : wrap(position+delta);
-            return <button key={i} onPointerEnter={hover} className={'device slot'+delta} aria-label={delta?'Preview '+label(i):'Open '+label(i)}
-              onClick={()=>delta?preview(i):open(project,i)}>
-              <img alt={label(i)} src={assets[i]} draggable="false" />
+            return <button {...tiltProps(6)} key={delta} onPointerEnter={hover} className={'device slot'+delta} aria-label={delta?'Preview '+label(i):'Open '+label(i)}
+              onClick={()=>delta?preview(i,delta):open(project,i)}>
+              <img decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} src={assets[i]} draggable="false" />
             </button>;
           })}
         </div>
         <div className="preview-steps">
-          <button aria-label="Previous preview" onClick={()=>preview(wrap(position-1))}><ChevronLeft size={18}/></button>
+          <button aria-label="Previous preview" onClick={()=>preview(wrap(position-1),-1)}><ChevronLeft size={18}/></button>
           <button onClick={()=>open(project,position)}><span>{position+1} / {assets.length}</span> {label(position)}</button>
-          <button aria-label="Next preview" onClick={()=>preview(wrap(position+1))}><ChevronRight size={18}/></button>
+          <button aria-label="Next preview" onClick={()=>preview(wrap(position+1),1)}><ChevronRight size={18}/></button>
         </div>
       </div>
     </div>}

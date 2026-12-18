@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Code2, Film, Images, X } from 'lucide-react';
+import { tiltProps } from '../utils/tilt';
 import ModuleStack from './ModuleStack';
 import ProjectDetails from './ProjectDetails';
 import ProjectMediaCaption from './ProjectMediaCaption';
@@ -12,6 +13,13 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   const [device,setDevice] = useState('original');
   const stack = useRef(null);
   const viewer = useRef(null);
+  useEffect(()=>{
+    const root=viewer.current;
+    const header=root.querySelector('.hub-header');
+    const observer=new ResizeObserver(()=>root.style.setProperty('--bar-height',header.offsetHeight+'px'));
+    observer.observe(header);
+    return ()=>observer.disconnect();
+  },[]);
   const savedImage = useRef(index);
   const [tone,glow] = themes[project.title] || ['#8bc8ff','#524bcb'];
   const assets = tab === 'showcase' ? project.showcase : project.screenshots;
@@ -74,7 +82,34 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
       </div>}
       {tab === 'details' ? (
         <div className="detail-reader" tabIndex={0} role="region" aria-label="Project details">
-          <p>{project.desc}</p>
+          <div className="case-cover">
+            <div className="case-intro">
+              <span>{project.stats.platform} · {project.stats.year}</span>
+              <h3>{project.subtitle}</h3>
+              <p>{project.desc}</p>
+              <button className="overview-image" onClick={()=>changeTab('screenshots')}>
+                <Images size={18}/> Browse {project.screenshots.length} modules <ArrowUpRight size={17}/>
+              </button>
+            </div>
+            <div className={'case-art '+(project.type==='Mobile'?'handheld':'wide')}>
+              {Array.from({length:Math.min(project.type==='Mobile'?3:2,project.screenshots.length)},(_,offset)=>{
+                const i=(index+offset)%project.screenshots.length;
+                const src=project.screenshots[i];
+                return <button key={src} {...tiltProps()} aria-label={'Open '+(findProjectMedia(project,src)?.title || 'module '+(i+1))}
+                  onClick={()=>{savedImage.current=i;changeTab('screenshots');}}>
+                  <img src={src} alt=""/>
+                </button>;
+              })}
+            </div>
+          </div>
+          <nav className="case-nav" aria-label="Project chapters">
+            {['Overview','Features','Implementation','Technology','Scope'].map((title,i)=>
+              <button key={title} onClick={()=>{
+                const section=viewer.current.querySelector('[data-chapter="'+i+'"]');
+                section.focus({preventScroll:true});
+                section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+              }}><span>0{i+1}</span>{title}</button>)}
+          </nav>
           <ProjectDetails project={project}/>
         </div>
       ) : (
@@ -84,23 +119,27 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
               onChange={setIndex} videoPlayer={player} onExpand={full?undefined:()=>expand(true)}/>
           </div>
           {!full && <aside className="hub-info">
-            <div className="hub-kicker"><i/>{project.status}</div>
-            <h3>{project.subtitle}</h3>
-            <p>{project.desc}</p>
-            <div className="hub-tech">{project.tech.slice(0,5).map(t=><span key={t}>{t}</span>)}</div>
-            <div className="hub-caption" key={assets[index]}>
+            <div className="hub-caption" key={assets[index]} aria-live="polite">
+              <div className="module-progress" aria-hidden="true"><i style={{width:((index+1)/assets.length*100)+'%'}}/></div>
               <small>{tab==='showcase'?'Showcase':'Module'} {String(index+1).padStart(2,'0')} / {String(assets.length).padStart(2,'0')}</small>
               <ProjectMediaCaption project={project} asset={assets[index]} />
             </div>
-            <time>{project.date}</time>
+            <div className="module-context">
+              <div className="hub-kicker"><i/>{project.status}</div>
+              <h3>{project.subtitle}</h3>
+              <p>{project.desc}</p>
+              <div className="hub-tech">{project.tech.slice(0,5).map(t=><span key={t}>{t}</span>)}</div>
+              <time>{project.date}</time>
+            </div>
           </aside>}
           {!full && <div className="filmstrip" aria-label="Module previews">
             {assets.map((src,i)=>{
               const item=findProjectMedia(project,src);
-              return <button key={src} aria-pressed={i===index} aria-label={item?.title || 'Module '+(i+1)}
+              return <button {...tiltProps(8)} key={src} aria-pressed={i===index} aria-label={item?.title || 'Module '+(i+1)}
                 onClick={()=>{stack.current?.go(i);play('select');}}>
                 <img alt="" loading="lazy" src={item?.[device] || item?.poster || (tab==='showcase'?artwork:src)}/>
                 <span>{String(i+1).padStart(2,'0')}</span>
+                <strong>{item?.title || 'Module '+(i+1)}</strong>
               </button>;
             })}
           </div>}

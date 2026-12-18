@@ -5,67 +5,37 @@ import ConsoleControls from './components/ConsoleControls';
 import ProjectConsole, { ConsoleNav } from './components/ProjectConsole';
 import Startup from './components/Startup';
 import { useConsoleAudio } from './utils/useConsoleAudio';
-import ReactPlayer from 'react-player';
-import { SiTiktok, SiTryhackme } from 'react-icons/si';
+
+import CertificateViewer from './components/CertificateViewer';
+import ProfileDeck from './components/ProfileDeck';
+import IssuerMark from './components/IssuerMark';
 import { destinations, resolveScreen } from './data/destinations';
-import { ScreenStage, SkillsScreen, TimelineScreen } from './components/Screens';
-import { createClient } from '@supabase/supabase-js';
+import { SectionHeading, ScreenStage, SkillsScreen, TimelineScreen } from './components/Screens';
 import { Filter } from 'bad-words';
 import { MotionConfig, useReducedMotion } from 'motion/react';
 import { 
   ArrowUpRight, 
-  Github, 
-  Linkedin, 
-  Facebook,
-  Youtube,
   Mail, 
   CheckCircle2, 
   X,
-  Trophy,
   Send,
   AlertCircle,
   Phone,
   Sun,
   Moon,
-  ChevronLeft,
-  ChevronRight,
   Eye,
 } from 'lucide-react';
 
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL || 'https://ovyhqiyiinbbobbwafnf.supabase.co',
-  import.meta.env.VITE_SUPABASE_ANON || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im92eWhxaXlpaW5iYm9iYndhZm5mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkwNzkzNDEsImV4cCI6MjEwNDY1NTM0MX0.QMf2RYeEaEivw1VJvhpHFMRW0uUvCVu9wc1eFRo2rHg'
-);
-
 const badWordsFilter = new Filter();
 function ViewOnlyVideo({ src, onReady }) {
-  const playerRef = React.useRef(null);
-  const securePlayer = () => {
-    const player = playerRef.current;
-    player?.setAttribute?.('controlsList', 'nodownload noplaybackrate');
-    player?.setAttribute?.('disablePictureInPicture', '');
-    player?.setAttribute?.('disableRemotePlayback', '');
-    onReady?.();
-  };
-
   return (
-    <div className="view-only-player" onContextMenu={(event) => event.preventDefault()}>
-      <ReactPlayer
-        ref={playerRef}
-        src={src}
-        controls
-        playsInline
-        preload="metadata"
-        disablePictureInPicture
-        disableRemotePlayback
-        onReady={securePlayer}
-        onLoadStart={securePlayer}
-        width="100%"
-        height="100%"
-      />
+    <div className="view-only-player" onContextMenu={event => event.preventDefault()}>
+      <video src={src} controls playsInline preload="metadata" onCanPlay={onReady}
+        controlsList="nodownload noplaybackrate" disablePictureInPicture disableRemotePlayback />
     </div>
   );
 }
+
 badWordsFilter.addWords(
   'putangina', 'putcha', 'puta', 'gago', 'gagu', 'tanga', 'boboca', 'bobo',
   'leche', 'leching', 'peste', 'punyeta', 'damuho', 'hayop', 'haynako',
@@ -163,7 +133,7 @@ const ModernPortfolio = () => {
   const [mediaIndex, setMediaIndex] = useState(0);
   const [fullscreenMode, setFullscreenMode] = useState(initialView.fullscreen);
   const [selectedCertificate, setSelectedCertificate] = useState(null);
-  const certSwipeX = React.useRef(0);
+
 
   const certificates = React.useMemo(() => [
     {
@@ -305,6 +275,7 @@ const ModernPortfolio = () => {
       pdfFile: "Operating_Systems_Basics_certificate_kuraisler-dev-gmail-com_6857240f-dcd2-4427-b18e-5ebec4ae750b.pdf"
     }
   ], []);
+  const [profilePreview,setProfilePreview] = useState(null);
   const [issuer,setIssuer] = useState('');
   const awards = React.useMemo(()=>certificates.filter(cert=>!issuer || cert.issuer===issuer),[issuer,certificates]);
   const goCertificate = React.useCallback((dir) => {
@@ -331,8 +302,13 @@ const ModernPortfolio = () => {
   const [emailGibberish, setEmailGibberish] = useState(false);
   const [noteGibberish, setNoteGibberish] = useState(false);
   const SELF_EMAIL_WARNINGS = {
-    'kuraisler.dev@gmail.com': { text: 'What do you think your doing buckaroo?' },
-    'kuraisler@gmail.com': { text: "That's my email too, can you stop already", big: true }
+    'kuraisler.dev@gmail.com': { text: 'Enter your own email so I can reply.' },
+    'kuraisler@gmail.com': { text: "Enter your own email so I can reply.", big: true }
+  };
+  const warnings = {
+    name: formErrors.name || (nameGibberish && 'Check the spelling of your name.'),
+    email: formErrors.email || selfEmailWarning?.text || (emailGibberish && 'Check the spelling of your email.'),
+    note: formErrors.note || (noteGibberish && 'Check your message for repeated or mistyped letters.')
   };
   const DEVICE_RATE_WINDOW_MS = 60 * 60 * 1000;
   const looksGibberish = (value, consonantRun = 4) => {
@@ -596,6 +572,10 @@ const ModernPortfolio = () => {
         const data = await response.json();
         if (!cancelled && Number.isFinite(data.views)) setViewCount(data.views);
       } catch {
+        if (cancelled) return;
+        const fallback = await import('./utils/portfolioClient').catch(() => null);
+        if (!fallback || cancelled) return;
+        const { supabase } = fallback;
         if (recordView && !recordedLocally) {
           recordedLocally = true;
           await supabase.from('portfolio_views').insert({ user_agent: navigator.userAgent || '' });
@@ -637,8 +617,8 @@ const ModernPortfolio = () => {
       errors.email = "Email is required";
     } else if (email.length > 40) {
       errors.email = "Email must be 40 characters or less";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      errors.email = "Please enter a valid email address";
+    } else if (emailRef.current.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = "Use an address like name@example.com.";
     }
 
     if (!note) {
@@ -682,6 +662,8 @@ const ModernPortfolio = () => {
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
+      const first = Object.keys(errors)[0];
+      ({name:nameRef, email:emailRef, note:noteRef})[first]?.current?.focus();
       return;
     }
 
@@ -720,6 +702,7 @@ const ModernPortfolio = () => {
       if (response.ok && isJson) {
         setFormStatus('success');
       } else if (!isJson || response.status === 404 || response.status === 405) {
+        const { supabase } = await import('./utils/portfolioClient');
         const { error } = await supabase.from('contact_submissions').insert({
           name, email, message: note
         });
@@ -788,6 +771,7 @@ const ModernPortfolio = () => {
       role: 'Junior GHL Tech Specialist',
       type: 'Full-time',
       company: 'Grow My Cleaning Company',
+      mark: 'grow',
       period: 'Sept – Dec 2026',
       metrics: [['12','Sales workflows'],['6','Outreach workflows']],
       builds: [],
@@ -802,6 +786,7 @@ const ModernPortfolio = () => {
       role: 'MIS Technical Support & Software Developer',
       type: 'Internship',
       company: 'STI College Santa Rosa',
+      mark: 'sti',
       period: 'Jan 2026 — May 2026',
       metrics: [['86','Staff served'],['165','Computers maintained']],
       builds: ['STIRAMS Web','STIRAMS WPF','STITimer'],
@@ -816,6 +801,7 @@ const ModernPortfolio = () => {
       role: 'Independent Full-Stack Developer',
       type: 'Freelance / Personal',
       company: 'Self-Employed',
+      mark: 'kuraisler',
       period: '2022 — Present',
       metrics: [['16+','Applications'],['5','Platforms']],
       builds: ['Hearth','SeismicWatch','Musikk'],
@@ -842,47 +828,47 @@ const ModernPortfolio = () => {
 
   const techStack = [
     // Languages
-    { name: 'JavaScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg', category: 'languages' },
-    { name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg', category: 'languages' },
-    { name: 'C#', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg', category: 'languages' },
-    { name: 'Python', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg', category: 'languages' },
-    { name: 'Java', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg', category: 'languages' },
-    { name: 'Kotlin', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kotlin/kotlin-original.svg', category: 'languages' },
-    { name: 'Dart', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dart/dart-original.svg', category: 'languages' },
-    { name: 'HTML5 / CSS3', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg', category: 'languages' },
+    { name: 'JavaScript', icon: '/technologies/javascript-original.svg', category: 'languages' },
+    { name: 'TypeScript', icon: '/technologies/typescript-original.svg', category: 'languages' },
+    { name: 'C#', icon: '/technologies/csharp-original.svg', category: 'languages' },
+    { name: 'Python', icon: '/technologies/python-original.svg', category: 'languages' },
+    { name: 'Java', icon: '/technologies/java-original.svg', category: 'languages' },
+    { name: 'Kotlin', icon: '/technologies/kotlin-original.svg', category: 'languages' },
+    { name: 'Dart', icon: '/technologies/dart-original.svg', category: 'languages' },
+    { name: 'HTML5 / CSS3', icon: '/technologies/html5-original.svg', category: 'languages' },
 
     // Frontend & Web
-    { name: 'React', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg', category: 'frontend' },
-    { name: 'Next.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg', darkBg: true, category: 'frontend' },
-    { name: 'Tailwind CSS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg', category: 'frontend' },
-    { name: 'Vite', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitejs/vitejs-original.svg', category: 'frontend' },
-    { name: 'Framer Motion', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/framermotion/framermotion-original.svg', darkBg: true, category: 'frontend' },
+    { name: 'React', icon: '/technologies/react-original.svg', category: 'frontend' },
+    { name: 'Next.js', icon: '/technologies/nextjs-original.svg', darkBg: true, category: 'frontend' },
+    { name: 'Tailwind CSS', icon: '/technologies/tailwindcss-original.svg', category: 'frontend' },
+    { name: 'Vite', icon: '/technologies/vitejs-original.svg', category: 'frontend' },
+    { name: 'Framer Motion', icon: '/technologies/framermotion-original.svg', darkBg: true, category: 'frontend' },
 
     // Mobile & Desktop
-    { name: 'Android SDK', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/android/android-original.svg', category: 'mobile' },
-    { name: 'Jetpack Compose', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jetpackcompose/jetpackcompose-original.svg', category: 'mobile' },
-    { name: 'Flutter', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg', category: 'mobile' },
-    { name: 'Capacitor', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/capacitor/capacitor-original.svg', category: 'mobile' },
-    { name: 'WPF', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dotnetcore/dotnetcore-original.svg', darkBg: true, category: 'mobile' },
-    { name: 'Windows Forms', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dotnetcore/dotnetcore-original.svg', darkBg: true, category: 'mobile' },
-    { name: '.NET Framework', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dotnetcore/dotnetcore-original.svg', category: 'mobile' },
-    { name: 'Unity', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg', darkBg: true, category: 'mobile' },
+    { name: 'Android SDK', icon: '/technologies/android-original.svg', category: 'mobile' },
+    { name: 'Jetpack Compose', icon: '/technologies/jetpackcompose-original.svg', category: 'mobile' },
+    { name: 'Flutter', icon: '/technologies/flutter-original.svg', category: 'mobile' },
+    { name: 'Capacitor', icon: '/technologies/capacitor-original.svg', category: 'mobile' },
+    { name: 'WPF', icon: '/technologies/dotnetcore-original.svg', darkBg: true, category: 'mobile' },
+    { name: 'Windows Forms', icon: '/technologies/dotnetcore-original.svg', darkBg: true, category: 'mobile' },
+    { name: '.NET Framework', icon: '/technologies/dotnetcore-original.svg', category: 'mobile' },
+    { name: 'Unity', icon: '/technologies/unity-original.svg', darkBg: true, category: 'mobile' },
 
     // Backend & Databases
-    { name: 'FastAPI', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg', category: 'backend' },
-    { name: 'Flask', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flask/flask-original.svg', category: 'backend' },
-    { name: 'Firebase', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg', category: 'backend' },
-    { name: 'Supabase', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/supabase/supabase-original.svg', category: 'backend' },
-    { name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg', category: 'backend' },
-    { name: 'SQLite', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sqlite/sqlite-original.svg', category: 'backend' },
-    { name: 'SQL Server', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/microsoftsqlserver/microsoftsqlserver-original.svg', category: 'backend' },
-    { name: 'Redis', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg', category: 'backend' },
+    { name: 'FastAPI', icon: '/technologies/fastapi-original.svg', category: 'backend' },
+    { name: 'Flask', icon: '/technologies/flask-original.svg', category: 'backend' },
+    { name: 'Firebase', icon: '/technologies/firebase-plain.svg', category: 'backend' },
+    { name: 'Supabase', icon: '/technologies/supabase-original.svg', category: 'backend' },
+    { name: 'PostgreSQL', icon: '/technologies/postgresql-original.svg', category: 'backend' },
+    { name: 'SQLite', icon: '/technologies/sqlite-original.svg', category: 'backend' },
+    { name: 'SQL Server', icon: '/technologies/microsoftsqlserver-original.svg', category: 'backend' },
+    { name: 'Redis', icon: '/technologies/redis-original.svg', category: 'backend' },
 
     // Tools & Libraries
-    { name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg', category: 'tools' },
-    { name: 'OpenCV', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/opencv/opencv-original.svg', category: 'tools' },
-    { name: 'FFmpeg', icon: 'https://cdn.simpleicons.org/ffmpeg', category: 'tools' },
-    { name: 'Cloudflare R2', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cloudflare/cloudflare-original.svg', category: 'tools' },
+    { name: 'Docker', icon: '/technologies/docker-original.svg', category: 'tools' },
+    { name: 'OpenCV', icon: '/technologies/opencv-original.svg', category: 'tools' },
+    { name: 'FFmpeg', icon: '/technologies/ffmpeg.svg', category: 'tools' },
+    { name: 'Cloudflare R2', icon: '/technologies/cloudflare-original.svg', category: 'tools' },
   ];
 
   // Curated "best of so far" set. Order here is the order they are shown in.
@@ -907,14 +893,6 @@ const ModernPortfolio = () => {
         if (activeTab === 'Desktop') return p.type === 'Desktop';
         return false;
         });
-
-  const selectedCertificateUrl = selectedCertificate
-    ? selectedCertificate.imageFile
-      ? `/Certificates/${encodeURIComponent(selectedCertificate.imageFile)}`
-      : selectedCertificate.credentialUrl?.includes('drive.google.com/file/d/')
-        ? selectedCertificate.credentialUrl.replace(/\/view(?:\?.*)?$/, '/preview')
-        : selectedCertificate.credentialUrl
-    : '';
 
   const viewerThemeToggle = (
     <button type="button" onClick={toggleTheme} className="viewer-control viewer-theme-toggle"
@@ -1094,16 +1072,34 @@ const ModernPortfolio = () => {
           {activeSection === 'about' &&
         <section id="about" className="player-profile">
           <div className="player-bio">
-            <div className="profile-title">Player profile <span>Silang, Cavite · Philippines</span></div>
+            <div className="profile-title"><span>Silang, Cavite · Philippines</span></div>
             <h1>Mark Crysler Baddo</h1>
-            <h2>Full-stack developer &amp; gamer</h2>
+            <h2>Full-stack developer</h2>
             <p>I’m Mark, also known as Kuraisler. I love when game controls feel like second nature. I aim for that same ease when people plan a date in Hearth or check nearby hazards in SeismicWatch.</p>
             <p>I built an RFID attendance system for 86 faculty and staff at STI College Santa Rosa. At Grow My Cleaning Company, I automated sales and hiring workflows in GoHighLevel and investigated missed bookings.</p>
             <p>I earned the Google IT Support Professional Certificate and studied networking with Cisco and cybersecurity with TryHackMe.</p>
             <div className="featured-builds">
               {['Hearth','SeismicWatch','STIRAMS Web'].map(title=>{
                 const project=projects.find(p=>p.title===title);
-                return <button key={title} onClick={()=>openProject(project)}>
+                return <button key={title}
+                  onPointerEnter={e=>{if(e.pointerType==='mouse') setProfilePreview(project);}}
+                  onPointerMove={event=>{
+                    if(event.pointerType!=='mouse') return;
+                    const node=event.currentTarget;
+                    const box=node.getBoundingClientRect();
+                    node.style.setProperty('--projection-yaw',((event.clientX-box.left)/box.width-.5)*32+'deg');
+                    node.style.setProperty('--projection-pitch',(.5-(event.clientY-box.top)/box.height)*16+'deg');
+                  }}
+                  onPointerLeave={()=>setProfilePreview(null)}
+                  onFocus={()=>setProfilePreview(project)} onBlur={()=>setProfilePreview(null)}
+                  onClick={()=>{setProfilePreview(null);openProject(project);}}>
+                  {profilePreview===project && <span className={'projection '+(project.type==='Mobile'?'portrait':'landscape')} aria-hidden="true">
+                    <span className="holo-volume">
+                      <span className="holo-depth"/>
+                      <span className="holo-face"><img src={project.screenshots[0]} alt=""/></span>
+                    </span>
+                    <span className="holo-emitter"/>
+                  </span>}
                   <img src={getProjectArtwork(project)} alt=""/><span>{title}</span><ArrowUpRight size={15}/>
                 </button>;
               })}
@@ -1114,19 +1110,7 @@ const ModernPortfolio = () => {
               <button onClick={() => navigate('certificates')}><b>{certificates.length}</b> Certificates</button>
             </div>
           </div>
-          <aside className="player-card">
-            <div className="player-photo">
-              <img src="/Portfolio/profile.jpg" alt="Mark Crysler Baddo" />
-            </div>
-            <nav className="social-deck" aria-label="Social profiles">
-                  <SocialButton href="https://github.com/Kuraisura" icon={<Github size={20} />} label="GitHub" />
-                  <SocialButton href="https://www.linkedin.com/in/mark-crysler-baddo-b14999364/" icon={<Linkedin size={20} />} label="LinkedIn" />
-                  <SocialButton href="https://www.facebook.com/cryslerr/" icon={<Facebook size={20} />} label="Facebook" />
-                  <SocialButton href="https://www.youtube.com/@RyoshuYT" icon={<Youtube size={20} />} label="YouTube" />
-                  <SocialButton href="https://tryhackme.com/p/kuraisler.dev" icon={<SiTryhackme size={20} aria-hidden="true" />} label="TryHackMe" />
-                  <SocialButton href="https://www.tiktok.com/@cryslerhb_" icon={<SiTiktok size={20} aria-hidden="true" />} label="TikTok" />
-            </nav>
-          </aside>
+          <ProfileDeck/>
         </section>
 
         }
@@ -1136,27 +1120,18 @@ const ModernPortfolio = () => {
         {activeSection === 'certificates' &&
         <section id="certificates" className="screen-body">
           <div className="w-full">
-            <div className="flex items-center justify-between mb-6 sm:mb-8 md:mb-12 gap-3">
-              <div className="min-w-0">
-                <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-[#111] flex items-center gap-2 md:gap-3">
-                  <Trophy size={20} className="theme-icon md:w-8 md:h-8 flex-shrink-0" />
-                  Certificates
-                </h2>
-              </div>
-              <span className="award-count">{awards.length} earned</span>
-            </div>
-
+            <SectionHeading actions={<span className="award-count">{awards.length} earned</span>}>
+              Certificates
+            </SectionHeading>
             <div className="issuer-list">
               {['',...new Set(certificates.map(c=>c.issuer))].map(name=>
                 <button key={name} aria-pressed={issuer===name} onClick={()=>{setIssuer(name);setCertPage(0);}}>{name||'All'}</button>)}
             </div>
             <div key={issuer+certPage} className="certificate-grid grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4">
               {awards.slice(certPage*4,certPage*4+4).map((cert, index) => (
-                <div key={index} className="group p-3 sm:p-4 md:p-5 bg-white border border-gray-100 rounded-xl sm:rounded-2xl hover:border-gray-300 hover:shadow-lg transition-all duration-300 flex flex-col">
+                <div key={index} className="credential group p-3 sm:p-4 md:p-5 bg-white border border-gray-100 rounded-xl sm:rounded-2xl hover:border-gray-300 hover:shadow-lg transition-all duration-300 flex flex-col">
                   <div className="flex justify-between items-start mb-3">
-                    <div className="p-2.5 bg-gray-50 rounded-xl group-hover:bg-black group-hover:text-white transition-colors duration-300">
-                      <Trophy size={28} />
-                    </div>
+                    <IssuerMark issuer={cert.issuer}/>
                     {cert.pdfFile && (
                       <a
                         href={`/Certificates/${encodeURIComponent(cert.pdfFile)}`}
@@ -1172,7 +1147,7 @@ const ModernPortfolio = () => {
                   </div>
                   <h3 className="text-sm font-bold text-[#111] mb-1">{cert.name}</h3>
                   <p className="text-xs font-semibold text-gray-500 mb-2">{cert.issuer}</p>
-                  <div className="space-y-1 mb-3 text-[11px] text-gray-600">
+                  <div className="credential-dates space-y-1 mb-3 text-[11px] text-gray-600">
                     <div className="flex justify-between">
                       <span className="font-medium">Issued:</span>
                       <span>{cert.issueDate}</span>
@@ -1217,11 +1192,18 @@ const ModernPortfolio = () => {
           <div className="w-full">
            <div className="contact-layout">
              <div className="text-center mb-8 md:mb-12">
-               <div className="signal" aria-hidden="true">
-                 {Array.from({length:39},(_,i)=><i key={i} style={{height:12+Math.abs(Math.cos(i*.41))*46+'%',animationDelay:-i*.13+'s'}}/>)}
-                 <Mail size={24} className="theme-icon md:w-8 md:h-8" />
-               </div>
-               <h2 className="text-2xl sm:text-3xl font-bold text-[#111] mb-2 md:mb-3 tracking-tight">Let's build something.</h2>
+               <h2 className="text-2xl sm:text-3xl font-bold text-[#111] mb-2 md:mb-3 tracking-tight">
+                 Let's build <span className="flight-path">something.
+                   <svg aria-hidden="true" viewBox="0 0 90 72" fill="currentColor">
+                     <path d="M4 57C28 74 47 35 25 38S28 73 55 33" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 4" strokeLinecap="round"/>
+                     <g>
+                       <path d="M33 21 81 6 50 28Z"/>
+                       <path d="M50 28 81 6 52 33 49 43Z" opacity=".42"/>
+                       <path d="M52 33 81 6 68 46Z" opacity=".8"/>
+                     </g>
+                   </svg>
+                 </span>
+               </h2>
                <p className="text-sm md:text-base text-gray-500">
                  Tell me what you’re building, who it’s for, and where I can help.
                </p>
@@ -1236,7 +1218,7 @@ const ModernPortfolio = () => {
                </div>
              </div>
 
-             <form onChange={e => {
+             <form noValidate onChange={e => {
                const {id, value} = e.target;
                if (['name','email','note'].includes(id)) setDraft(previous => ({...previous,[id]:value}));
              }} onSubmit={handleContactSubmit} className="relative space-y-3 md:space-y-4" autoComplete="off">
@@ -1269,7 +1251,7 @@ const ModernPortfolio = () => {
                     <label htmlFor="name" className="text-xs md:text-sm font-semibold text-gray-700">Name</label>
                      <input 
                        type="text" 
-                       id="name"
+                       id="name" required aria-invalid={!!warnings.name} aria-describedby={warnings.name ? 'name-warning' : undefined}
                        ref={nameRef} defaultValue={draft.name || ''}
                        maxLength={30}
                        pattern="[a-zA-Z ]*"
@@ -1287,18 +1269,15 @@ const ModernPortfolio = () => {
                            : 'border-gray-200 focus:border-black focus:ring-1 focus:ring-black'
                        }`}
                      />
-                   {formErrors.name && (
-                     <p className="text-red-500 text-[10px] md:text-xs flex items-center gap-1"><AlertCircle size={12} /> {formErrors.name}</p>
-                   )}
-                   {nameGibberish && (
-                     <p className="text-red-500 text-[10px] md:text-xs flex items-center gap-1"><AlertCircle size={12} /> Is your cat okay?</p>
-                   )}
-                  </div>
+                   {warnings.name && <p className="field-warning" role="alert" id="name-warning">
+                     <AlertCircle size={16}/> {warnings.name}
+                   </p>}
+                 </div>
                   <div className="space-y-1.5 md:space-y-2">
                     <label htmlFor="email" className="text-xs md:text-sm font-semibold text-gray-700">Email</label>
                      <input 
                        type="email" 
-                       id="email"
+                       id="email" required aria-invalid={!!warnings.email} aria-describedby={warnings.email ? 'email-warning' : undefined}
                        ref={emailRef} defaultValue={draft.email || ''}
                        maxLength={40}
                        autoComplete="off"
@@ -1314,19 +1293,16 @@ const ModernPortfolio = () => {
                            : 'border-gray-200 focus:border-black focus:ring-1 focus:ring-black'
                        }`}
                      />
-                     {formErrors.email && (
-                      <p className="text-red-500 text-[10px] md:text-xs flex items-center gap-1"><AlertCircle size={12} /> {formErrors.email}</p>
-                    )}
-                    {emailGibberish && (
-                      <p className="text-red-500 text-[10px] md:text-xs flex items-center gap-1"><AlertCircle size={12} /> Is your cat okay?</p>
-                    )}
-                  </div>
+                     {warnings.email && <p className="field-warning" role="alert" id="email-warning">
+                     <AlertCircle size={16}/> {warnings.email}
+                   </p>}
+                 </div>
                 </div>
                 
                 <div className="space-y-1.5 md:space-y-2">
                   <label htmlFor="note" className="text-xs md:text-sm font-semibold text-gray-700">Message</label>
                    <textarea 
-                    id="note"
+                    id="note" required aria-invalid={!!warnings.note} aria-describedby={warnings.note ? 'note-warning' : undefined}
                     rows={4}
                     ref={noteRef} defaultValue={draft.note || ''}
                     maxLength={100}
@@ -1343,24 +1319,10 @@ const ModernPortfolio = () => {
                    }`}
                   ></textarea>
                   <div className="note-meter"><progress max="100" value={draft.note?.length||0} aria-label="Message length"/>{draft.note?.length||0} / 100</div>
-                  {formErrors.note && (
-                     <p className="text-red-500 text-[10px] md:text-xs flex items-center gap-1"><AlertCircle size={12} /> {formErrors.note}</p>
-                   )}
-                   {noteGibberish && (
-                     <p className="text-red-500 text-[10px] md:text-xs flex items-center gap-1"><AlertCircle size={12} /> Is your cat okay?</p>
-                   )}
-               </div>
-
-               {selfEmailWarning && (
-                 <p
-                   role="alert"
-                   className={`text-red-500 text-center flex items-center justify-center gap-1.5 ${
-                     selfEmailWarning.big ? 'text-lg md:text-2xl font-extrabold' : 'text-xs md:text-sm font-bold'
-                   }`}
-                 >
-                   <AlertCircle size={selfEmailWarning.big ? 20 : 14} /> {selfEmailWarning.text}
-                 </p>
-               )}
+                  {warnings.note && <p className="field-warning" role="alert" id="note-warning">
+                     <AlertCircle size={16}/> {warnings.note}
+                   </p>}
+                 </div>
 
                <button 
                  type="submit"
@@ -1402,103 +1364,11 @@ const ModernPortfolio = () => {
       {started && <ConsoleControls screen={activeSection} navigate={navigate} project={selectedProject}
         full={fullscreenMode} certificate={selectedCertificate} play={play}/>}
 
-      {selectedCertificate && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6">
-          <button
-            type="button"
-            className="absolute inset-0 cursor-default bg-black/75 backdrop-blur-sm"
-            onClick={() => setSelectedCertificate(null)}
-            aria-label="Close certificate preview"
-          />
-          <div
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="certificate-modal-title"
-            className="certificate-viewer themed-viewer relative flex h-[92dvh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border shadow-2xl outline-none sm:rounded-[28px]"
-          >
-            <div className="flex shrink-0 items-center justify-between gap-2 viewer-header border-b px-3 sm:px-4 md:px-6 py-2.5 sm:py-3">
-              <div className="min-w-0 flex items-center gap-2">
-                <div className="min-w-0">
-                  <h2 id="certificate-modal-title" className="truncate text-xs sm:text-sm md:text-base font-bold viewer-title">{selectedCertificate.name}</h2>
-                  <p className="truncate text-[10px] sm:text-xs viewer-muted">{selectedCertificate.issuer}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-                {viewerThemeToggle}
-                {selectedCertificate.pdfFile && (
-                  <a
-                    href={`/Certificates/${encodeURIComponent(selectedCertificate.pdfFile)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-full viewer-secondary-link text-[10px] sm:text-xs font-semibold transition-colors"
-                  >
-                    PDF <ArrowUpRight size={11} />
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setSelectedCertificate(null)}
-                  className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center viewer-control rounded-full transition-transform hover:scale-105"
-                  aria-label="Close certificate preview"
-                >
-                  <X size={16} className="sm:w-5 sm:h-5" />
-                </button>
-              </div>
-            </div>
-            <div
-              className="certificate-stage relative flex-1 min-h-0 overflow-hidden"
-              onTouchStart={(e) => { certSwipeX.current = e.touches[0].clientX; }}
-              onTouchEnd={(e) => {
-                const dx = e.changedTouches[0].clientX - certSwipeX.current;
-                if (Math.abs(dx) > 50) goCertificate(dx < 0 ? 1 : -1);
-              }}
-            >
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); goCertificate(-1); }}
-                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 viewer-control rounded-full flex items-center justify-center transition-all shadow-lg flex-shrink-0"
-                hidden={awards.length===1} aria-label="Previous certificate"
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <div className="absolute inset-0 flex items-center justify-center px-12 sm:px-16 py-4">
-                {selectedCertificate.imageFile ? (
-                  <img
-                    src={selectedCertificateUrl}
-                    alt={`${selectedCertificate.name} certificate`}
-                    className="max-h-full max-w-full object-contain"
-                    draggable={false}
-                  />
-                ) : (
-                  <iframe
-                    src={selectedCertificateUrl}
-                    title={`${selectedCertificate.name} certificate`}
-                    className="w-full h-full rounded-xl border-0 bg-white"
-                  />
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); goCertificate(1); }}
-                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 viewer-control rounded-full flex items-center justify-center transition-all shadow-lg flex-shrink-0"
-                hidden={awards.length===1} aria-label="Next certificate"
-              >
-                <ChevronRight size={20} />
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {selectedCertificate && <CertificateViewer award={selectedCertificate} awards={awards}
+        change={goCertificate} close={()=>setSelectedCertificate(null)} themeToggle={viewerThemeToggle} play={play}/>}
     </div>
     </>
   );
 };
-
-const SocialButton = ({ icon, label, href }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" className="social-tile" data-platform={label}>
-    <span>{icon}</span>{label}<ArrowUpRight className="social-launch" size={15} />
-  </a>
-);
 
 export default ModernPortfolio;

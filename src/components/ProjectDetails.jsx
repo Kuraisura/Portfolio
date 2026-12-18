@@ -3,7 +3,7 @@ import ProjectVideos from './ProjectVideos';
 export default function ProjectDetails({ project, dark = false }) {
   return (
     <div className="project-details" data-appearance={dark ? 'dark' : undefined}>
-      <dl className="project-details-facts">
+      <dl className="project-details-facts" data-chapter="0" tabIndex={-1}>
         <div><dt>Platform</dt><dd>{project.stats.platform}</dd></div>
         <div><dt>Year</dt><dd>{project.stats.year}</dd></div>
         <div><dt>Status</dt><dd>{project.status}</dd></div>
@@ -22,14 +22,14 @@ export default function ProjectDetails({ project, dark = false }) {
 
       <ProjectVideos project={project} />
 
-      <section>
+      <section data-chapter="1" tabIndex={-1}>
         <h3>What you can do</h3>
         <ul className="project-details-features">
           {project.features.map((feature) => <li key={feature}>{feature}</li>)}
         </ul>
       </section>
 
-      <section>
+      <section data-chapter="2" tabIndex={-1}>
         <h3>How it was built</h3>
         <ol className="project-details-build">
           {project.implementation.map((step, index) => (
@@ -41,7 +41,7 @@ export default function ProjectDetails({ project, dark = false }) {
         </ol>
       </section>
 
-      <section>
+      <section data-chapter="3" tabIndex={-1}>
         <h3>Technology by role</h3>
         <dl className="project-details-stack">
           {project.stackGroups.map((group) => (
@@ -53,7 +53,7 @@ export default function ProjectDetails({ project, dark = false }) {
         </dl>
       </section>
 
-      <section className="project-details-scope">
+      <section data-chapter="4" tabIndex={-1} className="project-details-scope">
         <h3>Project scope & current state</h3>
         <p>{project.scope}</p>
       </section>

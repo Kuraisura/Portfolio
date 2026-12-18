@@ -1,4 +1,6 @@
-import { useImperativeHandle, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { tiltProps } from '../utils/tilt';
+import useSlideDrag from './useSlideDrag';
+import { useCallback, useImperativeHandle, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Monitor, Tablet, Smartphone, Maximize2, ArrowRight, ArrowLeft, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import { findProjectMedia } from '../utils/projectMedia';
 
@@ -17,57 +19,88 @@ export default function ModuleStack({ ref, project, assets, initial, device, set
     return () => media.removeEventListener('change', update);
   }, []);
 
-  const go = (i) => {
+  const frame = useRef(0);
+  const lastMove = useRef(-Infinity);
+  const stop = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+  }, []);
+
+  // Commit input immediately. Scroll events from an interrupted slide must
+  // never overwrite the next selection or consume the next arrow press.
+  const go = useCallback(requested => {
     const node = viewport.current;
+    const next = Math.max(0,Math.min(assets.length-1,requested));
+    stop();
+    current.current = next;
+    setIndex(next);
+    onChange(next);
     setZoom(false);
-    node.scrollTo({left: i * node.clientWidth, behavior: reduced || Math.abs(i - current.current) > 1 ? 'instant' : 'smooth'});
-  };
+    const from = node.scrollLeft;
+    const to = next * node.clientWidth;
+    const start = performance.now();
+    const fast = start-lastMove.current < 170;
+    lastMove.current = start;
+    const distance = Math.abs(to-from);
+    const duration = reduced || distance<1 || distance>node.clientWidth*2.1 ? 0 : fast ? 140 : 245;
+    const slide = now => {
+      const t = duration ? Math.max(0,Math.min(1,(now-start)/duration)) : 1;
+      node.scrollLeft = to + (from-to)*(1-t)**3;
+      frame.current = t < 1 ? requestAnimationFrame(slide) : 0;
+    };
+    slide(start);
+  },[assets.length,onChange,reduced,stop]);
+
+  const drag = useSlideDrag(
+    node => {stop();return {index:current.current,left:node.scrollLeft};},
+    (node,origin,dx) => {node.scrollLeft = origin.left-Math.max(-node.clientWidth,Math.min(node.clientWidth,dx));},
+    (_,origin,step) => go(origin.index+step),
+    {touchTaps:true}
+  );
 
   useImperativeHandle(ref, () => ({ go }));
 
   useLayoutEffect(() => {
     const node = viewport.current;
-    const slots = node.firstElementChild.children;
     let width = 0;
-    const paint = () => {
-      if (!width || width !== node.clientWidth) return;
-      const next = Math.max(0,Math.min(slots.length-1,Math.round(node.scrollLeft/width)));
-      if (next === current.current) return;
-      current.current = next;
-      setIndex(next);
-      onChange(next);
-      setZoom(false);
-    };
     const align = () => {
       if (width === node.clientWidth) return;
+      stop();
       width = node.clientWidth;
       node.scrollLeft = current.current * width;
     };
     align();
-    // A conventional wheel notch is often too short to reach the next snap point.
     let lastWheel = -Infinity;
+    let direction = 0;
     const wheel = e => {
-      if (e.ctrlKey || Math.abs(e.deltaY) < 45 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      const target = current.current + Math.sign(e.deltaY);
-      if (target < 0 || target >= slots.length) return;
+      if (e.ctrlKey || node.dataset.dragging) return;
+      const horizontal = Math.abs(e.deltaX)>Math.abs(e.deltaY);
+      const delta = horizontal ? e.deltaX : e.deltaY;
+      if (!delta || (!horizontal && Math.abs(delta)<4)) return;
+      const step = Math.sign(delta);
+      const target = current.current + step;
+      if (target<0 || target>=assets.length) return;
       e.preventDefault();
-      if (e.timeStamp - lastWheel < 340) return;
-      lastWheel = e.timeStamp;
-      node.scrollTo({ left: target * node.clientWidth, behavior: reduced ? 'instant' : 'smooth' });
+      const momentum = direction===step && e.timeStamp-lastWheel<(horizontal ? 130 : 85);
+      lastWheel=e.timeStamp;
+      if (momentum) return;
+      direction=step;
+      go(target);
     };
-    node.addEventListener('wheel', wheel, { passive: false });
+    node.addEventListener('wheel',wheel,{passive:false});
     const observer = new ResizeObserver(align);
     observer.observe(node);
-    node.addEventListener('scroll', paint, { passive: true });
+
     return () => {
-      node.removeEventListener('scroll', paint);
+      stop();
       node.removeEventListener('wheel', wheel);
       observer.disconnect();
     };
-  }, [onChange, reduced]);
+  }, [assets.length,go,stop]);
 
   const video = (src) => /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(src);
   const preview = src => findProjectMedia(project,src)?.[device] || src;
+  const showNeighbors = onExpand && project.type==='Mobile' && device==='original' && assets===project.screenshots;
   const captured = findProjectMedia(project,assets[index])?.[device];
   return (
     <div className={'module-stack' + (onExpand ? '' : ' expanded-stack')}>
@@ -79,7 +112,7 @@ export default function ModuleStack({ ref, project, assets, initial, device, set
           onClick={()=>{setDevice(value);setZoom(false);}}>{icon}{label}</button>)}
         {device!=='original' && <small>{captured || (device==='desktop' && findProjectMedia(project,assets[index])?.ipad) ? 'Layout capture' : 'Original fit to frame'}</small>}
       </div>}
-      <div ref={viewport} className="module-scroll" tabIndex={0} aria-label="Project modules" role="region"
+      <div {...drag} ref={viewport} className="module-scroll" tabIndex={0} aria-label="Project modules" role="region"
         onKeyDown={e => {
           if (!['ArrowRight','ArrowLeft'].includes(e.key)) return;
           e.preventDefault();
@@ -90,11 +123,20 @@ export default function ModuleStack({ ref, project, assets, initial, device, set
             <div className="module-slot" key={src} inert={i !== index}>
               <div className="module-card" data-device={video(src)?"original":device}>
                 {video(src) ? i === index && <Video src={src} /> :
-                  <button type="button" onClick={() => onExpand ? onExpand() : setZoom(true)}
+                  <button {...(onExpand ? tiltProps(3) : {})} type="button" onClick={() => onExpand ? onExpand() : setZoom(true)}
                     aria-label={onExpand ? 'Expand module' : 'Zoom in'}>
                     <img src={preview(src)} alt={title(src,i)} loading={Math.abs(index-i) < 2 ? 'eager' : 'lazy'} draggable="false" />
                   </button>}
               </div>
+              {showNeighbors && Math.abs(index-i)<=1 && [-1,1].map(delta=>{
+                const adjacent=assets[i+delta];
+                if (!adjacent || video(adjacent)) return null;
+                return <button key={delta} type="button" {...tiltProps(6)}
+                  className={'module-neighbor '+(delta<0?'before':'after')}
+                  aria-label={'View '+title(adjacent,i+delta)} onClick={()=>go(i+delta)}>
+                  <img src={adjacent} alt="" draggable="false" decoding="async" loading="lazy"/>
+                </button>;
+              })}
             </div>
           ))}
         </div>
@@ -104,9 +146,9 @@ export default function ModuleStack({ ref, project, assets, initial, device, set
         <button aria-label="Zoom out"><ZoomOut /></button>
       </div>}
       <div className="module-controls">
-        <button disabled={!index} aria-label="Previous module" onClick={() => go(index-1)}><ArrowLeft /></button>
+        <button disabled={!index} aria-label="Previous module" onClick={() => go(current.current-1)}><ArrowLeft /></button>
         <span>{index+1} / {assets.length}</span>
-        <button disabled={index === assets.length-1} aria-label="Next module" onClick={() => go(index+1)}><ArrowRight /></button>
+        <button disabled={index === assets.length-1} aria-label="Next module" onClick={() => go(current.current+1)}><ArrowRight /></button>
         <select aria-label="Select module" value={index} onChange={e => go(Number(e.target.value))}>
           {assets.map((src,i) => <option value={i} key={src}>{title(src,i)}</option>)}
         </select>

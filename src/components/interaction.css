@@ -1,0 +1,140 @@
+/* Project headers stay inside the scrolling viewer. */
+.project-hub .hub-header {
+  position:sticky;top:0;z-index:5;isolation:isolate;
+  padding-block:max(10px,env(safe-area-inset-top)) 10px;
+  background:var(--page-bg);
+}
+.project-hub:not(.expanded-view) .hub-shell {padding-top:0;}
+.project-hub .hub-header::before {
+  content:'';position:absolute;inset:0 calc((100% - 100vw)/2);z-index:-1;
+  background:var(--page-bg);border-bottom:1px solid #91a5b538;
+}
+.project-hub {overflow-x:clip;}
+.project-hub .case-nav {top:calc(var(--bar-height,80px) + 16px);}
+.project-hub .detail-reader [data-chapter] {scroll-margin-top:calc(var(--bar-height,80px) + 16px);}
+@media(max-width:840px),(max-height:570px) { .project-hub .case-nav {top:auto;} }
+
+/* Certificate gallery */
+.console-shell .certificate-viewer {
+  position:fixed;inset:0 0 var(--hint-height);z-index:120;margin:0;
+  height:auto;max-height:none;overflow:auto;overscroll-behavior:contain;
+  color:var(--page-text);background:radial-gradient(ellipse at 50% 40%,#4089bd22,transparent 68%),var(--page-bg);
+}
+.award-shell {
+  width:min(92%,1460px);height:100%;min-height:460px;margin:auto;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;
+  padding:max(14px,env(safe-area-inset-top)) 0 18px;gap:clamp(10px,2vh,20px);
+}
+.award-header,.award-actions,.award-selector,.award-strip,.award-strip button,.award-actions a {
+  display:flex;align-items:center;gap:12px;min-width:0;
+}
+.award-header {border-bottom:1px solid #8da3c444;padding-bottom:14px;}
+.award-header>div {flex:1;min-width:0;}
+.award-header small {color:var(--signal);font:500 13px 'Space Grotesk Variable',sans-serif;}
+.award-header h2 {font:580 clamp(20px,2.6vw,36px)/1.12 var(--display);letter-spacing:-.035em;}
+.award-header button,.certificate-stage>button {
+  flex:none;display:grid;place-items:center;color:var(--page-text);width:44px;height:44px;
+  border-radius:50%;border:1px solid #97aace55;background:var(--surface-subtle);
+}
+.certificate-stage>button[hidden] {visibility:hidden;}
+.certificate-viewer .certificate-stage {display:flex;align-items:center;gap:16px;min-height:0;min-width:0;background:none;}
+.award-window {height:100%;flex:1;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom;cursor:grab;}
+.award-track,.award-sheet {position:absolute;inset:0;}
+.award-track {transform:translateX(var(--drag,0px));transition:transform .2s ease-out;}
+.award-window[data-dragging] .award-track {transition:none;cursor:grabbing;}
+.award-sheet {display:grid;place-items:center;pointer-events:none;grid-template:100% / 100%;}
+.award-sheet :is(img,iframe) {width:100%;height:100%;object-fit:contain;border:none;}
+@media (hover:hover) and (pointer:fine) {
+  .award-sheet iframe {pointer-events:auto;}
+}
+.award-actions {justify-content:center;font-size:14px;flex-wrap:wrap;}
+.award-actions span {color:var(--muted-text);}
+.award-actions a {padding:9px 16px;border-radius:24px;background:var(--surface);gap:6px;}
+.award-actions a:last-child {background:var(--page-text);color:var(--page-bg);}
+.award-selector {border-top:1px solid #8da3c444;padding-top:10px;}
+.award-selector output {font:500 14px 'Space Grotesk Variable',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.award-strip {position:relative;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;padding:6px;gap:10px;}
+.award-strip button {
+  flex:0 0 clamp(170px,17vw,238px);padding:10px;border-radius:12px;
+  background:var(--surface);border:1px solid transparent;text-align:left;
+  font:480 14px/1.25 var(--display);min-height:74px;
+}
+.award-strip button>span:last-child {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.award-strip .issuer-mark,.award-header .issuer-mark {flex:none;}
+.award-strip .issuer-mark {width:34px;height:34px;font-size:22px;}
+.award-strip button[aria-pressed=true] {border-color:var(--signal);background:color-mix(in srgb,var(--signal) 9%,var(--surface));}
+.certificate-viewer :is(button,a) {transition:scale .15s,border-color .2s;}
+.certificate-viewer :is(button,a):hover {border-color:var(--signal);scale:1.02;}
+.certificate-viewer :is(button,a):active {scale:.96;}
+@media(max-width:640px){
+  .award-header {gap:7px;min-height:104px;}
+  .award-header .issuer-mark {width:34px;height:34px;font-size:22px;}
+  .award-header button {width:36px;height:36px;}
+  .award-header h2 {font-size:17px;}
+  .award-header small {font-size:11px;}
+  .certificate-viewer .certificate-stage {display:grid;grid-template:1fr 44px / 1fr 1fr;gap:8px;}
+  .award-window {grid-area:1/1/2/3;width:100%;min-height:0;}
+  .certificate-stage>button {grid-row:2;}
+  .certificate-stage>button:first-child {justify-self:end;}
+  .award-actions {gap:8px;font-size:12px;}
+  .award-actions a {padding:9px;}
+  .award-selector {gap:6px;}
+  .award-strip button {flex-basis:165px;font-size:12px;min-height:60px;}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .award-shell {min-height:315px;gap:6px;padding-block:6px;grid-template-rows:auto minmax(175px,1fr) auto;}
+  .award-selector {display:none;}
+  .award-header {min-height:auto;padding-bottom:6px;}
+  .award-header h2 {font-size:17px;}
+  .certificate-viewer .certificate-stage {display:flex;}
+}
+
+/* Project previews float over their source button. */
+#about .featured-builds button {position:relative;overflow:visible;}
+#about .featured-builds button:has(.projection) {z-index:2;}
+#about .projection {
+  position:absolute;bottom:calc(100% + 12px);left:50%;translate:-50% 0;
+  display:grid;place-items:center;pointer-events:none;isolation:isolate;transform-origin:bottom;
+  width:min(270px,42vw);height:min(220px,25svh);padding:8px;
+}
+#about .projection.portrait {width:min(124px,32vw);}
+#about .projection img {
+  width:100%;height:100%;max-height:calc(min(220px,25svh) - 16px);object-fit:contain;border-radius:8px;
+  filter:drop-shadow(0 10px 15px #0009);
+}
+.projection::before {content:'';position:absolute;inset:0 0 -12px;z-index:-1;
+  background:linear-gradient(transparent,#87fff968);clip-path:polygon(0 50%,100% 50%,60% 100%,40% 100%);}
+.projection::after {content:'';position:absolute;inset:8px;background:repeating-linear-gradient(transparent 0 3px,#9afaff30 3px 4px);}
+@media(max-width:680px){#about .featured-builds button:last-child .projection {left:auto;right:0;translate:0;}}
+
+/* Field-specific validation feedback. */
+#contact form {--warning:#ffb897;}
+[data-theme=light] #contact form {--warning:#963618;}
+#contact form [aria-invalid=true] {border-color:var(--warning);box-shadow:inset 3px 0 var(--warning);}
+#contact form [aria-invalid=true]:focus-visible {outline-color:var(--warning);}
+#contact form .field-warning {
+  display:flex;align-items:flex-start;gap:8px;color:var(--warning);padding:8px 10px;
+  font:480 13px/1.4 var(--display);border-radius:8px;background:color-mix(in srgb,var(--warning) 9%,transparent);
+}
+.field-warning svg {flex:none;margin-top:1px;}
+.startup .start-symbols {gap:clamp(10px,1.4vw,20px);}
+.startup .boot-prompt {top:calc(50% + min(8vw,11svh,86px) + clamp(45px,6vw,66px));}
+.keycap {
+  display:grid;place-items:center;width:clamp(36px,4.5vw,54px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 40% 25%,#435064,#1f293b 56%,#0c1421);
+  box-shadow:inset 0 1px 2px #fff7,inset 0 -3px 5px #0008,0 3px 0 #080d15,0 6px 12px #0005;
+}
+.start-symbols .keycap .pad-symbol {width:52%;height:52%;filter:drop-shadow(0 0 3px currentColor);animation:none;}
+@media(prefers-reduced-motion:no-preference){
+  .keycap {animation:cap-press 4s ease-in-out infinite;}
+  .keycap:nth-child(2) {animation-delay:.22s;}
+  .keycap:nth-child(3) {animation-delay:.44s;}
+  .keycap:nth-child(4) {animation-delay:.66s;}
+  @keyframes cap-press {0%,22%,100% {transform:none;}10% {transform:translateY(3px) scale(.92);filter:brightness(1.4);}}
+  .projection {animation:beam-up .24s ease-out both;}
+  @keyframes beam-up {from{opacity:0;transform:scaleY(.08) translateY(8px)}}
+  .field-warning {animation:prompt-in .2s ease-out;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .award-track,.certificate-viewer :is(button,a) {transition:none!important;}
+}

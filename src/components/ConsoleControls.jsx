@@ -1,3 +1,6 @@
+import PadGlyph from './PadGlyph';
+import { useController } from '../utils/useController';
+import { watchGamepads } from '../utils/watchGamepads';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { destinations } from '../data/destinations';
 import './controls.css';
@@ -66,7 +69,14 @@ function PadEditor({ field, finish }) {
 }
 
 export default function ConsoleControls({screen,navigate,project,full,certificate,play}) {
-  const [pad,setPad] = useState(false);
+  const connected = useController();
+  const [usingPad,setPad] = useState(false);
+  const pad = connected || usingPad;
+  useEffect(()=>{
+    const reset = () => {setPad(false);delete document.body.dataset.control;};
+    window.addEventListener('gamepaddisconnected',reset);
+    return () => window.removeEventListener('gamepaddisconnected',reset);
+  },[]);
   const [field,setField] = useState(null);
   const lastFocus = useRef(null);
   const actions = useRef(null);
@@ -111,6 +121,23 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
       const move = element => { if(element && element!==el){focus(element);play('hover');} };
       const module = dir => get(dir<0?'[aria-label="Previous module"]':'[aria-label="Next module"]')?.click();
       const cert = dir => get(dir<0?'[aria-label="Previous certificate"]':'[aria-label="Next certificate"]')?.click();
+      const picker = get('.category-picker[open]');
+      if (key==='filter') {
+        if (picker) picker.close();
+        else if (!dialog && screen==='projects') get('.filter-trigger')?.click();
+        return;
+      }
+      if (picker) {
+        const options = [...picker.querySelectorAll('.category-options button')];
+        const i = options.indexOf(el);
+        if (key==='back') picker.close();
+        else if (key==='select') (picker.contains(el) ? el : options[0]).click();
+        else {
+          const jump = key==='ArrowDown' || key==='ArrowUp' ? 2 : 1;
+          move(options[i<0 ? 0 : (i+delta*jump+options.length)%options.length]);
+        }
+        return;
+      }
       if (key==='back') {
         if(field) finish();
         else if(edit) { el.blur(); focus(document.querySelector('.console-bar nav [aria-current]')); }
@@ -160,7 +187,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
       if(!dialog && !field && key==='ArrowUp' && (!valid || current.closest('.library-head,.featured-builds'))) {
         move(get('.console-bar nav [aria-current]'));return;
       }
-      if(!valid && !(horizontal && current.closest('.rail-frame'))) { move(current);return; }
+      if(!valid && !(horizontal && current.closest('.rail-frame,.timeline-list'))) { move(current);return; }
       if(get('.module-zoom')) {
         get('.module-zoom').scrollBy(horizontal?delta*120:0,horizontal?0:delta*120);
         return;
@@ -170,7 +197,11 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
         move(row[(row.indexOf(current)+delta+row.length)%row.length]);
         return;
       }
-      if(certificate && horizontal && current.closest('.certificate-stage')) {cert(delta);return;}
+      if(certificate && horizontal) {
+        cert(delta);
+        if(current.closest('.award-strip')) requestAnimationFrame(()=>focus(get('.award-strip [aria-pressed=true]')));
+        return;
+      }
       if(current.closest('.console-bar nav')) {
         if(horizontal){
           const list=[...current.parentElement.children];
@@ -183,6 +214,12 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
         const list=[...current.parentElement.children];
         const next=list[(list.indexOf(current)+delta+list.length)%list.length];
         if(next!==current){next.click();next.focus({preventScroll:true});}
+        return;
+      }
+      if(current.closest('.journey .timeline-list') && horizontal){
+        const list=[...current.parentElement.children];
+        const next=list[(list.indexOf(current)+delta+list.length)%list.length];
+        if(next){next.focus({preventScroll:true});next.click();play('hover');}
         return;
       }
       if(current.closest('.filmstrip') && horizontal){
@@ -209,7 +246,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
       }
       if(current.closest('.filmstrip') && key==='ArrowUp'){move(get('.module-controls select'));return;}
       if(current.closest('.rail-frame .game-rail') && key==='ArrowDown'){move(get('.launch'));return;}
-      if(current.closest('.rail-frame .game-rail') && key==='ArrowUp'){move(get('.library-head select'));return;}
+      if(current.closest('.rail-frame .game-rail') && key==='ArrowUp'){move(get('.filter-trigger'));return;}
       if(current.closest('.library-head') && key==='ArrowDown'){move(entry());return;}
       if(edit && !horizontal){
         const fields=items(activeScreen()).filter(item=>item.matches('#name,#email,#note,button[type=submit]'));
@@ -234,7 +271,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
     const keyboard = e=>{
       if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing) return;
       if(e.key==='Tab'){
-        if(document.querySelector('.pad-editor')){
+        if(document.querySelector('.pad-editor,.certificate-viewer')){
           e.preventDefault();
           input(e.shiftKey?'reverse':'cycle');
         } else {document.body.dataset.control='keys';setPad(false);}
@@ -268,7 +305,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
           const scroller=root.querySelector('.module-zoom') || (root.matches('.project-hub,.pad-editor')?root:activeScreen());
           scroller?.scrollBy(rx*18,ry*18);
         }
-        action=pressed(0)?'select':pressed(1)?'back':pressed(4)?'prev':pressed(5)?'next':pressed(2)?'cycle':
+        action=pressed(0)?'select':pressed(1)?'back':pressed(4)?'prev':pressed(5)?'next':pressed(2)?'cycle':pressed(3)?'filter':
           pressed(12)?'ArrowUp':pressed(13)?'ArrowDown':pressed(14)?'ArrowLeft':pressed(15)?'ArrowRight':
           Math.max(Math.abs(x),Math.abs(y))<.56?'':Math.abs(x)>Math.abs(y)?(x<0?'ArrowLeft':'ArrowRight'):(y<0?'ArrowUp':'ArrowDown');
         if(action)break;
@@ -283,9 +320,9 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
     };
     window.addEventListener('keydown',keyboard,true);
     window.addEventListener('pointerdown',pointer,true);
-    const timer=setInterval(poll,32);
+    const stopPolling=watchGamepads(poll,32);
     return ()=>{
-      clearInterval(timer);delete document.body.dataset.control;
+      stopPolling();delete document.body.dataset.control;
       window.removeEventListener('keydown',keyboard,true);
       window.removeEventListener('pointerdown',pointer,true);
     };
@@ -293,12 +330,13 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
 
   return <>
     {field && <PadEditor field={field} finish={finish}/>}
-    <div className="control-hints" aria-label="Controls">
+    <div className="control-hints" data-pad={pad} aria-label="Controls">
       <span><kbd>{pad?'D-pad':'← ↑ ↓ →'}</kbd> Move</span>
       <span><kbd>{pad?'L1 / R1':'PgUp / PgDn'}</kbd> {project?'Modules':certificate?'Certificates':'Screens'}</span>
-      {pad && <span><kbd>□</kbd> Next control</span>}
-      <span><kbd>{pad?'×':'Enter'}</kbd> Select</span>
-      <button tabIndex={-1} onClick={()=>actions.current('back',pad)}><kbd>{pad?'○':'Esc'}</kbd> Back</button>
+      {pad && !dialog && screen==='projects' && <span className="filter-hint"><kbd><PadGlyph shape="triangle"/></kbd> Filter</span>}
+      {pad && <span><kbd><PadGlyph shape="square"/></kbd> Next control</span>}
+      <span><kbd>{pad?<PadGlyph shape="cross"/>:'Enter' }</kbd> Select</span>
+      <button tabIndex={-1} onClick={()=>actions.current('back',pad)}><kbd>{pad?<PadGlyph shape="circle"/>:'Esc' }</kbd> Back</button>
     </div>
   </>;
 }

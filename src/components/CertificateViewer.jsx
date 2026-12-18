@@ -1,0 +1,100 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion as M, useReducedMotion } from 'motion/react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, X } from 'lucide-react';
+import IssuerMark from './IssuerMark';
+import useSlideDrag from './useSlideDrag';
+
+const localFile = file => '/Certificates/'+encodeURIComponent(file);
+const slides = {
+  enter: dir => ({ x: dir*55+'%', opacity:0 }),
+  center: {x:'0%',opacity:1},
+  exit: dir => ({ x: -dir*55+'%', opacity:0 })
+};
+
+function Document({ award }) {
+  const [failed,setFailed]=useState(false);
+  if (failed) return <p>Preview unavailable. Open the credential below.</p>;
+  if (award.imageFile) return <img alt={award.name+' certificate'} draggable={false}
+    src={localFile(award.imageFile)} onError={()=>setFailed(true)}/>;
+  return <iframe src={award.credentialUrl.replace(/\/view(?:\?.*)?$/, '/preview')}
+    title={award.name+' certificate'} tabIndex={-1}/>;
+}
+
+export default function CertificateViewer({ award, awards, change, close, themeToggle, play }) {
+  const reduce=useReducedMotion();
+  const [direction,setDirection]=useState(1);
+  const index=awards.findIndex(item=>item.id===award.id);
+  const many=awards.length>1;
+  const strip=useRef(null);
+  function go(delta) {
+    if (!many || !delta) return;
+    setDirection(Math.sign(delta));
+    change(delta);
+    play('select');
+  }
+  const drag=useSlideDrag(
+    node=>node.clientWidth,
+    (node,width,dx)=>{
+      if (!reduce && many) node.style.setProperty('--drag', Math.max(-width*.4,Math.min(width*.4,dx))+'px');
+    },
+    (node,_,step)=>{node.style.removeProperty('--drag');go(step);}
+  );
+  useEffect(()=>{
+    const selected=strip.current?.children[index];
+    if (selected) strip.current.scrollTo({
+      left:selected.offsetLeft-(strip.current.clientWidth-selected.offsetWidth)/2,
+      behavior:reduce?'instant':'smooth'
+    });
+    for (const offset of [-1,1]) {
+      const next=awards[(index+offset+awards.length)%awards.length];
+      if (next.imageFile && next!==award) {
+        const preload=new Image();
+        preload.src=localFile(next.imageFile);
+      }
+    }
+  },[award,awards,index,reduce]);
+
+  return <div className="certificate-viewer" role="dialog" aria-modal="true" aria-labelledby="certificate-modal-title">
+    <div className="award-shell">
+      <header className="award-header">
+        <IssuerMark issuer={award.issuer}/>
+        <div aria-live="polite">
+          <small>{award.issuer}</small>
+          <h2 id="certificate-modal-title">{award.name}</h2>
+        </div>
+        {themeToggle}
+        <button aria-label="Close certificate preview" onClick={close}><X/></button>
+      </header>
+      <div className="certificate-stage">
+        <button hidden={!many} aria-label="Previous certificate" onClick={()=>go(-1)}><ChevronLeft/></button>
+        <div className="award-window" {...drag}>
+          <div className="award-track">
+            <AnimatePresence custom={direction} initial={false}>
+              <M.div className="award-sheet" key={award.id} custom={direction}
+                variants={slides} initial="enter" animate="center" exit="exit"
+                transition={{duration:reduce?0:.28,ease:[.2,.78,.22,1]}}>
+                <Document award={award}/>
+              </M.div>
+            </AnimatePresence>
+          </div>
+        </div>
+        <button hidden={!many} aria-label="Next certificate" onClick={()=>go(1)}><ChevronRight/></button>
+      </div>
+      <div className="award-actions">
+        <span>Issued {award.issueDate}</span>
+        {award.pdfFile && <a href={localFile(award.pdfFile)} target="_blank" rel="noopener noreferrer"><FileText size={16}/> PDF</a>}
+        {award.credentialUrl && <a href={award.credentialUrl} target="_blank" rel="noopener noreferrer">
+          {award.imageFile?'Verify':'Open original'} <ArrowUpRight size={16}/></a>}
+      </div>
+      <div className="award-selector">
+        <output>{String(index+1).padStart(2,'0')} / {String(awards.length).padStart(2,'0')}</output>
+        <div ref={strip} className="award-strip">
+          {awards.map((item,i)=><button key={item.id} onClick={()=>go(i-index)}
+            aria-pressed={item===award} aria-label={item.name} title={item.name}>
+            <IssuerMark issuer={item.issuer}/><span>{item.name}</span>
+          </button>)}
+        </div>
+      </div>
+    </div>
+  </div>;
+}
