@@ -88,7 +88,7 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
 .project-hub .hub-kicker i {box-shadow:none;}
 .project-hub .hub-tech {gap:6px 14px;}
 .project-hub .hub-tech span {background:none;border:0;padding:0;font-size:13px;color:var(--muted-text);}
-.project-hub .hub-tech span::before {content:'· ';color:var(--hub-accent);}
+.project-hub .hub-tech span::before {content:'Â· ';color:var(--hub-accent);}
 .project-hub .hub-preview {border-radius:16px;background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:none;}
 .project-hub .module-card {background:none;border:none;box-shadow:none;}
 .project-hub .hub-caption {border-top:0;position:relative;}
@@ -220,5 +220,9 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
 }
 #projects .console-copy h2 span {display:inline-block;white-space:nowrap;}
 @media (prefers-reduced-motion:no-preference) {
+  #projects .console-copy h2 {
+    transform:perspective(1200px) var(--title-tilt,translate3d(0,0,0) rotateX(0deg) rotateY(0deg));
+    transition:transform .18s cubic-bezier(.2,.65,.35,1);
+  }
   .motion-toggle .toggle-icon {transition:transform .16s ease-out;}
 }

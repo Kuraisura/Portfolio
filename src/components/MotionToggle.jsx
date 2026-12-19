@@ -4,7 +4,7 @@ import { Orbit, CircleSlash } from 'lucide-react';
 import { enableMotion, useMotionPreference } from '../utils/motionPreference';
 
 let sensorPermissionRequested=false;
-const targets = '.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
+const targets = '#projects .console-copy h2,.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
 
 export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const [notice,setNotice] = useState('');
@@ -54,7 +54,7 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
     let base, frame, x=0, y=0, hasSensor=false, last=0;
     let previous=[];
     const limit=n=>Math.round(Math.min(6,Math.max(-6,n))*4)/4;
-    const clear=node=>node.style.removeProperty('rotate');
+    const clear=node=>node.style.removeProperty(node.tagName==='H2' ? '--title-tilt' : 'rotate');
     // Rotate only visible artwork. Inherited variables on the shell used to
     // invalidate styles for the whole page on every orientation sample.
     function render(now) {
@@ -69,6 +69,11 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
       const angle=Math.hypot(x,y)*(boot?2:1.6);
       for (const node of next) {
         if (!angle) clear(node);
+        else if (node.tagName==='H2') {
+          // Move the whole heading as one plane without affecting word measurements.
+          node.style.setProperty('--title-tilt',
+            `translate3d(${x*.55}px,${-y*.45}px,0) rotateX(${y*1.6}deg) rotateY(${x*1.5}deg)`);
+        }
         else node.style.rotate=y+' '+x+' 0 '+angle+'deg';
       }
       previous=next;
@@ -90,8 +95,8 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
     }
     function pointer(e) {
       const h=10*(e.clientX/innerWidth-.5), v=10*(.5-e.clientY/innerHeight);
-      if (e.pointerType==='mouse' && (boot || hasSensor)) pointIcon(h,v);
-      else if (!boot && !hasSensor) apply(h,v);
+      if (boot && e.pointerType==='mouse') pointIcon(h,v);
+      else if (!boot && (e.pointerType==='mouse' || !hasSensor)) apply(h,v);
     }
     function reset(){base=null;apply(0,0);pointIcon(0,0);}
     window.addEventListener('blur',reset);
