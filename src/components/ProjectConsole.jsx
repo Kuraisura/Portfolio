@@ -88,6 +88,39 @@ const AmbientLines = memo(function AmbientLines({ project }) {
   return <svg viewBox="0 0 1440 760" preserveAspectRatio="none">{lines}</svg>;
 });
 
+// Measure whole words with the loaded display face, including its letter spacing.
+function ProjectTitle({title}) {
+  const heading=useRef(null);
+  useLayoutEffect(()=>{
+    const node=heading.current;
+    let lastWidth;
+    function fit() {
+      node.style.removeProperty('font-size');
+      const widest=Math.max(...Array.from(node.children,word=>word.offsetWidth));
+      if (widest>node.clientWidth-4 && node.clientWidth>4) {
+        const size=parseFloat(getComputedStyle(node).fontSize);
+        node.style.fontSize=Math.floor(size*(node.clientWidth-4)/widest)+'px';
+      }
+    }
+    const observer=new ResizeObserver(([entry])=>{
+      if (lastWidth!==entry.contentRect.width) {
+        lastWidth=entry.contentRect.width;
+        fit();
+      }
+    });
+    observer.observe(node);
+    fit();
+    document.fonts.addEventListener('loadingdone',fit);
+    return ()=>{
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone',fit);
+    };
+  },[title]);
+  return <h2 ref={heading} className={title.length>18?'long-title':''}>
+    {title.split(' ').flatMap((word,i)=>[i?' ':'',<span key={i}>{word}</span>])}
+  </h2>;
+}
+
 export default function ProjectConsole({ play, projects, artwork, open, filter, setFilter, order, setOrder, id, setId }) {
   const [moduleIndex, setModule] = useState(null);
   const [grid, setGrid] = useState(false);
@@ -238,6 +271,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
           aria-pressed={index===i} onClick={() => !grid && index===i ? open(project,position) : choose(p)}>
           <span className="project-key">
             <img draggable="false" decoding="async" src={artwork(p)} alt="" />
+            <small className="project-year">{p.stats.year}</small>
             {editions[p.title] && <small>{editions[p.title]}</small>}
           </span>
           {grid && <span>{p.title}</span>}
@@ -248,7 +282,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
     {!grid && <div ref={feature} className="console-feature" {...swipe}>
       <div className="console-copy">
         <div className="console-meta"><b>{project.type}</b> {project.stats.year} <i/> {project.status}</div>
-        <h2 className={project.title.length>18?'long-title':''}>{project.title}</h2>
+        <ProjectTitle title={project.title}/>
         <h3>{project.subtitle}</h3>
         <p>{project.desc}</p>
         <div className="build-stack">{project.tech.slice(0,3).map(name=><span key={name}>{name}</span>)}</div>

@@ -200,3 +200,25 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
 @media (prefers-reduced-motion:reduce) {
   #projects .game-rail button .project-key {transition:none;transform:none;}
 }
+
+#projects .project-key .project-year {
+  inset:auto auto 4% 5%;padding:1px 4px;
+  font:600 clamp(8px,.66vw,11px)/1.25 var(--display);
+  font-variant-numeric:tabular-nums;letter-spacing:.03em;
+  color:#fff;background:#081122e8;border:1px solid #ffffff38;
+  border-radius:4px 6px 4px 8px;
+}
+#projects .console-copy {min-width:0;}
+#projects .console-copy h2 {
+  --depth-color:color-mix(in srgb,var(--tone) 38%,#192643);
+  text-shadow:0 .012em var(--depth-color),.008em .025em var(--depth-color),
+    .016em .038em var(--depth-color),.024em .05em var(--depth-color),.04em .09em .13em #02091842;
+  line-height:1.1;
+}
+[data-theme=light] #projects .console-copy h2 {
+  --depth-color:color-mix(in srgb,var(--tone) 36%,#9eaec6);
+}
+#projects .console-copy h2 span {display:inline-block;white-space:nowrap;}
+@media (prefers-reduced-motion:no-preference) {
+  .motion-toggle .toggle-icon {transition:transform .16s ease-out;}
+}

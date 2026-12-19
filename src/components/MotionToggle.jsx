@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ToggleIcon from './ToggleIcon';
 import { Orbit, CircleSlash } from 'lucide-react';
 import { enableMotion, useMotionPreference } from '../utils/motionPreference';
@@ -8,6 +8,7 @@ const targets = '.device-stage .hardware,.case-art .hardware,.player-photo,.reac
 
 export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const [notice,setNotice] = useState('');
+  const button=useRef(null);
   const reduced = useMotionPreference();
 
   async function toggle(event) {
@@ -46,6 +47,10 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
 
   useEffect(()=>{
     if (!enabled || reduced) return;
+    const icon=button.current.querySelector('.toggle-icon');
+    function pointIcon(h,v) {
+      icon.style.transform='perspective(80px) translate3d('+h*.46+'px,'+(-v*.46)+'px,0) rotateX('+v*5+'deg) rotateY('+h*5+'deg) rotateZ('+(h-v)*5+'deg)';
+    }
     let base, frame, x=0, y=0, hasSensor=false, last=0;
     let previous=[];
     const limit=n=>Math.round(Math.min(6,Math.max(-6,n))*4)/4;
@@ -56,6 +61,7 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
       frame=0;
       if (now-last<32) {frame=requestAnimationFrame(render);return;}
       last=now;
+      pointIcon(x,y);
       const root=document.querySelector('.project-hub:not([inert]),.certificate-viewer:not([inert])') ||
         document.querySelector('.screen:not([inert])');
       const next=Array.from(boot ? document.querySelectorAll('.startup .boot-name') : root?.querySelectorAll(targets) || []);
@@ -83,13 +89,20 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
       apply(h*Math.cos(angle)+v*Math.sin(angle),h*Math.sin(angle)-v*Math.cos(angle));
     }
     function pointer(e) {
-      if (!boot && !hasSensor) apply(10*(e.clientX/innerWidth-.5),10*(.5-e.clientY/innerHeight));
+      const h=10*(e.clientX/innerWidth-.5), v=10*(.5-e.clientY/innerHeight);
+      if (e.pointerType==='mouse' && (boot || hasSensor)) pointIcon(h,v);
+      else if (!boot && !hasSensor) apply(h,v);
     }
-    function reset(){base=null;apply(0,0);}
+    function reset(){base=null;apply(0,0);pointIcon(0,0);}
+    window.addEventListener('blur',reset);
+    document.documentElement.addEventListener('pointerleave',reset);
     window.addEventListener('deviceorientation',tilt);
     window.addEventListener('pointermove',pointer,{passive:true});
     document.addEventListener('visibilitychange',reset);
     return ()=>{
+      window.removeEventListener('blur',reset);
+      document.documentElement.removeEventListener('pointerleave',reset);
+      icon.style.removeProperty('transform');
       window.removeEventListener('deviceorientation',tilt);
       window.removeEventListener('pointermove',pointer);
       document.removeEventListener('visibilitychange',reset);
@@ -101,7 +114,7 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const needsPermission=window.DeviceOrientationEvent?.requestPermission && !sensorPermissionRequested;
   const label=needsPermission?'Allow device tilt':reduced?'Enable animations and tilt':enabled?'Disable tilt effects':'Enable tilt effects';
   return <>
-    <button className="motion-toggle" aria-pressed={enabled && !reduced} aria-label={label} title={label} onClick={toggle}>
+    <button ref={button} className="motion-toggle" aria-pressed={enabled && !reduced} aria-label={label} title={label} onClick={toggle}>
       <ToggleIcon active={enabled && !reduced} onIcon={Orbit} offIcon={CircleSlash} size={19}/>
     </button>
     {notice && <output role="status" className="motion-note">{notice}</output>}
