@@ -147,7 +147,26 @@
 }
 .cylinder [aria-pressed=true] :is(.orbit-face,.orbit-reverse) {border-color:var(--signal);}
 .orbit-number {position:absolute;top:2cqw;left:2cqw;color:var(--signal);font:600 2.4cqw 'Space Grotesk Variable',sans-serif;}
-.cylinder .ring-icon {height:10cqw;width:10cqw;border-radius:50%;box-shadow:0 2px 6px #02081255;}
+/* Keep logo depth separate from the card flip and the timeline's drag transform. */
+.journey .cylinder .ring-icon {
+  position:relative;height:10cqw;width:10cqw;border-radius:50%;pointer-events:none;
+  transform:perspective(200px) rotateX(6deg);
+  box-shadow:inset 0 1px 1px #ffffff80,0 1px #849ab2,0 3px #354760,0 5px 8px #06162b33;
+}
+.cylinder .ring-icon::after {
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(140deg,#fff3,transparent 44%);
+  box-shadow:inset 0 -2px 3px #07152c26;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .screen .journey .cylinder .ring-icon {
+    transform:perspective(200px) var(--icon-tilt,rotateX(0deg) rotateY(0deg)) rotateX(6deg);
+    transition:transform .18s cubic-bezier(.2,.65,.35,1),translate .18s,scale .18s,rotate .18s,box-shadow .18s;
+  }
+  .journey .cylinder button:active .ring-icon {
+    translate:0 2px;box-shadow:0 1px #354760;transition-duration:.08s;
+  }
+}
 .cylinder .ring-icon.school {background:var(--page-bg);}
 .cylinder .ring-icon.school svg {width:60%;height:60%;}
 .cylinder .orbit-face strong {font-size:clamp(10px,3.05cqw,16px);}
