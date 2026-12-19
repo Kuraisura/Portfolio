@@ -72,6 +72,7 @@ export default function useModuleZoom(viewport, setZoom, contentKey) {
       };
     };
     function start(e) {
+      lastTouch=e.timeStamp;
       if (!gesture && (!surface.contains(e.target) && !layer.current?.contains(e.target) || e.target.closest('.zoom-stage > button'))) return;
       animation?.cancel();
       tap=null;
@@ -133,7 +134,67 @@ export default function useModuleZoom(viewport, setZoom, contentKey) {
       gesture=null;
       tap=null;
     }
-    const events = {touchstart:start,touchmove:move,touchend:end,touchcancel:end};
+    let pan, lastTouch=-Infinity;
+    function overPreview(e) {
+      if (layer.current) return layer.current.contains(e.target);
+      return surface.contains(e.target) && surface.dataset.allowPinch==='true' &&
+        !e.target.closest('[data-front=false],video,.zoom-stage > button');
+    }
+    function wheel(e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || !overPreview(e) ||
+          Math.abs(e.deltaY)<=Math.abs(e.deltaX)) return;
+      if (!layer.current && e.deltaY>0) return;
+      e.preventDefault();
+      if (pan || gesture) return;
+      clearTap();
+      animation?.cancel();
+      const box=layer.current || open();
+      const previous=Number(box.style.getPropertyValue('--magnification')) || 1.8;
+      const delta=e.deltaY*(e.deltaMode===1 ? 16 : e.deltaMode===2 ? box.clientHeight : 1);
+      const scale=Math.min(6,previous*Math.exp(-delta*.0025));
+      if (scale<=1.001) {
+        setZoom(false);
+        return;
+      }
+      const rect=box.getBoundingClientRect();
+      const x=e.clientX-rect.left, y=e.clientY-rect.top;
+      const left=(box.scrollLeft+x)*scale/previous-x;
+      const top=(box.scrollTop+y)*scale/previous-y;
+      box.style.setProperty('--magnification',String(scale));
+      position(box,scale,left,top);
+    }
+    function doubleClick(e) {
+      // Browsers may synthesize a mouse double click after the touch handler zoomed.
+      if (e.sourceCapabilities?.firesTouchEvents || e.timeStamp-lastTouch<600) return;
+      if (e.button!==0 || !overPreview(e)) return;
+      e.preventDefault();
+      clearTap();
+      animation?.cancel();
+      toggle(e.clientX,e.clientY);
+    }
+    function grab(e) {
+      const box=layer.current;
+      if (e.pointerType!=='mouse' || e.button!==0 || !box?.contains(e.target)) return;
+      animation?.cancel();
+      box.setPointerCapture(e.pointerId);
+      box.dataset.panning='true';
+      pan={id:e.pointerId,box,x:e.clientX+box.scrollLeft,y:e.clientY+box.scrollTop};
+    }
+    function drag(e) {
+      if (!pan || pan.id!==e.pointerId || layer.current!==pan.box) return;
+      const scale=Number(pan.box.style.getPropertyValue('--magnification')) || 1.8;
+      position(pan.box,scale,pan.x-e.clientX,pan.y-e.clientY);
+    }
+    function release(e) {
+      if (!pan || pan.id!==e.pointerId) return;
+      delete pan.box.dataset.panning;
+      pan=null;
+    }
+    const events = {
+      touchstart:start,touchmove:move,touchend:end,touchcancel:end,
+      wheel,dblclick:doubleClick,pointerdown:grab,pointermove:drag,
+      pointerup:release,pointercancel:release,lostpointercapture:release
+    };
     for (const [type,fn] of Object.entries(events)) stage.addEventListener(type,fn,{passive:false});
     return () => {
       clearTap();

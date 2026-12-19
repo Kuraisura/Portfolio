@@ -1,3 +1,4 @@
+import { themes as projectThemes } from './data/projectThemes';
 import { useMotionPreference } from './utils/motionPreference';
 import React, { useState, useEffect } from 'react';
 import { projects } from './data/projects';
@@ -898,6 +899,9 @@ const ModernPortfolio = () => {
         return false;
         });
 
+  const highlighted = filteredProjects.find(item=>item.id===consoleId) ?? filteredProjects[0];
+  const [accent,glow] = projectThemes[highlighted?.title] ?? ['#67a9ff','#4956e2'];
+
   const viewerThemeToggle = (
     <button type="button" onClick={toggleTheme} className="viewer-control viewer-theme-toggle"
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
@@ -920,7 +924,9 @@ const ModernPortfolio = () => {
       inert={!started}
       data-theme={theme}
       className="console-shell bg-[#FAFAFA] text-[#111] font-sans relative overflow-x-clip antialiased select-none"
-      style={{ backgroundColor: 'var(--page-bg)', color: 'var(--page-text)' }}
+      data-library={activeSection==='projects'}
+      style={{ backgroundColor: 'var(--page-bg)', color: 'var(--page-text)',
+        '--library-accent':accent, '--library-glow':glow }}
     >
       
       {/* Custom Styles for smoothness & animations */}

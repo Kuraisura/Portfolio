@@ -136,7 +136,16 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
               <div className="module-card" data-device="original">
                 {video(src) ? active && <Video src={src}/> :
                   <button {...(active ? tiltProps(12) : {})} type="button" tabIndex={active?0:-1}
-                    onClick={() => !active ? go(at) : onExpand ? onExpand() : setZoom(true)}
+                    onClick={event => {
+                      if (!active) return go(at);
+                      // Defer only real mouse clicks so a double click can zoom in place.
+                      if (event.detail) {
+                        if (event.detail===1) onTouchTap(event,event.currentTarget);
+                        return;
+                      }
+                      if (onExpand) onExpand();
+                      else setZoom(true);
+                    }}
                     aria-label={!active ? 'View '+title(src,i) : onExpand ? 'Expand module' : 'Zoom in'}>
                     <Hardware model={device}><ModuleImage key={preview(src)} asset={preview(src)} placeholder={active ? artwork : undefined} original={!onExpand} alt={title(src,i)}
                       decoding="async" fetchPriority={active?'high':'auto'} draggable="false"/></Hardware>
@@ -146,8 +155,8 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
           })}
         </div>
       </div>
-      {zoom && <div className="zoom-stage"><div ref={zoomLayer} className="module-zoom" onClick={() => setZoom(false)}>
-        <img src={preview(assets[index])} alt={title(assets[index],index)}
+      {zoom && <div className="zoom-stage"><div ref={zoomLayer} className="module-zoom">
+        <img draggable={false} src={preview(assets[index])} alt={title(assets[index],index)}
           onLoad={({currentTarget:img}) => {
             const box = img.parentElement;
             if (!box.style.getPropertyValue('--magnification')) box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;

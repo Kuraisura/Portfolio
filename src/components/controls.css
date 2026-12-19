@@ -50,7 +50,8 @@ body[data-control] .console-shell :focus {scroll-margin:10px;}
 }
 @media (hover:hover) and (pointer:fine) and (forced-colors:none) {
   .console-shell :is(.module-card button,.module-controls [aria-label="Toggle zoom"]) {cursor:url('/zoom-in.svg') 12 12,zoom-in;}
-  .console-shell .module-zoom,.console-shell .module-zoom * {cursor:url('/zoom-out.svg') 12 12,zoom-out;}
+  .console-shell .module-zoom,.console-shell .module-zoom * {cursor:grab;user-select:none;}
+  .console-shell .module-zoom[data-panning],.console-shell .module-zoom[data-panning] * {cursor:grabbing;}
   .console-shell :is(button:disabled,input:disabled) {cursor:not-allowed;}
   .console-shell :is(input,textarea):enabled {cursor:url('/text-cursor.svg') 12 15,text;}
   .console-shell :is(.game-rail,.filmstrip) {cursor:ew-resize;}

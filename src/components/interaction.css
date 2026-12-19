@@ -44,9 +44,8 @@
 .award-window[data-dragging] .award-track {transition:none;cursor:grabbing;}
 .award-sheet {display:grid;place-items:center;pointer-events:none;grid-template:100% / 100%;}
 .award-sheet :is(img,iframe) {width:100%;height:100%;object-fit:contain;border:none;}
-@media (hover:hover) and (pointer:fine) {
-  .award-sheet iframe {pointer-events:auto;}
-}
+/* Keep wheel and pointer events in the viewer. Open original links to the interactive document. */
+.award-sheet iframe {pointer-events:none;}
 .award-actions {justify-content:center;font-size:14px;flex-wrap:wrap;}
 .award-actions span {color:var(--muted-text);}
 .award-actions a {padding:9px 16px;border-radius:24px;background:var(--surface);gap:6px;}
@@ -198,4 +197,3 @@
   pointer-events:none;width:calc(100% / var(--magnification,1));height:calc(100% / var(--magnification,1));
   transform:scale(var(--magnification,1));
 }
-@media (any-pointer:coarse) { .award-sheet iframe {pointer-events:none;} }

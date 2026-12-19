@@ -17,13 +17,36 @@
 .console-shell :is(button,a,select):focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 .console-shell :is(button,select) { touch-action: manipulation; }
 
-/* Keep the project's own line drawing and color behind its imagery. */
-.screen .console-home .console-sky {
-  background: radial-gradient(ellipse at 77% 64%, color-mix(in srgb,var(--tone) 16%,transparent), transparent 41%),
-    linear-gradient(120deg,#0b1019,#101c29);
+/* Paint behind the scroll gutters and both bars so the light reaches every edge. */
+.console-shell[data-library=true]::before,
+.console-shell[data-library=true]::after {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  color:var(--library-glow);opacity:.19;
+  background:radial-gradient(ellipse at 14% 12%,currentColor,transparent 68%);
 }
-[data-theme=light] .screen .console-home .console-sky {
-  background: radial-gradient(ellipse at 77% 64%,color-mix(in srgb,var(--tone) 23%,transparent),transparent 45%), #f5f6f7;
+.console-shell[data-library=true]::after {
+  color:var(--library-accent);opacity:.16;
+  background:radial-gradient(ellipse at 80% 63%,currentColor,transparent 55%);
+  z-index:0;
+}
+.console-shell[data-library=true] .screen-stage {z-index:1;}
+.console-shell[data-library=true] :is(.console-bar,.control-hints,.console-bar nav) {
+  background:color-mix(in srgb,var(--page-bg) 62%, transparent);
+}
+.console-shell[data-library=true] .console-bar nav {background:transparent;}
+@media (max-width:1100px) {
+  .console-shell[data-library=true] .console-bar nav {
+    background:color-mix(in srgb,var(--page-bg) 92%,var(--library-glow));
+  }
+}
+.console-shell .screen[data-screen=projects],
+.screen #projects,.screen #projects .console-sky {background:transparent;}
+#projects::after {display:none;}
+@media (prefers-reduced-motion:no-preference) {
+  .console-shell[data-library=true]::before,
+  .console-shell[data-library=true]::after {transition:color .55s ease-in-out;}
+  .console-shell[data-library=true] .console-bar nav {transition:background-color .55s ease-in-out;}
+  #projects .console-sky svg {transition:stroke .55s ease-in-out;}
 }
 .console-home .console-sky svg {
   mask-image: linear-gradient(90deg,transparent 34%,black 85%);
