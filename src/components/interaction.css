@@ -317,3 +317,15 @@
   .volume-control [aria-expanded] .toggle-icon {transition:transform var(--theme-timing);}
   .volume-control [aria-expanded=true] .toggle-icon {transform:rotate(-12deg) scale(1.08);}
 }
+
+/* Each arc grows over its own third of the slider's animated range. */
+.sound-wave {
+  --strength:clamp(0,calc(var(--level,0) * 3 - var(--offset)),1);
+  opacity:var(--strength);
+  transform-box:fill-box;
+  transform-origin:left center;
+  transform:scale(calc(.55 + .45 * var(--strength)));
+}
+.sound-wave:nth-last-child(3) {--offset:0;}
+.sound-wave:nth-last-child(2) {--offset:1;}
+.sound-wave:last-child {--offset:2;}
