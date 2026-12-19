@@ -1,467 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mark Crysler Baddo — Resume</title>
+<meta charset="utf-8">
+<title>Mark Crysler H. Baddo — Full-Stack Developer</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  :root {
-    --text: #1a1a2e;
-    --text-light: #4a4a68;
-    --text-muted: #7a7a96;
-    --accent: #2563eb;
-    --border: #e2e2ee;
-    --bg: #ffffff;
-  }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: var(--text);
-    background: #f0f0f5;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .page {
-    width: 216mm;
-    min-height: 279mm;
-    margin: 20px auto;
-    background: var(--bg);
-    padding: 16mm 15mm;
-    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
-    position: relative;
-    overflow: hidden;
-  }
-  .page:last-of-type { break-after: auto; }
-  .work-item, .project-item, .section-title { break-inside: avoid; }
-
-  /* ── Header ── */
-  .header {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding-bottom: 16px;
-    border-bottom: 2.5px solid var(--text);
-    margin-bottom: 18px;
-  }
-
-  .profile-pic {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--accent);
-    flex-shrink: 0;
-  }
-
-  .header-text { flex: 1; }
-
-  .header-text h1 {
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    color: var(--text);
-    margin-bottom: 2px;
-  }
-
-  .header-text .role {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--accent);
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-
-  .header-contact {
-    font-size: 10.5px;
-    color: var(--text-light);
-    line-height: 1.6;
-  }
-
-  .header-contact a { color: var(--text-light); text-decoration: none; }
-  .header-contact a:hover { color: var(--accent); }
-  .header-contact span { margin-right: 14px; }
-
-  /* ── Sections ── */
-  .section { margin-bottom: 16px; }
-
-  .section-title {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    color: var(--accent);
-    margin-bottom: 8px;
-    padding-bottom: 3px;
-    border-bottom: 1.5px solid var(--border);
-  }
-
-  /* ── Summary ── */
-  .summary { font-size: 11px; color: var(--text-light); line-height: 1.6; }
-
-  /* ── Skills ── */
-  .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 24px; }
-  .skill-row { display: flex; gap: 8px; font-size: 10.5px; line-height: 1.5; }
-  .skill-label { font-weight: 600; color: var(--text); min-width: 105px; flex-shrink: 0; }
-  .skill-items { color: var(--text-light); }
-
-  /* ── Education ── */
-  .edu-item { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-  .edu-item:last-child { margin-bottom: 0; }
-  .edu-left { flex: 1; }
-  .edu-degree { font-size: 11.5px; font-weight: 700; color: var(--text); }
-  .edu-school { font-size: 10.5px; color: var(--text-light); }
-  .edu-year { font-size: 10px; font-weight: 600; color: var(--text-muted); white-space: nowrap; margin-left: 16px; padding-top: 1px; }
-
-  /* ── Work Experience ── */
-  .work-item { margin-bottom: 12px; }
-  .work-item:last-child { margin-bottom: 0; }
-  .work-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1px; }
-  .work-title { font-size: 12px; font-weight: 700; color: var(--text); }
-  .work-title .position { font-weight: 500; color: var(--text-light); }
-  .work-date { font-size: 10px; color: var(--text-muted); white-space: nowrap; margin-left: 12px; }
-  .work-company { font-size: 10.5px; color: var(--accent); font-weight: 600; margin-bottom: 4px; }
-  .work-bullets { list-style: none; }
-  .work-bullets li {
-    font-size: 10.5px;
-    color: var(--text-light);
-    line-height: 1.5;
-    padding-left: 12px;
-    position: relative;
-    margin-bottom: 2px;
-  }
-  .work-bullets li::before {
-    content: "•";
-    position: absolute;
-    left: 0;
-    color: var(--accent);
-    font-weight: 700;
-  }
-
-  /* ── Projects ── */
-  .project-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #f2f2f7; }
-  .project-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
-  .project-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1px; }
-  .project-name { font-size: 11.5px; font-weight: 700; color: var(--text); }
-  .project-meta { font-size: 9.5px; color: var(--text-muted); }
-  .project-meta .position { color: var(--accent); font-weight: 600; }
-  .project-date { font-size: 10px; color: var(--text-muted); white-space: nowrap; margin-left: 12px; }
-  .project-stack { font-size: 9.5px; color: var(--accent); font-style: italic; margin-bottom: 3px; font-weight: 500; }
-  .project-bullets { list-style: none; }
-  .project-bullets li {
-    font-size: 10.5px;
-    color: var(--text-light);
-    line-height: 1.5;
-    padding-left: 12px;
-    position: relative;
-    margin-bottom: 1px;
-  }
-  .project-bullets li::before {
-    content: "•";
-    position: absolute;
-    left: 0;
-    color: var(--accent);
-    font-weight: 700;
-  }
-
-  /* ── Certificates ── */
-  .cert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 20px; }
-  .cert-item { font-size: 10.5px; line-height: 1.5; display: flex; justify-content: space-between; }
-  .cert-name { color: var(--text); font-weight: 500; }
-  .cert-year { color: var(--text-muted); font-size: 10px; white-space: nowrap; margin-left: 8px; }
-
-  /* ── Links ── */
-  .links-row { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 10.5px; }
-  .links-row a { color: var(--accent); text-decoration: none; }
-  .links-row a:hover { text-decoration: underline; }
-
-  /* ── Print ── */
-  @media print {
-    body { background: none; }
-    .page {
-      margin: 0;
-      box-shadow: none;
-      width: 210mm;
-      min-height: 297mm;
-      height: 297mm;
-      padding: 14mm 15mm;
-      break-after: page;
-      page-break-after: always;
-    }
-    .page:last-of-type {
-      break-after: auto;
-      page-break-after: auto;
-    }
-  }
-  @page { size: A4; margin: 0; }
+@page {size:A4;margin:0}
+* {box-sizing:border-box}
+body {max-width:210mm;margin:auto;padding:15mm 16mm;color:#1b293b;font:11.6pt/1.32 Calibri,Arial,sans-serif}
+h1,h2,h3,p,ul {margin:0}
+h1 {font-size:26pt;letter-spacing:-.6pt;line-height:1.05}
+header p {margin:4pt 0 6pt;color:#12615f;font-size:13pt;font-weight:700}
+address {font-style:normal;font-size:10.7pt;display:flex;flex-wrap:wrap;gap:1pt 11pt}
+a {color:#105c69;text-decoration:underline;text-underline-offset:2px}
+h2 {margin:15pt 0 7pt;padding-bottom:3pt;border-bottom:1px solid #9ab8bb;font-size:11pt;color:#105d60;letter-spacing:1pt;text-transform:uppercase}
+h3 {display:flex;justify-content:space-between;align-items:baseline;gap:8pt;font-size:12pt}
+time {font-weight:400;font-size:10.8pt;color:#354c61;white-space:nowrap}
+article+article {margin-top:8pt}
+ul {padding-left:14pt;margin-top:2pt}
+li+li {margin-top:2pt}
+p+p {margin-top:3pt}
+strong {font-weight:700}
+@media screen and (max-width:640px){body{padding:5vw}h3{flex-wrap:wrap;gap:2px}}
 </style>
 </head>
 <body>
-
-<div class="page">
-
-  <!-- HEADER -->
-  <div class="header">
-    <img src="file:///F:/kuraisler-portfolio-main/public/Portfolio/profile.jpg" alt="Mark Crysler Baddo" class="profile-pic">
-    <div class="header-text">
-      <h1>Mark Crysler Baddo</h1>
-      <div class="role">Full-Stack Developer</div>
-      <div class="header-contact">
-        <span>Silang, Cavite, Philippines</span>
-        <span><a href="mailto:kuraisler.dev@gmail.com">kuraisler.dev@gmail.com</a></span>
-        <span>+63 945 293 4417</span>
-        <span><a href="https://kuraisler.xyz">kuraisler.xyz</a></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- SUMMARY -->
-  <div class="section">
-    <div class="section-title">Summary</div>
-    <p class="summary">
-      Full-stack developer with 4+ years of hands-on project experience building web, mobile, desktop, IoT, and game applications. Shipped 16+ production-grade projects as a solo developer, including RFID attendance systems deployed at a real institution, AI-powered study and music platforms, disaster preparedness apps, and enterprise point-of-sale systems. Proficient in C#, .NET, React, Next.js, Kotlin, Flutter, and Python with strong focus on clean architecture, real-time systems, and cross-platform delivery.
-    </p>
-  </div>
-
-  <!-- SKILLS -->
-  <div class="section">
-    <div class="section-title">Technical Skills</div>
-    <div class="skills-grid">
-      <div class="skill-row"><span class="skill-label">Languages</span><span class="skill-items">JavaScript, TypeScript, C#, Python, Java, Kotlin, Dart, HTML5/CSS3</span></div>
-      <div class="skill-row"><span class="skill-label">Frontend</span><span class="skill-items">React, Next.js, Tailwind CSS, Vite, Framer Motion, Radix UI</span></div>
-      <div class="skill-row"><span class="skill-label">Mobile & Desktop</span><span class="skill-items">Android SDK, Jetpack Compose, Flutter, Capacitor, WPF, Windows Forms, .NET, Unity</span></div>
-      <div class="skill-row"><span class="skill-label">Backend & DB</span><span class="skill-items">FastAPI, Flask, Firebase, Supabase, PostgreSQL, SQLite, SQL Server, Redis</span></div>
-      <div class="skill-row"><span class="skill-label">DevOps & Tools</span><span class="skill-items">Docker, Git, GitHub Actions, Cloudflare R2, Vercel, FFmpeg, OpenCV</span></div>
-      <div class="skill-row"><span class="skill-label">AI / ML</span><span class="skill-items">Groq, Gemini, OpenRouter, Cerebras, Demucs, Tesseract OCR, face_recognition</span></div>
-    </div>
-  </div>
-
-  <!-- WORK EXPERIENCE -->
-  <div class="section">
-    <div class="section-title">Work Experience</div>
-
-    <div class="work-item">
-      <div class="work-header">
-        <span class="work-title">Junior GHL Tech Specialist <span class="position">| Full-time</span></span>
-        <span class="work-date">2026</span>
-      </div>
-      <div class="work-company">GoHighLevel</div>
-      <ul class="work-bullets">
-        <li>Configure and maintain GoHighLevel (HighLevel) client workspaces — custom pipelines, calendars, contact tags, and lead-source tracking — to keep sales and marketing data organized end to end.</li>
-        <li>Build automated email/SMS workflows for lead nurture, appointment reminders, and follow-ups, reducing manual outreach and speeding up response times.</li>
-        <li>Design and launch sales funnels, landing pages, and websites inside GHL, plus snapshot setup and third-party integrations (Zapier, webhooks, APIs).</li>
-        <li>Troubleshoot account issues, reputation-management automations (review requests, Google Business Profile), and SaaS-mode configurations for ongoing client success.</li>
-      </ul>
-    </div>
-
-    <div class="work-item">
-      <div class="work-header">
-        <span class="work-title">MIS Technical Support &amp; Software Developer <span class="position">| Internship</span></span>
-        <span class="work-date">Jan 2026 — May 2026</span>
-      </div>
-      <div class="work-company">STI College Santa Rosa</div>
-      <ul class="work-bullets">
-        <li>Developed and deployed STIRAMS — a full RFID attendance management system (Next.js web dashboard + WPF desktop client) — serving 86 faculty and staff with real-time tap-in/out monitoring and offline sync.</li>
-        <li>Built automated Daily Time Record (DTR) generation, replacing manual calculations with instant, accurate reports for printing during payroll periods.</li>
-        <li>Maintained and optimized 165 computer units across 4 laboratories, performing system diagnostics, hardware inventories, and OS deployments to ensure operational readiness.</li>
-        <li>Provided AV setup and technical support for campus events, including a 12-hour sprint to deliver STITimer for a college competition.</li>
-      </ul>
-    </div>
-
-    <div class="work-item">
-      <div class="work-header">
-        <span class="work-title">Independent Full-Stack Developer <span class="position">| Freelance / Personal</span></span>
-        <span class="work-date">2022 — Present</span>
-      </div>
-      <div class="work-company">Self-Employed</div>
-      <ul class="work-bullets">
-        <li>Shipped 16+ production applications across Android, iOS, Web, Windows Forms, and Unity, covering domains from education and healthcare to e-commerce and disaster response.</li>
-        <li>Built AI-integrated products using multi-provider LLM chains (Groq, Gemini, OpenRouter) for quiz generation, tutoring, and music stem separation.</li>
-        <li>Deployed full-stack solutions with Supabase, Firebase, PostgreSQL, and Docker CI/CD on Vercel, Render, and Cloudflare.</li>
-      </ul>
-    </div>
-  </div>
-
-</div><!-- /page 1 -->
-
-<div class="page">
-
-  <!-- PROJECTS -->
-  <div class="section">
-    <div class="section-title">Featured Projects</div>
-
-    <div class="project-item">
-      <div class="project-header">
-        <span><span class="project-name">SeismicWatch</span> <span class="project-meta">— Personal Project | <span class="position">Solo Developer</span></span></span>
-        <span class="project-date">2026</span>
-      </div>
-      <div class="project-stack">Kotlin, Jetpack Compose, Room + SQLCipher, Firebase, Supabase, MapLibre, Nearby Connections</div>
-      <ul class="project-bullets">
-        <li>Designed and developed an Android disaster-preparedness app from scratch, integrating Firebase and Supabase to deliver real-time earthquake and typhoon alerts from USGS/PHIVOLCS data feeds.</li>
-        <li>Built family location sharing with Life360-style circles, emergency SOS (app/tile/widget/power-button), and offline P2P mesh relay via Nearby Connections for no-network scenarios.</li>
-        <li>Currently in active development and informal beta testing with a small group of users.</li>
-      </ul>
-    </div>
-
-    <div class="project-item">
-      <div class="project-header">
-        <span><span class="project-name">Wiz</span> <span class="project-meta">— AI Study Platform | <span class="position">Solo Developer</span></span></span>
-        <span class="project-date">2026</span>
-      </div>
-      <div class="project-stack">React 19, Vite, Tailwind CSS, Supabase, Capacitor, Groq, Gemini, Cerebras, Tesseract.js, PayMongo</div>
-      <ul class="project-bullets">
-        <li>Built a cross-platform study app that auto-generates quizzes from PDF/DOCX/PPTX documents using a multi-provider AI chain with fallback (Groq → Gemini → Cerebras → OpenRouter).</li>
-        <li>Implemented Scan-to-Quiz camera mode with hybrid OCR (Tesseract.js), spaced-repetition flashcards, and a cloud-synced document library.</li>
-        <li>Integrated PayMongo subscriptions for Pro tier monetization with credit-based AI usage tracking.</li>
-      </ul>
-    </div>
-
-    <div class="project-item">
-      <div class="project-header">
-        <span><span class="project-name">STIRAMS (Web + WPF)</span> <span class="project-meta">— Capstone | <span class="position">Technical Lead / Full-Stack Developer</span></span></span>
-        <span class="project-date">2025–2026</span>
-      </div>
-      <div class="project-stack">Next.js 14, TypeScript, Tailwind CSS 4, WPF, .NET 8, PostgreSQL, SQLite, Dapper, Supabase</div>
-      <ul class="project-bullets">
-        <li>Led development of a full RFID attendance system with a Next.js web dashboard and WPF desktop client, giving admins real-time oversight of 86 faculty and staff at STI College Santa Rosa.</li>
-        <li>Architected an offline-first sync engine with GUID conflict resolution linking .NET WPF terminals to PostgreSQL via Supabase — no data loss during network outages.</li>
-        <li>Automated DTR generation and leave management workflows, replacing manual calculations with instant reports for payroll processing.</li>
-      </ul>
-    </div>
-
-    <div class="project-item">
-      <div class="project-header">
-        <span><span class="project-name">Musikk</span> <span class="project-meta">— AI Music App | <span class="position">Solo Developer</span></span></span>
-        <span class="project-date">2026</span>
-      </div>
-      <div class="project-stack">Kotlin, Jetpack Compose, Media3 ExoPlayer, FastAPI, Demucs, Firebase, Cloudflare R2, Retrofit</div>
-      <ul class="project-bullets">
-        <li>Developed an AI-powered Android app that splits songs into individual instrument stems using Demucs/HTDemucs with a DAW-like mixer (per-stem volume, mute, solo).</li>
-        <li>Implemented audio effects (EQ, reverb, delay, chorus, compression) and practice tools (A/B loop, metronome, chord reader, key transposer).</li>
-        <li>Built credit-based AI usage tracking with Firebase Auth and Cloudflare R2 for audio storage.</li>
-      </ul>
-    </div>
-
-    <div class="project-item">
-      <div class="project-header">
-        <span><span class="project-name">RN Ready</span> <span class="project-meta">— Open-Source Study App | <span class="position">Solo Developer</span></span></span>
-        <span class="project-date">2026</span>
-      </div>
-      <div class="project-stack">Flutter 3, Dart, Riverpod, Groq, Gemini, OpenRouter, Flutter Markdown</div>
-      <ul class="project-bullets">
-        <li>Built a nursing board exam (PNLE/NCLEX) review app with AI tutoring via multi-provider fallback (Groq → Gemini → OpenRouter).</li>
-        <li>Created interactive anatomy quizzes with labeled diagrams, AI-assisted care plan generation, and dynamic MCQ banks with progress tracking.</li>
-        <li>Deployed across Android, iOS, Web, and Windows from a single Flutter codebase.</li>
-      </ul>
-    </div>
-
-    <div class="project-item">
-      <div class="project-header">
-        <span><span class="project-name">YT Converter</span> <span class="project-meta">— Media Tool | <span class="position">Solo Developer</span></span></span>
-        <span class="project-date">2026</span>
-      </div>
-      <div class="project-stack">Next.js 16, React 19, TypeScript, FFmpeg, yt-dlp, Cloudflare R2, Upstash Redis, Docker</div>
-      <ul class="project-bullets">
-        <li>Built a queue-based YouTube to MP3/MP4 converter with playlist support, quality selection (128–320kbps / 360–1080p), and real-time progress polling.</li>
-        <li>Implemented async job processing with Upstash Redis and scheduled cleanup of Cloudflare R2 storage.</li>
-        <li>Deployed as a Docker containerized service with 9 API endpoints.</li>
-      </ul>
-    </div>
-
-  </div>
-
-</div><!-- /page 2 -->
-
-<div class="page">
-
-  <!-- PROJECTS (continued) -->
-  <div class="section">
-    <div class="section-title">Featured Projects <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted);">(continued)</span></div>
-
-    <div class="project-item">
-      <div class="project-header">
-        <span><span class="project-name">St. Benedict Hospital Management System</span> <span class="project-meta">— School Project | <span class="position">Technical Lead / Full-Stack Developer</span></span></span>
-        <span class="project-date">2024–2025</span>
-      </div>
-      <div class="project-stack">C#, .NET Framework 4.7.2, Windows Forms, SQL Server, iTextSharp, QRCoder, Guna.UI2</div>
-      <ul class="project-bullets">
-        <li>Led a team of 8 developers to design and build a hospital management system covering patient registration, appointment scheduling, medical history tracking, and automated billing.</li>
-        <li>Built the core billing and prescription module in .NET Framework 4.7.2, implementing PDF receipt generation with iTextSharp and QR code verification.</li>
-        <li>Shipped across 8 iterative versions with role-based dashboards for doctors and front-desk staff.</li>
-      </ul>
-    </div>
-
-    <div class="project-item">
-      <div class="project-header">
-        <span><span class="project-name">Pet Haven</span> <span class="project-meta">— School Project | <span class="position">Technical Lead / Full-Stack Developer</span></span></span>
-        <span class="project-date">2023–2024</span>
-      </div>
-      <div class="project-stack">C#, .NET Framework 4.7.2, Windows Forms, SQL Server, Guna.UI2, iTextSharp, QRCoder</div>
-      <ul class="project-bullets">
-        <li>Directed a team of 6 to build a pet shop and services management system defining the technical architecture for inventory, customer tracking, and billing.</li>
-        <li>Implemented automated receipt generation with QR codes and real-time sales dashboard using Guna UI2.</li>
-      </ul>
-    </div>
-
-    <div class="project-item">
-      <div class="project-header">
-        <span><span class="project-name">Neural Lens</span> <span class="project-meta">— Facial Recognition System | <span class="position">Solo Developer</span></span></span>
-        <span class="project-date">2025</span>
-      </div>
-      <div class="project-stack">Python, Flask, OpenCV, face_recognition, SQLite, Docker, GitHub Actions, bcrypt</div>
-      <ul class="project-bullets">
-        <li>Built an enterprise facial recognition attendance system with encrypted 128-dim face encodings (no raw images stored) and AES-256-GCM encryption.</li>
-        <li>Implemented role-based access (admin/manager/viewer), auto clock-in/out, and ON-TIME/LATE/UNDERTIME status calculation.</li>
-        <li>Containerized with Docker and automated CI/CD via GitHub Actions.</li>
-      </ul>
-    </div>
-
-    <div class="project-item">
-      <div class="project-header">
-        <span><span class="project-name">Silid 12:01</span> <span class="project-meta">— Unity Game | <span class="position">Solo Developer</span></span></span>
-        <span class="project-date">2025</span>
-      </div>
-      <div class="project-stack">Unity 6, C#, URP, NavMesh, Barracuda, Unity Input System, Timeline</div>
-      <ul class="project-bullets">
-        <li>Created a first-person survival horror game in an abandoned school with a Weeping Angel-style enemy that freezes when watched by the player.</li>
-        <li>Wrote 130+ C# scripts covering AI pathfinding (NavMesh), visibility detection, flashlight/stamina mechanics, and a cutscene system.</li>
-      </ul>
-    </div>
-
-  </div>
-
-  <!-- CERTIFICATES -->
-  <div class="section">
-    <div class="section-title">Certifications</div>
-    <div class="cert-grid">
-      <div class="cert-item"><span class="cert-name">Google IT Support Professional Certificate</span><span class="cert-year">Coursera · 2026</span></div>
-      <div class="cert-item"><span class="cert-name">Cyber Security 101</span><span class="cert-year">TryHackMe · 2025</span></div>
-      <div class="cert-item"><span class="cert-name">Pre Security Certificate</span><span class="cert-year">TryHackMe · 2025</span></div>
-      <div class="cert-item"><span class="cert-name">Computer Hardware Basics</span><span class="cert-year">Cisco · 2026</span></div>
-      <div class="cert-item"><span class="cert-name">Networking Basics</span><span class="cert-year">Cisco · 2026</span></div>
-      <div class="cert-item"><span class="cert-name">Operating Systems Basics</span><span class="cert-year">Cisco · 2026</span></div>
-      <div class="cert-item"><span class="cert-name">IT Support Foundations</span><span class="cert-year">ServiceDesk Sim · 2026</span></div>
-      <div class="cert-item"><span class="cert-name">Help Desk Technician</span><span class="cert-year">ServiceDesk Sim · 2026</span></div>
-    </div>
-  </div>
-
-  <!-- LINKS -->
-  <div class="section">
-    <div class="section-title">Links</div>
-    <div class="links-row">
-      <a href="https://github.com/Kuraisura">GitHub</a>
-      <a href="https://www.linkedin.com/in/mark-crysler-baddo-b14999364/">LinkedIn</a>
-      <a href="https://kuraisler.xyz">Portfolio</a>
-      <a href="https://tryhackme.com/p/kuraisler.dev">TryHackMe</a>
-    </div>
-  </div>
-
-</div>
-
-</body>
-</html>
+<header>
+<h1>Mark Crysler H. Baddo</h1>
+<p>Full-Stack Developer · IT Support &amp; Workflow Automation</p>
+<address>Silang, Cavite, Philippines <a href="tel:+639452934417">+63 945 293 4417</a>
+<a href="mailto:kuraisler.dev@gmail.com">kuraisler.dev@gmail.com</a>
+<a href="https://kuraisler.xyz">kuraisler.xyz</a> <a href="https://github.com/Kuraisura">github.com/Kuraisura</a></address>
+</header>
+<h2>Work Experience</h2>
+<article>
+<h3>Junior GoHighLevel Tech Specialist · Grow My Cleaning Company <time>Sep – Dec 2026</time></h3>
+<ul>
+<li>Built 12 sales workflows and 6 outreach workflows in GoHighLevel. Added checks to prevent duplicate reminders and renewals.</li>
+<li>Built hiring pipelines and tested interview scheduling and follow-ups. Traced missed bookings and failed texts through workflow logs and documented fixes.</li>
+</ul>
+</article>
+<article>
+<h3>MIS Support &amp; Software Developer Intern · STI College Santa Rosa <time>Jan – May 2026</time></h3>
+<ul>
+<li>Deployed an RFID attendance system for 86 faculty and staff. Paired a C# desktop kiosk with a Next.js dashboard so staff could record attendance offline and sync when reconnected.</li>
+<li>Automated daily time records for payroll, replacing manual calculations with printable reports.</li>
+<li>Maintained 165 PCs in four labs, diagnosed hardware faults and installed operating systems.</li>
+<li>Built a C# event timer in 12 hours and provided audiovisual support for a campus competition.</li>
+</ul>
+</article>
+<article>
+<h3>Independent Full-Stack Developer · Freelance &amp; Personal Projects <time>2022 – Present</time></h3>
+<ul>
+<li>Built 16+ applications across web, Android, iOS, Windows and Unity. Integrated authentication, cloud databases and document processing, and deployed web apps on Vercel and Render.</li>
+</ul>
+</article>
+<h2>Selected Projects</h2>
+<p><strong><a href="https://github.com/Kuraisura/STIRAMSWEB">STIRAMS Web</a> &amp; <a href="https://github.com/Kuraisura/STIRAMSWPF">Windows kiosk</a></strong> — Built tools for HR to manage schedules, leave and attendance using TypeScript, PostgreSQL and WPF. Added spreadsheet exports for reporting.</p>
+<p><strong><a href="https://github.com/Kuraisura/SeismicWatch">SeismicWatch</a> · In development</strong> — Building an Android app that maps Philippine hazard updates and lets families share locations using Kotlin, Jetpack Compose, Firebase and MapLibre.</p>
+<p><strong><a href="https://github.com/Kuraisura/NeuralLens">Neural Lens</a></strong> — Prototyped camera-based attendance with Python, OpenCV and Flask. Matched faces to employee records and displayed attendance in a browser dashboard.</p>
+<h2>Technical Skills</h2>
+<p><strong>Languages</strong> &nbsp; C#, TypeScript, JavaScript, Kotlin, Python, Java, Dart, SQL, HTML and CSS</p>
+<p><strong>Development</strong> &nbsp; React, Next.js, Node.js, .NET, WPF, Jetpack Compose, Flutter, FastAPI and Flask</p>
+<p><strong>Data &amp; tools</strong> &nbsp; PostgreSQL, SQL Server, SQLite, Firebase, Supabase, Git, Docker, GoHighLevel and Zapier</p>
+<h2>Education</h2>
+<h3>B.S. in Information Technology · STI College Santa Rosa <time>2022 – 2026</time></h3>
+<h2>Selected Certifications</h2>
+<p><a href="https://www.coursera.org/account/accomplishments/professional-cert/BS1RNYXX33UX">Google IT Support Professional Certificate</a> · Coursera, 2026</p>
+<p>Networking Basics · Cisco Networking Academy, 2026 &nbsp; | &nbsp; <a href="https://tryhackme.com/certificate/THM-J9VDC478VD">Cyber Security 101</a> · TryHackMe, 2025</p>
+</body></html>

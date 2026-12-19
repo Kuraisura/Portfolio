@@ -1,5 +1,5 @@
 import Hardware from './Hardware';
-import { captureKey } from '../utils/deviceModel';
+import { captureKey, devicesFor, isWeb } from '../utils/deviceModel';
 import { useMotionPreference } from '../utils/motionPreference';
 import { animate, motion as M, useMotionValue, useTransform } from 'motion/react';
 import { tiltProps } from '../utils/tilt';
@@ -106,16 +106,17 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
   const portrait = captureKey(device)==='phone' || (project.type==='Mobile' && device==='original' && assets===project.screenshots);
   const flat = !onExpand || count===1 || video(assets[index]);
   const offsets = count===1 ? [0] : [-2,-1,0,1,2];
+  const devices=devicesFor(project);
   const captured = findProjectMedia(project,assets[index])?.[captureKey(device)];
   return (
     <div className={'module-stack' + (onExpand ? '' : ' expanded-stack')}>
-      {!video(assets[index]) && <div className="device-options" role="group" aria-label="Device preview">
-        {[
-          ['original','Original'],['iphone','iPhone'],['android','Android'],['ipad','iPad'],
-          ['mac','MacBook'],['laptop','Laptop'],['pc','PC']
-        ].map(([value,label])=><button key={value} aria-pressed={device===value}
+      {!video(assets[index]) && <div className="device-options" data-count={devices.length} role="group" aria-label="Device preview">
+        {devices.map(([value,label])=><button key={value} aria-pressed={device===value}
           onClick={()=>{setDevice(value);setZoom(false);}}>{label}</button>)}
-        <small>{device==='original' ? 'Original capture' : captured ? 'Layout capture' : 'Original fit to frame'}</small>
+        <div className="model-tools">
+          <small>{device==='original' ? 'Original capture' : captured ? 'Layout capture' :
+            isWeb(project) && ['phone','ipad'].includes(captureKey(device)) ? 'Desktop capture fitted to frame' : 'Original fit to frame'}</small>
+        </div>
       </div>}
       <div {...drag} ref={viewport} className="module-scroll" tabIndex={0} aria-label="Project modules" role="region"
         onKeyDown={e => {
@@ -132,7 +133,7 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
             return <CylinderFace key={at} position={at} phase={phase} active={active} flat={flat} portrait={portrait}>
               <div className="module-card" data-device="original">
                 {video(src) ? active && <Video src={src}/> :
-                  <button {...(active && onExpand ? tiltProps(3) : {})} type="button" tabIndex={active?0:-1}
+                  <button {...(active ? tiltProps(12) : {})} type="button" tabIndex={active?0:-1}
                     onClick={() => !active ? go(at) : onExpand ? onExpand() : setZoom(true)}
                     aria-label={!active ? 'View '+title(src,i) : onExpand ? 'Expand module' : 'Zoom in'}>
                     <Hardware model={device}><ModuleImage key={preview(src)} asset={preview(src)} placeholder={active ? artwork : undefined} original={!onExpand} alt={title(src,i)}

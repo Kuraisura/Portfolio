@@ -171,3 +171,32 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
 @media(max-width:900px) and (min-height:501px) {
   .screen #projects {padding-top:20px;padding-inline:4.5%;}
 }
+
+/* Keep the hit area still while the cap pivots on its base. */
+#projects .game-rail .project-key {
+  display:block;position:relative;width:100%;aspect-ratio:1;border-radius:18%;
+  transform-style:preserve-3d;pointer-events:none;
+  transform:perspective(440px) rotateX(var(--tilt-x,7deg)) rotateY(var(--tilt-y,0deg));
+  box-shadow:0 1px #8998ab,0 3px #465671,0 5px #25344b,0 9px 10px #0005;
+  transition:transform .22s ease-out,box-shadow .18s;
+}
+#projects .project-key::after {
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(145deg,#fff2,transparent 35%);
+  box-shadow:inset 0 1px 1px #fff7,inset 0 -2px 2px #0004;
+}
+#projects .project-key img {display:block;transform:translateZ(1px);}
+#projects .project-key::after {transform:translateZ(2px);}
+#projects .project-key small {transform:translateZ(3px);}
+#projects .game-rail button:active .project-key {
+  transform:perspective(440px) translateY(4px) rotateX(2deg);
+  box-shadow:0 1px #465671,0 2px 4px #0005;transition-duration:.08s;
+}
+:is(#projects .project-key,.hub-header) img[src*="/optimized/"] {object-fit:cover;}
+:is(#projects .project-key,.hub-header) img[src*="NeuralLens.webp"] {
+  object-fit:contain;
+  background:center/cover url("/Portfolio/OfficialThumbnails/optimized/NeuralLens.webp");
+}
+@media (prefers-reduced-motion:reduce) {
+  #projects .game-rail button .project-key {transition:none;transform:none;}
+}

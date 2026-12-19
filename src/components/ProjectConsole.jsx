@@ -51,7 +51,7 @@ export function ConsoleNav({ items, active, navigate, toggle, views, audio, star
     </nav>
     <div className="console-tools">
       {views != null && <span title="Portfolio views"><Eye size={15}/>{views.toLocaleString()}</span>}
-      <a href="/resume/Mark_Crysler_Baddo_RESUME.pdf?v=20261104-profile" download aria-label="Download resume" title="Download resume"><FileDown size={20}/></a>
+      <a href="/resume/Mark_Crysler_Baddo_RESUME.pdf?v=20261219-onepage" download aria-label="Download resume" title="Download resume"><FileDown size={20}/></a>
       {started && <MotionToggle enabled={tiltEnabled} setEnabled={setTiltEnabled}/>}
       <VolumeControl audio={audio}/>
       {toggle}
@@ -234,10 +234,12 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
           rail.current.children[i].focus({preventScroll:!grid});
         }
       }}>
-        {projects.map((p,i) => <button key={p.id} aria-label={p.title} title={p.title} onPointerEnter={hover}
+        {projects.map((p,i) => <button {...tiltProps(11)} key={p.id} aria-label={p.title} title={p.title} onPointerEnter={hover}
           aria-pressed={index===i} onClick={() => !grid && index===i ? open(project,position) : choose(p)}>
-          <img draggable="false" decoding="async" src={artwork(p)} alt="" />
-          {editions[p.title] && <small>{editions[p.title]}</small>}
+          <span className="project-key">
+            <img draggable="false" decoding="async" src={artwork(p)} alt="" />
+            {editions[p.title] && <small>{editions[p.title]}</small>}
+          </span>
           {grid && <span>{p.title}</span>}
         </button>)}
       </div>
@@ -257,7 +259,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
           {(project.type==='Mobile'?[-1,0,1]:[0]).map(delta=>{
             const i=project.title === 'Hearth' && !position && delta
               ? (delta === -1 ? 1 : 8) : wrap(position+delta);
-            return <button {...tiltProps(6)} key={delta} onPointerEnter={hover} className={'device slot'+delta} aria-label={delta?'Preview '+label(i):'Open '+label(i)}
+            return <button {...tiltProps(12)} key={delta} onPointerEnter={hover} className={'device slot'+delta} aria-label={delta?'Preview '+label(i):'Open '+label(i)}
               onClick={()=>delta?preview(i,delta):open(project,i)}>
               <Hardware model={defaultDevice(project)}><ModuleImage key={assets[i]} decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} asset={assets[i]} placeholder={artwork(project)} draggable="false" /></Hardware>
             </button>;

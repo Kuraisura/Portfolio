@@ -6,13 +6,14 @@
 .hardware {
   --aspect:1.6;--height:88;--width:89;--edge:clamp(3px,1.3cqh,8px);
   position:relative;display:grid;flex:none;grid-template:100% / 100%;
-  width:min(calc(var(--width)*1cqw),calc(var(--height)*1cqh*var(--aspect)));
-  aspect-ratio:var(--aspect);border-radius:3% / 5%;padding:var(--edge);
+  box-sizing:content-box;--trim:2;--screen-ratio:var(--capture-ratio,var(--aspect));
+  width:min(calc(var(--width)*1cqw - 2*var(--edge)),calc((var(--height)*1cqh - var(--trim)*var(--edge))*var(--screen-ratio)));
+  aspect-ratio:var(--screen-ratio);border-radius:3% / 5%;padding:var(--edge);
   background:linear-gradient(130deg,#e2eaf5,#657180 18%,#161b22 54%,#8294ab);
   box-shadow:0 1px 1px #fff5 inset,0 6px 12px #0004;
   pointer-events:none;
 }
-.hardware-glass {position:relative;display:grid;place-items:center;overflow:hidden;background:#080b10;border-radius:inherit;box-shadow:0 0 0 2px #080b10;}
+.hardware-glass {position:relative;display:grid;grid-template:100% / 100%;isolation:isolate;place-items:center;overflow:hidden;background:#080b10;border-radius:inherit;box-shadow:0 0 0 2px #080b10;}
 .console-shell .hardware .hardware-glass img {
   width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;
   border-radius:0;box-shadow:none;animation:none!important;
@@ -21,7 +22,7 @@
 .hardware:is([data-model=iphone],[data-model=android],[data-model=ipad]) {
   --aspect:.49;--height:96;--width:96;--edge:clamp(3px,1.35cqh,9px);
   border-radius:14% / 7%;background:linear-gradient(125deg,#e2e4e5,#565656 21%,#181d24 60%,#c2c5c8);
-  padding-block:calc(var(--edge)*2.2) calc(var(--edge)*1.5);
+  --trim:3.7;padding-block:calc(var(--edge)*2.2) calc(var(--edge)*1.5);
 }
 .hardware[data-model=android] {--aspect:.475;border-radius:9% / 4.5%;background:linear-gradient(115deg,#8bafc9,#354251 30%,#070c10 70%,#7d8993);}
 .hardware[data-model=ipad] {--aspect:.756;border-radius:6% / 4%;--edge:clamp(5px,2cqh,13px);}
@@ -44,9 +45,9 @@
   .device-stage .hardware {animation:hardware-float 5s ease-in-out alternate infinite;}
   .device-stage .slot1 .hardware {animation-delay:-3s;}
   .device-stage .slot-1 .hardware {animation-delay:-1.5s;}
-  .hardware {transition:transform .2s ease-out;}
+  .hardware {transition:transform .2s ease-out,rotate .16s ease-out;}
   @media(hover:hover) {
-    :is(.device,.case-art button,.module-card button):hover .hardware {transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));}
+    :is(.device,.case-art button,.module-card button):hover .hardware {--pointer-x:var(--tilt-x,0deg);--pointer-y:var(--tilt-y,0deg);}
   }
 }
 @keyframes hardware-float {from{translate:0 -3px}to{translate:0 3px}}
@@ -61,3 +62,53 @@
   .project-hub .device-options small {white-space:nowrap;}
 }
 .console-shell [inert] .device-stage .hardware {animation-play-state:paused;}
+.hardware[data-extend] .hardware-glass::before {
+  content:"";position:absolute;inset:-12%;z-index:-1;
+  background:linear-gradient(#61768e38,#14233a60),var(--capture-image) center/cover;
+  filter:blur(12px);
+}
+.hardware:not([data-extend]) .hardware-glass img:not([aria-hidden]) {object-fit:cover;}
+
+/* Separate the glass, metal rim, underside and keyboard in depth. */
+.hardware {
+  transform-style:preserve-3d;
+  transform:perspective(980px) rotateX(var(--pointer-x,0deg)) rotateY(var(--pointer-y,0deg));
+}
+.chassis,.chassis i {position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;}
+.chassis i {background:linear-gradient(135deg,#b2c3da,#344353 24%,#8694a5 63%,#26303f);transform:translateZ(-1.5px);}
+.chassis i:nth-child(2) {transform:translateZ(-3px);}
+.chassis i:nth-child(3) {transform:translateZ(-4.5px);background:#172533;}
+.hardware-glass {transform:translateZ(1px);}
+.hardware::before,.hardware::after {translate:0 0 2px;}
+.hardware-glass::after {content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffff24 49%,transparent 63%);background-size:300% 100%;background-position:calc(50% + var(--pointer-y,0deg) / 1deg * 4%) 0;opacity:0;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {button:hover>.hardware .hardware-glass::after {opacity:1;}}
+.hardware:is([data-model=mac],[data-model=laptop]) {--height:80;top:-5%;}
+.hardware:is([data-model=mac],[data-model=laptop])::after {display:none;}
+.keyboard-deck {
+  position:absolute;top:100%;left:-2%;width:104%;height:36%;
+  background:linear-gradient(120deg,#758090,#dae2ec 25%,#a4adbe 79%,#5f6a79);
+  border-radius:2% 2% 4% 4%;transform-origin:50% 0;transform:rotateX(72deg);
+  transform-style:preserve-3d;
+}
+.keyboard-deck::before {
+  content:'';position:absolute;top:99%;left:0;width:100%;height:clamp(4px,1.4cqh,9px);
+  transform-origin:top;transform:rotateX(-90deg);border-radius:0 0 8px 8px;
+  background:linear-gradient(90deg,#526177,#b6c3d4 6%,#8795a9 50%,#bbc8da 94%,#435164);
+  box-shadow:inset 0 -2px 1px #17213099,0 3px 4px #0004;
+}
+.hardware[data-model=laptop] .keyboard-deck::before {
+  background:linear-gradient(90deg,#1d293a,#59667a 7%,#344155 94%,#101b2d);
+}
+.keyboard-deck i {position:absolute;inset:6% 7% 34%;background:repeating-linear-gradient(90deg,transparent 0 6.4%,#88919d 6.4% 6.67%),repeating-linear-gradient(0deg,#171e29 0 16%,#838c9c 16% 20%);border-radius:3px;}
+.keyboard-deck::after {content:'';position:absolute;inset:70% 36% 3%;border:1px solid #687487;border-radius:3px;}
+.hardware[data-model=laptop] .keyboard-deck {background:linear-gradient(135deg,#202e40,#637084);}
+.hardware[data-model=laptop] .keyboard-deck::after {border-color:#959dad;}
+.project-hub .device-options .model-tools {grid-column:1/-1;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:34px;}
+.project-hub .device-options .model-tools small {width:auto;}
+@media(max-height:500px) and (orientation:landscape) {
+  .project-hub .device-options .model-tools {width:auto;}
+  .project-hub .model-tools small {display:none;}
+}
+@media(max-width:600px) and (min-height:501px) {
+  .project-hub .device-options[data-count="3"] > button {grid-column:span 4;}
+}

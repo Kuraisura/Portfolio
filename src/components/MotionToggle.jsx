@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Orbit } from 'lucide-react';
 import { enableMotion, useMotionPreference } from '../utils/motionPreference';
 
-const targets = '.device-stage,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-track[data-flat=false] .module-card';
+const targets = '.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
 
 export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const [notice,setNotice] = useState('');
@@ -49,7 +49,7 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
         document.querySelector('.screen:not([inert])');
       const next=Array.from(boot ? document.querySelectorAll('.startup .boot-name') : root?.querySelectorAll(targets) || []);
       previous.forEach(node=>{if(!next.includes(node)) clear(node);});
-      const angle=Math.hypot(x,y)*(boot?2:1);
+      const angle=Math.hypot(x,y)*(boot?2:1.6);
       for (const node of next) {
         if (!angle) clear(node);
         else node.style.rotate=y+' '+x+' 0 '+angle+'deg';

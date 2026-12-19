@@ -120,7 +120,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
               {Array.from({length:Math.min(project.type==='Mobile'?3:2,project.screenshots.length)},(_,offset)=>{
                 const i=(index+offset)%project.screenshots.length;
                 const src=project.screenshots[i];
-                return <button key={src} {...tiltProps()} aria-label={'Open '+(findProjectMedia(project,src)?.title || 'module '+(i+1))}
+                return <button key={src} {...tiltProps(12)} aria-label={'Open '+(findProjectMedia(project,src)?.title || 'module '+(i+1))}
                   onClick={()=>{savedImage.current=i;changeTab('screenshots');}}>
                   <Hardware model={defaultDevice(project)}><img src={moduleImage(src)} decoding="async" alt=""/></Hardware>
                 </button>;

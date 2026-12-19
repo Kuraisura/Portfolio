@@ -9,7 +9,8 @@ import { useConsoleAudio } from './utils/useConsoleAudio';
 
 import CertificateViewer from './components/CertificateViewer';
 import ProfileDeck from './components/ProfileDeck';
-import IssuerMark from './components/IssuerMark';
+import { AwardSeal, Letter } from './components/Keepsakes';
+import { tiltProps } from './utils/tilt';
 import { destinations, resolveScreen } from './data/destinations';
 import { SectionHeading, ScreenStage, SkillsScreen, TimelineScreen } from './components/Screens';
 import { Filter } from 'bad-words';
@@ -1134,9 +1135,9 @@ const ModernPortfolio = () => {
             </div>
             <div key={issuer+certPage} className="certificate-grid grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4">
               {awards.slice(certPage*4,certPage*4+4).map((cert, index) => (
-                <div key={index} className="credential group p-3 sm:p-4 md:p-5 bg-white border border-gray-100 rounded-xl sm:rounded-2xl hover:border-gray-300 hover:shadow-lg transition-all duration-300 flex flex-col">
+                <div key={index} {...tiltProps(5)} className="credential group p-3 sm:p-4 md:p-5 bg-white border border-gray-100 rounded-xl sm:rounded-2xl hover:border-gray-300 hover:shadow-lg transition-all duration-300 flex flex-col">
                   <div className="flex justify-between items-start mb-3">
-                    <IssuerMark issuer={cert.issuer}/>
+                    <AwardSeal cert={cert} open={()=>setSelectedCertificate(cert)}/>
                     {cert.pdfFile && (
                       <a
                         href={`/Certificates/${encodeURIComponent(cert.pdfFile)}`}
@@ -1197,6 +1198,8 @@ const ModernPortfolio = () => {
           <div className="w-full">
            <div className="contact-layout">
              <div className="text-center mb-8 md:mb-12">
+               <Letter length={draft.note?.length || 0} status={formStatus}
+                 onWrite={()=>{(draft.name ? noteRef : nameRef).current?.focus();}}/>
                <h2 className="text-2xl sm:text-3xl font-bold text-[#111] mb-2 md:mb-3 tracking-tight">
                  Let's build <span className="flight-path">something.
                    <svg aria-hidden="true" viewBox="0 0 90 72" fill="currentColor">
