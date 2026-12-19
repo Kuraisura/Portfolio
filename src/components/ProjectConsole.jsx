@@ -40,8 +40,8 @@ export function ConsoleNav({ items, active, navigate, toggle, views, audio, star
         return <button key={id} aria-label={item} aria-current={id === active ? 'page' : undefined} onClick={event => {
           if (!motionReduced() && window.innerWidth<=1100) {
             const icon=event.currentTarget.querySelector("svg");
-            icon.getAnimations().forEach(animation=>animation.cancel());
-            icon.animate([{transform:"scale(.8)"},{transform:"translateY(-4px) scale(1.18)",offset:.46},{transform:"scale(.96)",offset:.78},{transform:"scale(1)"}],{duration:340,easing:"ease-out"});
+            icon.getAnimations().filter(animation=>animation.id==="tab-bounce").forEach(animation=>animation.cancel());
+            icon.animate([{transform:"scale(.8)"},{transform:"translateY(-4px) scale(1.18)",offset:.46},{transform:"scale(.96)",offset:.78},{transform:"scale(1)"}],{id:"tab-bounce",duration:340,easing:"ease-out"});
           }
           navigate(id);
         }}>
@@ -51,12 +51,12 @@ export function ConsoleNav({ items, active, navigate, toggle, views, audio, star
       })}
     </nav>
     <div className="console-tools">
-      {views != null && <span title="Portfolio views"><Eye size={15}/>{views.toLocaleString()}</span>}
-      <a href="/resume/Mark_Crysler_Baddo_RESUME.pdf?v=20261219-onepage" download aria-label="Download resume" title="Download resume"><FileDown size={20}/></a>
+      {views != null && <span title="Portfolio views"><Eye className="nav-art" size={15}/>{views.toLocaleString()}</span>}
+      <a href="/resume/Mark_Crysler_Baddo_RESUME.pdf?v=20261219-onepage" download aria-label="Download resume" title="Download resume"><FileDown className="nav-art" size={20}/></a>
       {started && <MotionToggle enabled={tiltEnabled} setEnabled={setTiltEnabled}/>}
       <VolumeControl audio={audio}/>
       {toggle}
-      <button aria-label="About Mark Crysler Baddo" onClick={() => navigate('about')}><img src="/Portfolio/profile.jpg" alt="" /></button>
+      <button aria-label="About Mark Crysler Baddo" onClick={() => navigate('about')}><img className="nav-art" src="/Portfolio/profile.jpg" alt="" /></button>
       <time>{now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</time>
     </div>
   </header>;

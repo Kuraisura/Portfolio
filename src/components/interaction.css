@@ -328,3 +328,21 @@
 .sound-wave:nth-last-child(3) {--offset:0;}
 .sound-wave:nth-last-child(2) {--offset:1;}
 .sound-wave:last-child {--offset:2;}
+
+/* Independent rotation keeps the tap bounce and icon swaps on their own transforms. */
+.console-bar :is(nav button,.console-tools > a,.console-tools > button,.sound-toggle) {
+  perspective:160px;
+}
+.console-bar :is(nav button > svg,.nav-art,.theme-icon,.sound-toggle > .toggle-icon,.motion-toggle > .toggle-icon) {
+  pointer-events:none;
+  filter:drop-shadow(0 1px 0 color-mix(in srgb,currentColor 28%,transparent))
+         drop-shadow(0 2px 2px #03153324);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .console-bar :is(nav button > svg,.nav-art,.theme-icon,.sound-toggle > .toggle-icon) {
+    transition:rotate .18s cubic-bezier(.2,.65,.35,1);
+  }
+  .console-bar .volume-control .sound-toggle > .toggle-icon {
+    transition:rotate .18s cubic-bezier(.2,.65,.35,1),transform var(--theme-timing);
+  }
+}
