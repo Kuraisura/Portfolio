@@ -1,3 +1,4 @@
+import Wordmark from './Wordmark';
 import Hardware from './Hardware';
 import { defaultDevice } from '../utils/deviceModel';
 import { motionReduced } from '../utils/motionPreference';
@@ -25,7 +26,7 @@ export function ConsoleNav({ items, active, navigate, toggle, views, audio, star
     return () => clearInterval(timer);
   }, []);
   return <header className="console-bar" inert={blocked}>
-    <button className="console-brand" aria-label="Kuraisler" onClick={() => navigate('projects')}><img src="/kuraisler.svg" alt="" width="31" height="31"/>Kuraisler</button>
+    <button className="console-brand" aria-label="Kuraisler" onClick={() => navigate('projects')}><Wordmark dimensional compact/></button>
     <nav aria-label="Portfolio screens" onKeyDown={event => {
       if (!['ArrowRight','ArrowLeft'].includes(event.key)) return;
       event.preventDefault();

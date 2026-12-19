@@ -148,10 +148,6 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
 @media(max-width:500px) {
   body .control-hints[data-pad=true] span:first-child {display:none;}
 }
-@media(prefers-reduced-motion:no-preference) and (hover:hover) {
-  .console-brand:hover .signature .brand-mark {animation:brand-nod .46s ease-out;}
-  @keyframes brand-nod {40%{transform:translateY(-3px) rotate(-7deg)}}
-}
 .console-home .filter-trigger {width:164px;justify-content:space-between;}
 .console-home .filter-trigger span {flex:1;text-align:left;}
 .console-home .library-order:disabled {opacity:.52;cursor:default;}
@@ -230,4 +226,28 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
     transition:transform .18s cubic-bezier(.2,.65,.35,1);
   }
   .motion-toggle .toggle-icon {transition:transform .16s ease-out;}
+}
+
+/* Keep the link stationary and rotate the compact startup lettering inside it. */
+.console-bar .console-brand {
+  min-height:44px;perspective:320px;font-size:clamp(20px,1.85vw,30px);
+}
+.console-bar .console-brand .nav-wordmark {
+  display:grid;line-height:1.15;pointer-events:none;transform-style:preserve-3d;
+}
+.console-bar .nav-wordmark .word-solid {
+  display:grid;transform:rotateX(-9deg) rotateY(-10deg);
+}
+.nav-wordmark .word-solid .word-edge {transform:translateZ(calc(var(--depth) * -.045em));}
+.console-bar .nav-wordmark .word-face span {
+  background:linear-gradient(155deg,#fff 24%,#bbddec 70%,#f8fdff);
+  background-clip:text;-webkit-text-fill-color:transparent;
+}
+[data-theme=light] .console-bar .nav-wordmark .word-face span {
+  background-image:linear-gradient(155deg,#193557,#0c2342 60%,#345e80);
+}
+[data-theme=light] .nav-wordmark .word-solid .word-edge {color:#97b6ce;}
+[data-theme=light] .nav-wordmark .word-edge .brand-mark {color:#60b1ab;}
+@media (prefers-reduced-motion:no-preference) {
+  .nav-wordmark {transition:rotate .18s cubic-bezier(.2,.65,.35,1);}
 }

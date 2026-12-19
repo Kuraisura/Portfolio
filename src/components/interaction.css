@@ -293,7 +293,6 @@
 }
 @media (max-width:360px) {
   .console-shell .console-tools {gap:0;}
-  .console-shell .console-brand {font-size:16px;}
 }
 @media (prefers-reduced-motion:no-preference) {
   :is(.console-shell,.boot-tools) :is(.hub-round,.award-header button,button[aria-label^="Previous "],button[aria-label^="Next "]) svg {transition:transform .23s ease-out;}

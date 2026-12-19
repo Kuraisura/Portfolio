@@ -48,6 +48,7 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   useEffect(()=>{
     if (!enabled || reduced) return;
     const icon=button.current.querySelector('.toggle-icon');
+    const logo=button.current.closest('.console-bar')?.querySelector('.nav-wordmark');
     function pointIcon(h,v) {
       icon.style.transform='perspective(80px) translate3d('+h*.46+'px,'+(-v*.46)+'px,0) rotateX('+v*5+'deg) rotateY('+h*5+'deg) rotateZ('+(h-v)*5+'deg)';
     }
@@ -65,6 +66,7 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
       const root=document.querySelector('.project-hub:not([inert]),.certificate-viewer:not([inert])') ||
         document.querySelector('.screen:not([inert])');
       const next=Array.from(boot ? document.querySelectorAll('.startup .boot-name') : root?.querySelectorAll(targets) || []);
+      if (logo && root?.matches('.screen')) next.push(logo);
       previous.forEach(node=>{if(!next.includes(node)) clear(node);});
       const angle=Math.hypot(x,y)*(boot?2:1.6);
       for (const node of next) {
