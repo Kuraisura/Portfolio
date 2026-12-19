@@ -122,10 +122,20 @@ function ProjectTitle({title}) {
   </h2>;
 }
 
-export default function ProjectConsole({ play, projects, artwork, open, filter, setFilter, order, setOrder, id, setId }) {
+export default function ProjectConsole({ tiltEnabled, play, projects, artwork, open, filter, setFilter, order, setOrder, id, setId }) {
   const [moduleIndex, setModule] = useState(null);
   const [grid, setGrid] = useState(false);
   const rail = useRef(null);
+  // Avoid animating the offscreen part of the project library during a swipe.
+  useEffect(()=>{
+    const row=rail.current;
+    if (grid || !tiltEnabled || !('IntersectionObserver' in window)) return;
+    const observer=new IntersectionObserver(entries=>{
+      for (const entry of entries) entry.target.toggleAttribute('data-off-rail',!entry.isIntersecting);
+    },{root:row,rootMargin:'0px 90px'});
+    for (const tile of row.children) observer.observe(tile);
+    return ()=>observer.disconnect();
+  },[grid,tiltEnabled,filter,order]);
 
   const index = Math.max(0, projects.findIndex(p => p.id === id));
   const project = projects[index];
@@ -259,7 +269,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
     </div>
     <div className={grid ? 'game-grid' : 'rail-frame'}>
       {!grid && <button aria-label="Previous project" disabled={projects.length===1} onClick={() => step(-1)}><ChevronLeft/></button>}
-      <div ref={rail} className="game-rail" {...(!grid && scrub)}
+      <div ref={rail} className="game-rail" data-motion={tiltEnabled} {...(!grid && scrub)}
         onPointerDown={e=>{if (!grid && e.pointerType==='mouse') scrub.onPointerDown(e);}} onKeyDown={e=>{
         if (['ArrowLeft','ArrowRight'].includes(e.key)) {
           e.preventDefault();
@@ -268,7 +278,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
           rail.current.children[i].focus({preventScroll:!grid});
         }
       }}>
-        {projects.map((p,i) => <button {...tiltProps(11)} key={p.id} aria-label={p.title} title={p.title} onPointerEnter={hover}
+        {projects.map((p,i) => <button {...tiltProps(7)} key={p.id} aria-label={p.title} title={p.title} onPointerEnter={hover}
           aria-pressed={index===i} onClick={() => !grid && index===i ? open(project,position) : choose(p)}>
           <span className="project-key">
             <img draggable="false" decoding="async" src={artwork(p)} alt="" />

@@ -4,7 +4,7 @@ import { Orbit, CircleSlash } from 'lucide-react';
 import { enableMotion, useMotionPreference } from '../utils/motionPreference';
 
 let sensorPermissionRequested=false;
-const targets = '#projects .console-copy h2,.section-heading h2,.hub-title h2,.award-header h2,.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
+const targets = '.rail-frame .game-rail,#projects .console-copy h2,.section-heading h2,.hub-title h2,.award-header h2,.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
 
 export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const [notice,setNotice] = useState('');
@@ -55,7 +55,10 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
     let base, frame, x=0, y=0, hasSensor=false, last=0;
     let previous=[];
     const limit=n=>Math.round(Math.min(6,Math.max(-6,n))*4)/4;
-    const clear=node=>node.style.removeProperty(node.tagName==='H2' ? '--title-tilt' : 'rotate');
+    function clear(node) {
+      if (node.classList.contains('game-rail')) node.style.removeProperty('--rail-tilt');
+      else node.style.removeProperty(node.tagName==='H2' ? '--title-tilt' : 'rotate');
+    }
     // Rotate only visible artwork. Inherited variables on the shell used to
     // invalidate styles for the whole page on every orientation sample.
     function render(now) {
@@ -71,6 +74,10 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
       const angle=Math.hypot(x,y)*(boot?2:1.6);
       for (const node of next) {
         if (!angle) clear(node);
+        else if (node.classList.contains('game-rail')) {
+          // One shared orientation for the row. Only the key faces transform.
+          node.style.setProperty('--rail-tilt',`rotateX(${y*1.5}deg) rotateY(${x*1.65}deg)`);
+        }
         else if (node.tagName==='H2') {
           // Move the whole heading as one plane without affecting word measurements.
           node.style.setProperty('--title-tilt',
