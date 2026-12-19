@@ -20,7 +20,7 @@ function guardCompatibilityClick() {
 }
 
 // Delay capture until movement establishes intent so taps and vertical page pans still work.
-export default function useSlideDrag(start, move, finish, { touchTaps = false, carousel = false, twoAxes = false } = {}) {
+export default function useSlideDrag(start, move, finish, { touchTaps = false, onTouchTap, carousel = false, twoAxes = false } = {}) {
   const gesture = useRef(null);
   const blockClick = useRef(false);
   function end(event) {
@@ -36,7 +36,7 @@ export default function useSlideDrag(start, move, finish, { touchTaps = false, c
           Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<7 &&
           event.timeStamp-drag.time<550 && drag.button && drag.button===event.target.closest('button')) {
         guardCompatibilityClick();
-        drag.button.click();
+        if (!onTouchTap?.(event,drag.button)) drag.button.click();
       }
       return;
     }

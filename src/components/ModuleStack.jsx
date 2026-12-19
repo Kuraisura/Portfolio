@@ -37,7 +37,7 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
   const [position, setPosition] = useState(initial);
   const index = wrap(position,count);
   const [zoom, setZoom] = useState(false);
-  const zoomLayer = useModuleZoom(viewport,setZoom);
+  const {layer:zoomLayer,onTouchTap} = useModuleZoom(viewport,setZoom);
   const reduced = useMotionPreference();
   const title = (asset, i) => findProjectMedia(project, asset)?.title || 'Preview ' + (i + 1);
 
@@ -73,7 +73,7 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
       const travel = Math.round(Math.abs(phase.get()-origin.start+coast));
       go(current.current+step*(count>3 ? Math.max(1,travel) : 1));
     },
-    {touchTaps:true,carousel:true}
+    {touchTaps:true,carousel:true,onTouchTap}
   );
 
   useImperativeHandle(ref, () => ({ go }));
