@@ -39,7 +39,7 @@
 .letter {
   display:block;width:138px;height:85px;border-radius:8px;position:relative;transform-style:preserve-3d;
   background:linear-gradient(125deg,#709dc6,#284578);box-shadow:0 5px 0 #28446d,0 15px 18px #02091942;
-  transform:rotateX(calc(-10deg + var(--tilt-x,0deg))) rotateY(calc(20deg + var(--tilt-y,0deg))) rotateZ(-8deg);
+  transform:rotateX(-10deg) rotateY(20deg) rotateZ(-8deg);
 }
 .letter-lid,.pocket,.pocket::after,.pocket::before {position:absolute;inset:0;display:block;content:'';border-radius:7px;}
 .letter-lid {transform-origin:top;background:linear-gradient(#6496c5,#bcebf7);clip-path:polygon(0 0,100% 0,50% 72%);transform:rotateX(-142deg);}
@@ -110,4 +110,28 @@
     transform:perspective(200px) var(--icon-tilt,rotateX(0deg) rotateY(0deg)) rotateX(6deg);
   }
   .award-strip button:active .issuer-mark {scale:.93;}
+}
+
+/* The envelope and icons move independently of the form and link targets. */
+#contact .contact-icon {
+  width:29px;height:29px;flex:none;padding:6px;border-radius:9px;
+  color:var(--page-text);background:color-mix(in srgb,var(--signal) 14%,var(--surface));
+  box-shadow:inset 0 1px 1px #ffffff60,0 1px #849ab2,0 3px #354760,0 5px 8px #06162b26;
+}
+#contact :is(.contact-icon,.flight-path svg,button[type=submit] svg) {
+  transform:perspective(200px) rotateX(6deg);
+}
+#contact :is(.flight-path svg,button[type=submit] svg) {
+  filter:drop-shadow(0 1.5px 0 color-mix(in srgb,currentColor 27%,transparent));
+}
+@media (prefers-reduced-motion:no-preference) {
+  #contact .contact-layout[data-motion=true] .letter {
+    transform:var(--icon-tilt,rotateX(0deg) rotateY(0deg))
+      rotateX(calc(-10deg + var(--tilt-x,0deg))) rotateY(calc(20deg + var(--tilt-y,0deg))) rotateZ(-8deg);
+  }
+  #contact .contact-layout :is(.contact-icon,.flight-path svg,button[type=submit] svg) {
+    transform:perspective(200px) var(--icon-tilt,rotateX(0deg) rotateY(0deg)) rotateX(6deg);
+    transition:transform .18s cubic-bezier(.2,.65,.35,1),translate .18s,rotate .18s,scale .18s;
+  }
+  #contact .letter {transition:transform .18s cubic-bezier(.2,.65,.35,1);}
 }

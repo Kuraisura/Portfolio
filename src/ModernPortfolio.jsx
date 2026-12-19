@@ -1229,7 +1229,7 @@ const ModernPortfolio = () => {
         {activeSection === 'contact' &&
         <footer id="contact" className="flex items-center py-8 sm:py-10 lg:py-12 scroll-mt-20">
           <div className="w-full">
-           <div className="contact-layout">
+           <div className="contact-layout" data-motion={tiltEnabled}>
              <div className="text-center mb-8 md:mb-12">
                <Letter length={draft.note?.length || 0} status={formStatus}
                  onWrite={()=>{(draft.name ? noteRef : nameRef).current?.focus();}}/>
@@ -1251,10 +1251,10 @@ const ModernPortfolio = () => {
                
                <div className="flex flex-col md:flex-row justify-center gap-3 md:gap-6 mt-4 md:mt-6 text-xs md:text-sm text-gray-600">
                  <div className="flex items-center justify-center gap-2">
-                   <Mail size={14} className="md:w-4 md:h-4" /> <a href="mailto:kuraisler.dev@gmail.com">kuraisler.dev@gmail.com</a>
+                   <Mail size={14} className="contact-icon" aria-hidden="true"/> <a href="mailto:kuraisler.dev@gmail.com">kuraisler.dev@gmail.com</a>
                  </div>
                  <div className="flex items-center justify-center gap-2">
-                   <Phone size={14} className="md:w-4 md:h-4" /> <a href="tel:+639452934417">+63 945 293 4417</a>
+                   <Phone size={14} className="contact-icon" aria-hidden="true"/> <a href="tel:+639452934417">+63 945 293 4417</a>
                  </div>
                </div>
              </div>
