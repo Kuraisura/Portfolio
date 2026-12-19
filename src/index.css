@@ -176,7 +176,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--page-bg);
   color: var(--page-text);
-  transition: background-color 220ms ease, color 220ms ease;
 }
 
 /* The repeating grid moves by exactly one cell for a seamless loop. Animating
@@ -276,8 +275,24 @@ body {
   object-fit: cover;
 }
 
-html.theme-changing #root {
-  opacity: 0.985;
+/* Fade one composited frame over the live palette, including gradients and fixed bars. */
+@keyframes palette-fade { to { opacity: 0; } }
+::view-transition { pointer-events: none; }
+::view-transition-group(root) { animation: none; }
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: palette-fade 360ms cubic-bezier(.4,0,.2,1) both;
+}
+@supports not selector(::view-transition-old(root)) {
+  @media (prefers-reduced-motion: no-preference) {
+    body, .startup, .console-shell, .console-bar, .control-hints,
+    .project-hub, .hub-header, .hub-header::before, .certificate-viewer,
+    .award-shell, .award-header, .volume-panel, .motion-note {
+      transition: background-color .32s ease, color .32s ease, border-color .32s ease;
+    }
+  }
 }
 
 @media (max-width: 639px) {
@@ -454,9 +469,6 @@ body[data-theme='dark'] .group:hover .dark-bg-icon,
 body[data-theme='dark'] .text-black { color: var(--page-text); }
 body[data-theme='dark'] .text-gray-800,
 body[data-theme='dark'] .text-gray-900 { color: var(--page-text); }
-
-/* Change control backgrounds and labels together, without an unreadable intermediate state. */
-html.theme-changing :is(.gal-control, .viewer-control, .viewer-secondary-link) { transition: none; }
 
 .project-gallery-stage { background: var(--surface-muted); }
 /* Responsive layout: readable content and viewport-bounded viewers. */

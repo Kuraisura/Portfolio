@@ -1,6 +1,7 @@
 import { themes as projectThemes } from './data/projectThemes';
 import { useMotionPreference } from './utils/motionPreference';
 import React, { useState, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { projects } from './data/projects';
 import ProjectViewer from './components/ProjectViewer';
 import ConsoleControls from './components/ConsoleControls';
@@ -338,7 +339,8 @@ const ModernPortfolio = () => {
   selectedProjectRef.current = selectedProject;
 
 
-  useEffect(() => {
+  const themeTransition = React.useRef(null);
+  React.useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.body.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
@@ -357,12 +359,18 @@ const ModernPortfolio = () => {
   }, []);
 
   const toggleTheme = () => {
-    const root = document.documentElement;
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    root.classList.add('theme-changing');
-    setTheme(nextTheme);
-    try { window.localStorage.setItem('portfolio-theme', nextTheme); } catch { /* keep theme usable without storage */ }
-    window.setTimeout(() => root.classList.remove('theme-changing'), reducedMotion ? 0 : 180);
+    const toggle = () => setTheme(current => current === 'dark' ? 'light' : 'dark');
+    themeTransition.current?.skipTransition();
+    if (reducedMotion || !document.startViewTransition) {
+      toggle();
+      return;
+    }
+    // Commit the root palette and React controls together before the new snapshot.
+    const transition = document.startViewTransition(() => flushSync(toggle));
+    themeTransition.current = transition;
+    transition.finished.then(() => {
+      if (themeTransition.current === transition) themeTransition.current = null;
+    });
   };
 
   useEffect(() => {
