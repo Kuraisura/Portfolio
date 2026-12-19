@@ -197,3 +197,73 @@
   pointer-events:none;width:calc(100% / var(--magnification,1));height:calc(100% / var(--magnification,1));
   transform:scale(var(--magnification,1));
 }
+
+/* Keep every rotating slide beneath the opaque title bar. */
+.project-hub .hub-preview {isolation:isolate;}
+.project-hub .module-scroll {isolation:isolate;}
+.project-hub .hub-header {z-index:120;background:var(--page-bg);}
+.boot-tools .motion-note {color:#f4fbff;border:1px solid #7eaac64d;}
+.boot-tools .viewer-theme-toggle {
+  display:grid;place-items:center;width:44px;height:44px;color:inherit;
+  border-radius:50%;background:#b9ddff14;border:1px solid #d8f5ff45;
+}
+[data-theme=light] .startup {
+  --signal:#075e68;color:#142b49;
+  background:radial-gradient(ellipse at 50% 62%,#d4f2f0,transparent 60%),linear-gradient(135deg,#fcfdff,#dee9fb);
+}
+[data-theme=light] .startup .word-face span {
+  background-image:linear-gradient(155deg,#193557 16%,#0c2342 44%,#345e80 70%,#142c4b);
+}
+[data-theme=light] .startup .word-edge {color:#97b6ce;}
+[data-theme=light] .startup .word-edge .brand-mark {color:#60b1ab;}
+[data-theme=light] .boot-tools :is(.viewer-theme-toggle,.motion-toggle,.boot-sound),
+[data-theme=light] .boot-tools .motion-note {
+  background:#f9fcff;color:#142b49;border:1px solid #b6c9df;
+}
+[data-theme=light] .boot-tools .motion-toggle[aria-pressed=true] {color:#075e68;border-color:currentColor;}
+.startup .start-symbols {gap:clamp(3px,.65vw,10px);}
+.startup .start-symbols .keycap {
+  width:clamp(44px,4vw,50px);height:clamp(44px,4vw,50px);background:none;box-shadow:none;
+}
+.startup .keycap::before {
+  content:'';position:absolute;inset:11%;border-radius:50%;
+  background:radial-gradient(circle at 40% 25%,#435064,#1f293b 56%,#0c1421);
+  box-shadow:inset 0 1px 2px #fff7,inset 0 -3px 5px #0008,0 2px 0 #080d15,0 4px 8px #0003;
+}
+.startup .keycap .pad-symbol {position:relative;width:41%;height:41%;}
+
+/* The control rim stays fixed while the glyph responds to direction. */
+.console-shell[data-section] :where(.hub-round,.module-controls button,.certificate-stage>button,.rail-frame>button,
+  .preview-steps>button:not(:nth-child(2)),.zoom-stage>button,.award-header button,
+  .viewer-theme-toggle,button[aria-label^="Previous "],button[aria-label^="Next "]):not(.device) {
+  --rim:var(--signal);
+  color:var(--page-text);
+  background:linear-gradient(155deg,color-mix(in srgb,var(--rim) 12%,var(--surface)),var(--surface));
+  border:1px solid color-mix(in srgb,var(--rim) 36%,var(--rule,transparent));
+  border-radius:38% / 46%;
+  box-shadow:inset 0 1px #ffffff38,0 2px 0 color-mix(in srgb,var(--rim) 32%,var(--page-bg)),0 4px 10px #06162b12;
+  transition:background-color .18s,border-color .18s,box-shadow .18s,translate .18s;
+}
+.console-shell :is(.hub-header,.award-header) button[aria-label^="Close"] {--rim:#ed6076;border-radius:50%;}
+.console-shell[data-section] .viewer-theme-toggle:not(.device) {--rim:#d9a33b;border-radius:50%;}
+.console-shell .console-tools .viewer-theme-toggle {
+  display:grid;place-items:center;flex:none;width:32px;height:32px;min-height:32px;
+}
+@media (max-width:480px) {
+  .console-shell .rail-frame>button {width:34px;height:38px;}
+  .console-shell .console-tools {gap:2px;}
+}
+@media (max-width:360px) {
+  .console-shell .console-tools {gap:0;}
+  .console-shell .console-brand {font-size:16px;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.console-shell,.boot-tools) :is(.hub-round,.viewer-theme-toggle,.award-header button,button[aria-label^="Previous "],button[aria-label^="Next "]) svg {transition:transform .23s ease-out;}
+  @media (hover:hover) {
+    .console-shell :is([data-back],button[aria-label^="Previous "]):hover svg {transform:translateX(-3px);}
+    .console-shell button[aria-label^="Next "]:hover svg {transform:translateX(3px);}
+    :is(.console-shell,.boot-tools) .viewer-theme-toggle:hover svg {transform:rotate(35deg);}
+    .console-shell :is(.hub-header,.award-header) button[aria-label^="Close"]:hover svg {transform:rotate(90deg);}
+  }
+  .console-shell :is(.hub-round,.module-controls button,.viewer-theme-toggle,button[aria-label^="Previous "],button[aria-label^="Next "]):active {translate:0 2px;}
+}

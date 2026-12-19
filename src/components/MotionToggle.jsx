@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Orbit } from 'lucide-react';
 import { enableMotion, useMotionPreference } from '../utils/motionPreference';
 
+let sensorPermissionRequested=false;
 const targets = '.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
 
 export default function MotionToggle({ enabled, setEnabled, boot=false }) {
@@ -9,7 +10,8 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const reduced = useMotionPreference();
 
   async function toggle() {
-    if (enabled && !reduced) {
+    const needsPermission=window.DeviceOrientationEvent?.requestPermission && !sensorPermissionRequested;
+    if (enabled && !reduced && !needsPermission) {
       setEnabled(false);
       enableMotion(false);
       setNotice('Tilt off');
@@ -17,6 +19,7 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
     }
     enableMotion(true);
     try {
+      sensorPermissionRequested=true;
       const sensor = window.DeviceOrientationEvent;
       if (sensor?.requestPermission && await sensor.requestPermission() !== 'granted') {
         setNotice('Motion permission declined. Using touch instead.');
@@ -75,14 +78,10 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
       if (!boot && !hasSensor) apply(10*(e.clientX/innerWidth-.5),10*(.5-e.clientY/innerHeight));
     }
     function reset(){base=null;apply(0,0);}
-    const timeout=setTimeout(()=>{
-      if(!hasSensor) setNotice('No sensor readings. Tilt follows touch or mouse movement.');
-    },3400);
     window.addEventListener('deviceorientation',tilt);
     window.addEventListener('pointermove',pointer,{passive:true});
     document.addEventListener('visibilitychange',reset);
     return ()=>{
-      clearTimeout(timeout);
       window.removeEventListener('deviceorientation',tilt);
       window.removeEventListener('pointermove',pointer);
       document.removeEventListener('visibilitychange',reset);
@@ -91,7 +90,8 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
     };
   },[enabled,reduced,boot]);
 
-  const label=reduced?'Enable animations and tilt':enabled?'Disable tilt effects':'Enable tilt effects';
+  const needsPermission=window.DeviceOrientationEvent?.requestPermission && !sensorPermissionRequested;
+  const label=needsPermission?'Allow device tilt':reduced?'Enable animations and tilt':enabled?'Disable tilt effects':'Enable tilt effects';
   return <>
     <button className="motion-toggle" aria-pressed={enabled && !reduced} aria-label={label} title={label} onClick={toggle}><Orbit size={19}/></button>
     {notice && <output role="status" className="motion-note">{notice}</output>}

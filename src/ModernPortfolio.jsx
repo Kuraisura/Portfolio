@@ -126,7 +126,7 @@ const ModernPortfolio = () => {
     let savedTheme = null;
     try { savedTheme = window.localStorage.getItem('portfolio-theme'); } catch { /* storage can be blocked on mobile */ }
     if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme;
-    return 'dark';
+    return 'light';
   };
   const [activeTab, setActiveTab] = useState('all');
   const [sortOrder, setSortOrder] = useState('newest'); // 'newest' | 'oldest'
@@ -292,7 +292,7 @@ const ModernPortfolio = () => {
   const [activeSection, setActiveSection] = useState(initialView.section);
   const audio = useConsoleAudio(activeSection, selectedProject);
   const { play } = audio;
-  const [tiltEnabled,setTiltEnabled] = useState(false);
+  const [tiltEnabled,setTiltEnabled] = useState(true);
   const [draft, setDraft] = useState({});
   const reducedMotion = useMotionPreference();
   const [certPage,setCertPage] = useState(0);
@@ -900,7 +900,15 @@ const ModernPortfolio = () => {
         });
 
   const highlighted = filteredProjects.find(item=>item.id===consoleId) ?? filteredProjects[0];
-  const [accent,glow] = projectThemes[highlighted?.title] ?? ['#67a9ff','#4956e2'];
+  const sectionColors = {
+    about:['#40b5bd','#7864ce'],
+    skills:['#548cff','#22bcc5'],
+    'work-experience':['#f19857','#d65f82'],
+    certificates:['#d99c32','#9764d6'],
+    education:['#4fbf86','#238287'],
+    contact:['#b55cbd','#4966de']
+  };
+  const [accent,glow] = sectionColors[activeSection] ?? projectThemes[highlighted?.title] ?? ['#67a9ff','#4956e2'];
 
   const viewerThemeToggle = (
     <button type="button" onClick={toggleTheme} className="viewer-control viewer-theme-toggle"
@@ -918,13 +926,13 @@ const ModernPortfolio = () => {
 
   return (
     <>
-    {!started && <Startup play={play} audio={audio} tiltEnabled={tiltEnabled} setTiltEnabled={setTiltEnabled}
+    {!started && <Startup themeToggle={viewerThemeToggle} theme={theme} play={play} audio={audio} tiltEnabled={tiltEnabled} setTiltEnabled={setTiltEnabled}
       reduced={reducedMotion} onFinish={setStarted} />}
     <div
       inert={!started}
       data-theme={theme}
       className="console-shell bg-[#FAFAFA] text-[#111] font-sans relative overflow-x-clip antialiased select-none"
-      data-library={activeSection==='projects'}
+      data-section={activeSection}
       style={{ backgroundColor: 'var(--page-bg)', color: 'var(--page-text)',
         '--library-accent':accent, '--library-glow':glow }}
     >

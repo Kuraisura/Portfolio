@@ -9,7 +9,7 @@ import VolumeControl from './VolumeControl';
 import MotionToggle from './MotionToggle';
 import './startup.css';
 
-export default function Startup({ play, audio, tiltEnabled, setTiltEnabled, onFinish, reduced }) {
+export default function Startup({ themeToggle, theme, play, audio, tiltEnabled, setTiltEnabled, onFinish, reduced }) {
   const connected = useController();
   const [leaving, setLeaving] = useState(false);
   const tilt = (node,x,y) => {
@@ -64,7 +64,7 @@ export default function Startup({ play, audio, tiltEnabled, setTiltEnabled, onFi
   }, [start, leaving]);
 
   return <div className={'startup' + (leaving ? ' powering-on' : '')} role="dialog" aria-modal="true" aria-label="Start Kuraisler">
-    <KineticGrid className="boot-grid" color="#7db0cb" accentColor="#90ffe9"/>
+    <KineticGrid className="boot-grid" color={theme==="light"?"#385f9c":"#7db0cb"} accentColor={theme==="light"?"#087774":"#90ffe9"}/>
     <button type="button" className="boot-start" aria-label="Kuraisler. Press any button to start" onClick={start} autoFocus {...drag}
       onPointerMove={event=>{
         drag.onPointerMove(event);
@@ -83,6 +83,7 @@ export default function Startup({ play, audio, tiltEnabled, setTiltEnabled, onFi
         </button>)}
     </div>
     <div className="boot-tools">
+      {themeToggle}
       <MotionToggle boot enabled={tiltEnabled} setEnabled={setTiltEnabled}/>
       <VolumeControl boot audio={audio}/>
     </div>
