@@ -209,18 +209,19 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
   border-radius:4px 6px 4px 8px;
 }
 #projects .console-copy {min-width:0;}
-#projects .console-copy h2 {
-  --depth-color:color-mix(in srgb,var(--tone) 38%,#192643);
+#projects .console-copy h2 {--title-accent:var(--tone);line-height:1.1;}
+.screen .section-heading h2 {--title-accent:var(--library-accent);}
+:is(#projects .console-copy,.screen .section-heading) h2 {
+  --depth-color:color-mix(in srgb,var(--title-accent) 38%,#192643);
   text-shadow:0 .012em var(--depth-color),.008em .025em var(--depth-color),
     .016em .038em var(--depth-color),.024em .05em var(--depth-color),.04em .09em .13em #02091842;
-  line-height:1.1;
 }
-[data-theme=light] #projects .console-copy h2 {
-  --depth-color:color-mix(in srgb,var(--tone) 36%,#9eaec6);
+[data-theme=light] :is(#projects .console-copy,.screen .section-heading) h2 {
+  --depth-color:color-mix(in srgb,var(--title-accent) 36%,#9eaec6);
 }
 #projects .console-copy h2 span {display:inline-block;white-space:nowrap;}
 @media (prefers-reduced-motion:no-preference) {
-  #projects .console-copy h2 {
+  :is(#projects .console-copy,.screen .section-heading) h2 {
     transform:perspective(1200px) var(--title-tilt,translate3d(0,0,0) rotateX(0deg) rotateY(0deg));
     transition:transform .18s cubic-bezier(.2,.65,.35,1);
   }

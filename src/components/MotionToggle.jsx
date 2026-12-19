@@ -4,7 +4,7 @@ import { Orbit, CircleSlash } from 'lucide-react';
 import { enableMotion, useMotionPreference } from '../utils/motionPreference';
 
 let sensorPermissionRequested=false;
-const targets = '#projects .console-copy h2,.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
+const targets = '#projects .console-copy h2,.section-heading h2,.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
 
 export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const [notice,setNotice] = useState('');
