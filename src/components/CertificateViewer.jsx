@@ -2,7 +2,7 @@ import { useMotionPreference } from '../utils/motionPreference';
 import useWindowMotion from './useWindowMotion';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion as M } from 'motion/react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, X, ZoomOut } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Trophy, X, ZoomOut } from 'lucide-react';
 import IssuerMark from './IssuerMark';
 import useModuleZoom from './useModuleZoom';
 import useSlideDrag from './useSlideDrag';
@@ -66,7 +66,10 @@ export default function CertificateViewer({ award, awards, change, close, themeT
   return <M.div {...windowMotion} className="certificate-viewer" role="dialog" aria-modal="true" aria-labelledby="certificate-modal-title">
     <div className="award-shell">
       <header className="award-header">
-        <IssuerMark issuer={award.issuer}/>
+        <span className="award-emblem" aria-hidden="true">
+          <IssuerMark issuer={award.issuer}/>
+          <span className="award-medal"><Trophy size={13}/></span>
+        </span>
         <div aria-live="polite">
           <small>{award.issuer}</small>
           <h2 id="certificate-modal-title">{award.name}</h2>

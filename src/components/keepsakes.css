@@ -16,7 +16,7 @@
   perspective:540px;width:156px;height:74px;align-self:center;padding:0;margin:0 0 6px;
   color:inherit;background:none;border:0;box-shadow:none;overflow:visible;
 }
-.seal {position:relative;width:66px;height:66px;transform-style:preserve-3d;transform:rotateY(-19deg) rotateX(10deg);}
+.seal {display:block;position:relative;width:66px;height:66px;transform-style:preserve-3d;transform:rotateY(-19deg) rotateX(10deg);}
 .seal-face,.seal-back {
   position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;
   background:conic-gradient(from 32deg,#e7f6ff,#8292ae,#f0ffff,#7bd4d3,#7e98b3,#f4ffff,#91a5ce,#e7f6ff);
@@ -83,4 +83,31 @@
 @media(prefers-reduced-motion:no-preference) {
   .letter-control[data-status=submitting] .letter {animation:letter-dispatch .7s ease-in-out infinite alternate;}
   @keyframes letter-dispatch {to{translate:14px -8px;rotate:6deg;}}
+}
+
+/* The seal flips inside the tilt layer, leaving its preview button stationary. */
+.seal-axis,.award-emblem {
+  display:block;position:relative;flex:none;transform-style:preserve-3d;pointer-events:none;
+}
+.certificate-viewer .issuer-mark {
+  box-shadow:inset 0 1px 1px #ffffff80,0 1px #849ab2,0 3px #354760,0 5px 8px #06162b33;
+}
+.award-emblem,.award-strip .issuer-mark {transform:perspective(200px) rotateX(6deg);}
+.award-emblem {margin-right:4px;}
+.award-medal {
+  position:absolute;right:-3px;bottom:-4px;display:grid;place-items:center;
+  width:20px;height:20px;border-radius:50%;color:#492d0b;
+  background:linear-gradient(140deg,#fff4b7,#efb444);
+  box-shadow:inset 0 0 0 1px #fff4bc,0 2px #98601b,0 3px 5px #06162b55;
+  transform:translateZ(5px);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .seal-axis,.award-emblem,.award-strip .issuer-mark {
+    transition:transform .18s cubic-bezier(.2,.65,.35,1),scale .18s;
+  }
+  .seal-axis {transform:var(--icon-tilt,rotateX(0deg) rotateY(0deg));}
+  .award-emblem,.award-strip .issuer-mark {
+    transform:perspective(200px) var(--icon-tilt,rotateX(0deg) rotateY(0deg)) rotateX(6deg);
+  }
+  .award-strip button:active .issuer-mark {scale:.93;}
 }
