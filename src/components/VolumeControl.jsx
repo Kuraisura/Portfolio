@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ToggleIcon from './ToggleIcon';
 import { Volume2, VolumeX } from 'lucide-react';
 
 export default function VolumeControl({ audio, boot=false }) {
@@ -6,7 +7,7 @@ export default function VolumeControl({ audio, boot=false }) {
   const [open,setOpen]=useState(false);
   const root=useRef(null);
   const trigger=useRef(null);
-  const Icon=muted || !volume ? VolumeX : Volume2;
+  const iconProps={active:!muted && volume>0,onIcon:Volume2,offIcon:VolumeX};
   useEffect(()=>{
     if (!open) return;
     function dismiss(e) {
@@ -30,10 +31,10 @@ export default function VolumeControl({ audio, boot=false }) {
   return <div className="volume-control" ref={root}>
     <button type="button" className={boot?'boot-sound':'sound-toggle'} ref={trigger}
       aria-label="Sound settings" title="Sound settings" aria-expanded={open} onClick={()=>setOpen(!open)}>
-      <Icon size={20}/>
+      <ToggleIcon {...iconProps} size={20}/>
     </button>
     {open && <div className="volume-panel" role="group" aria-label="Interface sounds">
-      <button type="button" aria-label={muted?'Enable sounds':'Mute sounds'} onClick={toggleMute}><Icon size={18}/></button>
+      <button type="button" aria-label={muted?'Enable sounds':'Mute sounds'} onClick={toggleMute}><ToggleIcon {...iconProps} size={18}/></button>
       <input type="range" aria-label="Interface volume" min="0" max="100" value={muted?0:volume}
         onChange={e=>changeVolume(Number(e.target.value))} onPointerUp={()=>play('select')} onKeyUp={()=>play('select')}/>
       <output>{muted?0:volume}%</output>

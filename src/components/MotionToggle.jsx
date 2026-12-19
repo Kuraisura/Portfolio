@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Orbit } from 'lucide-react';
+import ToggleIcon from './ToggleIcon';
+import { Orbit, CircleSlash } from 'lucide-react';
 import { enableMotion, useMotionPreference } from '../utils/motionPreference';
 
 let sensorPermissionRequested=false;
@@ -9,13 +10,20 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const [notice,setNotice] = useState('');
   const reduced = useMotionPreference();
 
-  async function toggle() {
+  async function toggle(event) {
     const needsPermission=window.DeviceOrientationEvent?.requestPermission && !sensorPermissionRequested;
     if (enabled && !reduced && !needsPermission) {
       setEnabled(false);
       enableMotion(false);
       setNotice('Tilt off');
       return;
+    }
+    // The permission prompt can leave tilt enabled, with no icon swap to animate.
+    if (needsPermission && enabled && !reduced && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      event.currentTarget.querySelector('.toggle-icon').animate(
+        [{transform:'rotate(-135deg) scale(.55)',opacity:.35},{transform:'none',opacity:1}],
+        {duration:360,easing:'cubic-bezier(.4,0,.2,1)'}
+      );
     }
     enableMotion(true);
     try {
@@ -93,7 +101,9 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const needsPermission=window.DeviceOrientationEvent?.requestPermission && !sensorPermissionRequested;
   const label=needsPermission?'Allow device tilt':reduced?'Enable animations and tilt':enabled?'Disable tilt effects':'Enable tilt effects';
   return <>
-    <button className="motion-toggle" aria-pressed={enabled && !reduced} aria-label={label} title={label} onClick={toggle}><Orbit size={19}/></button>
+    <button className="motion-toggle" aria-pressed={enabled && !reduced} aria-label={label} title={label} onClick={toggle}>
+      <ToggleIcon active={enabled && !reduced} onIcon={Orbit} offIcon={CircleSlash} size={19}/>
+    </button>
     {notice && <output role="status" className="motion-note">{notice}</output>}
   </>;
 }

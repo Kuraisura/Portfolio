@@ -266,3 +266,16 @@
   }
   .console-shell :is(.hub-round,.module-controls button,.viewer-theme-toggle,button[aria-label^="Previous "],button[aria-label^="Next "]):active {translate:0 2px;}
 }
+
+/* Share the theme switch easing without snapshotting the rest of the screen. */
+:is(.volume-control,.motion-toggle) .toggle-icon {
+  display:grid;place-items:center;gap:0;color:inherit;pointer-events:none;
+}
+.toggle-icon > svg {grid-area:1 / 1;transform-origin:center;}
+.toggle-icon[data-active=false] > svg:first-child {opacity:0;transform:rotate(-135deg) scale(.55);}
+.toggle-icon[data-active=true] > svg:last-child {opacity:0;transform:rotate(135deg) scale(.55);}
+@media (prefers-reduced-motion:no-preference) {
+  .toggle-icon > svg {transition:transform var(--theme-timing),opacity var(--theme-timing);}
+  .volume-control [aria-expanded] .toggle-icon {transition:transform var(--theme-timing);}
+  .volume-control [aria-expanded=true] .toggle-icon {transform:rotate(-12deg) scale(1.08);}
+}
