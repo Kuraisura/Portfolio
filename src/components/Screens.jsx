@@ -1,6 +1,7 @@
+import { useMotionPreference } from '../utils/motionPreference';
 import useSlideDrag from './useSlideDrag';
 import { useRef, useState } from 'react';
-import { AnimatePresence, motion as M, useIsPresent, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion as M, useIsPresent } from 'motion/react';
 import TimelineCylinder from './TimelineCylinder';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { projects } from '../data/projects';
@@ -17,7 +18,7 @@ export function SectionHeading({ children, actions }) {
 
 function Screen({ id, children }) {
   const present = useIsPresent();
-  const reduce = useReducedMotion();
+  const reduce = useMotionPreference();
   const name = destinations.find(([key]) => key === id)[1];
   return <M.main className="screen" data-screen={id} aria-label={name} inert={!present}
     initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
@@ -55,7 +56,7 @@ export function SkillsScreen({ categories, skills, onProject }) {
   const [selection,select] = useState('');
   const current = groupSkills.find(item=>item.name===selection) || groupSkills[0];
   const matches = projects.filter(p => usesTechnology(p,current.name));
-  const reduce = useReducedMotion();
+  const reduce = useMotionPreference();
   return <section id="skills" className="screen-body">
     <SectionHeading>Frameworks &amp; Technologies</SectionHeading>
     <div className="skill-tabs">
@@ -88,7 +89,7 @@ export function TimelineScreen({ jobs, schools, onProject }) {
   const entries=jobs || schools;
   const [index,setIndex]=useState(0);
   const list=useRef(null);
-  const reduce=useReducedMotion();
+  const reduce=useMotionPreference();
   const count=entries.length;
   const select = i => {
     const next=(i+count)%count;

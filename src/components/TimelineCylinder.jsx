@@ -1,5 +1,6 @@
+import { useMotionPreference } from '../utils/motionPreference';
 import { useEffect, useRef } from 'react';
-import { animate, motion as M, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { animate, motion as M, useMotionValue, useTransform } from 'motion/react';
 import { BookOpen, GraduationCap, Library, Pencil, School } from 'lucide-react';
 import BrandMark from './BrandMark';
 import KineticGrid from './KineticGrid';
@@ -33,7 +34,7 @@ function Face({ item, i, count, phase, selected, onSelect }) {
 
 export default function TimelineCylinder({entries,index,select,list}) {
   const count=entries.length;
-  const reduce=useReducedMotion();
+  const reduce=useMotionPreference();
   const phase=useMotionValue(index);
   const destination=useRef(index);
   const gesture=useSlideDrag(

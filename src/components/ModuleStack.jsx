@@ -1,9 +1,11 @@
+import { useMotionPreference } from '../utils/motionPreference';
 import { animate, motion as M, useMotionValue, useTransform } from 'motion/react';
 import { tiltProps } from '../utils/tilt';
 import useSlideDrag from './useSlideDrag';
-import { useCallback, useImperativeHandle, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { Monitor, Tablet, Smartphone, Maximize2, ArrowRight, ArrowLeft, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
-import { findProjectMedia, moduleImage } from '../utils/projectMedia';
+import ModuleImage from './ModuleImage';
+import { findProjectMedia } from '../utils/projectMedia';
 
 const wrap = (n, count) => ((n % count) + count) % count;
 
@@ -32,14 +34,8 @@ export default function ModuleStack({ ref, project, assets, initial, device, set
   const [position, setPosition] = useState(initial);
   const index = wrap(position,count);
   const [zoom, setZoom] = useState(false);
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduced = useMotionPreference();
   const title = (asset, i) => findProjectMedia(project, asset)?.title || 'Preview ' + (i + 1);
-  useEffect(() => {
-    const media = matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(media.matches);
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
 
   const go = useCallback(requested => {
     const next = wrap(requested,count);
@@ -138,7 +134,7 @@ export default function ModuleStack({ ref, project, assets, initial, device, set
                   <button {...(active && onExpand ? tiltProps(3) : {})} type="button" tabIndex={active?0:-1}
                     onClick={() => !active ? go(at) : onExpand ? onExpand() : setZoom(true)}
                     aria-label={!active ? 'View '+title(src,i) : onExpand ? 'Expand module' : 'Zoom in'}>
-                    <img src={onExpand ? moduleImage(preview(src)) : preview(src)} alt={title(src,i)}
+                    <ModuleImage key={preview(src)} asset={preview(src)} original={!onExpand} alt={title(src,i)}
                       decoding="async" fetchPriority={active?'high':'auto'} draggable="false"/>
                   </button>}
               </div>

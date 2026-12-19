@@ -1,6 +1,7 @@
+import { useMotionPreference } from '../utils/motionPreference';
 import useWindowMotion from './useWindowMotion';
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion as M, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion as M } from 'motion/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, X } from 'lucide-react';
 import IssuerMark from './IssuerMark';
 import useSlideDrag from './useSlideDrag';
@@ -22,7 +23,7 @@ function Document({ award }) {
 }
 
 export default function CertificateViewer({ award, awards, change, close, themeToggle, play }) {
-  const reduce=useReducedMotion();
+  const reduce=useMotionPreference();
   const [direction,setDirection]=useState(1);
   const index=awards.findIndex(item=>item.id===award.id);
   const many=awards.length>1;

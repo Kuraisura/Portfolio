@@ -123,7 +123,7 @@ main > :is(section,footer)::before { content:''; position:absolute; top:0; left:
 main > section h2 svg, main footer h2 svg { padding:7px; background:linear-gradient(135deg,#5083ff,#384fc3); border-radius:11px; color:white!important; width:38px; height:38px; }
 body[data-theme=dark] main :is(.bg-white,.bg-gray-50) { background:linear-gradient(130deg,#182b47,#0e1b31); border-color:#92b3ff29; }
 @media(prefers-reduced-motion:reduce){
-  .console-home *,main > section > div,.project-dialog-frame { animation:none!important; transition:none!important; }
+  html:not([data-motion-on]) :is(.console-home *,main > section > div,.project-dialog-frame) { animation:none!important; transition:none!important; }
   .module-slot { position:relative; }
 }
 .game-rail button { position:relative; }

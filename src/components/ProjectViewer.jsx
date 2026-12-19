@@ -1,3 +1,4 @@
+import { motionReduced } from '../utils/motionPreference';
 import useWindowMotion from './useWindowMotion';
 import { motion as M } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
@@ -43,7 +44,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
     if (!tile) return;
     const strip = tile.parentElement;
     strip.scrollTo({left:tile.offsetLeft - (strip.clientWidth - tile.offsetWidth)/2,
-      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      behavior:motionReduced() ? 'instant' : 'smooth'});
   }, [index,tab,full]);
 
   useEffect(() => {
@@ -110,7 +111,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
               <button key={title} onClick={()=>{
                 const section=viewer.current.querySelector('[data-chapter="'+i+'"]');
                 section.focus({preventScroll:true});
-                section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+                section.scrollIntoView({block:'start',behavior:motionReduced()?'instant':'smooth'});
               }}><span>0{i+1}</span>{title}</button>)}
           </nav>
           <ProjectDetails project={project}/>

@@ -1,9 +1,11 @@
+import { motionReduced } from '../utils/motionPreference';
 import { tiltProps } from '../utils/tilt';
 import MotionToggle from './MotionToggle';
 import ProjectFilter from './ProjectFilter';
 import useSlideDrag from './useSlideDrag';
 import { memo, useLayoutEffect, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2, LayoutGrid, User, Zap, Briefcase, Trophy, GraduationCap, Mail, X, FileDown, ArrowDownUp, Eye, Volume2, VolumeX } from 'lucide-react';
+import ModuleImage from './ModuleImage';
 import { findProjectMedia, moduleImage } from '../utils/projectMedia';
 import { motion as M } from 'motion/react';
 import './console.css';
@@ -31,7 +33,14 @@ export function ConsoleNav({ items, active, navigate, toggle, views, muted, togg
     }}>
       {items.map(([id,item]) => {
         const Icon = symbols[id];
-        return <button key={id} aria-label={item} aria-current={id === active ? 'page' : undefined} onClick={() => navigate(id)}>
+        return <button key={id} aria-label={item} aria-current={id === active ? 'page' : undefined} onClick={event => {
+          if (!motionReduced() && window.innerWidth<=1100) {
+            const icon=event.currentTarget.querySelector("svg");
+            icon.getAnimations().forEach(animation=>animation.cancel());
+            icon.animate([{transform:"scale(.8)"},{transform:"translateY(-4px) scale(1.18)",offset:.46},{transform:"scale(.96)",offset:.78},{transform:"scale(1)"}],{duration:340,easing:"ease-out"});
+          }
+          navigate(id);
+        }}>
           {id === active && <M.span className="nav-focus" layoutId="navigation" transition={{type:'spring',stiffness:420,damping:36}} />}
           <Icon size={20}/><span className="full-label">{item}</span><span className="short-label">{shortLabels[id] || item}</span>
         </button>;
@@ -58,7 +67,9 @@ const editions = {
 };
 
 const AmbientLines = memo(function AmbientLines({ project }) {
-  const lines = Array.from({length: 28}, (_, i) => {
+  const compact = matchMedia('(any-pointer:coarse)').matches;
+  const lines = Array.from({length: compact ? 10 : 28}, (_, line) => {
+    const i = compact ? line*3 : line;
     const y = 420 + i * 5;
     const phase = project.id * .71;
     if (project.title.startsWith('Chrono')) {
@@ -67,7 +78,7 @@ const AmbientLines = memo(function AmbientLines({ project }) {
     if (['Ryoshu','Musikk','SeismicWatch','Neural Lens','STITimer'].includes(project.title)) {
       const points = Array.from({length:181}, (_, n) => {
         const amplitude = Math.sin(n*.085+phase)**8 * (100+i*2);
-        return [n*8, y+amplitude*Math.sin(n*.75+i*.07)];
+        return [n*8, Math.round(y+amplitude*Math.sin(n*.75+i*.07))];
       });
       return <polyline points={points.join(' ')} key={i}/>;
     }
@@ -87,6 +98,20 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
   const [accent, glow, start] = themes[project.title] || ['#67a9ff','#4956e2',0];
   const assets = project.screenshots;
   const position = moduleIndex?.project === project.id ? moduleIndex.index : start;
+  // Warm only adjacent captures after selection settles, never during a fast scrub.
+  useEffect(()=>{
+    if (grid || navigator.connection?.saveData) return;
+    const timer=setTimeout(()=>{
+      const adjacent = [-1,1].map(step=>assets[(position+step+assets.length)%assets.length]);
+      for (const src of new Set(adjacent)) {
+        if(!src || src===assets[position]) continue;
+        const image=new Image();
+        image.fetchPriority='low';
+        image.src=moduleImage(src);
+      }
+    },350);
+    return ()=>clearTimeout(timer);
+  },[assets,position,grid]);
   const direction = useRef(1);
   const preview = (index,delta) => {
     direction.current=delta;
@@ -112,7 +137,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
       const left = tile.offsetLeft-12;
       const right = tile.offsetLeft+tile.offsetWidth+12-list.clientWidth;
       const x = Math.max(right,Math.min(left,list.scrollLeft));
-      list.scrollTo({left:x,behavior: Math.abs(x-list.scrollLeft)>list.clientWidth || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      list.scrollTo({left:x,behavior: Math.abs(x-list.scrollLeft)>list.clientWidth || motionReduced() ? 'instant' : 'smooth'});
     };
     adjust();
     window.addEventListener('resize', adjust);
@@ -124,7 +149,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
   // Keep buttons mounted so focus and pointer capture survive every change.
   useLayoutEffect(()=>{
     const root=feature.current;
-    if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!root || motionReduced()) return;
     const animation=root.querySelector('.device-stage').animate([
       {transform:'translateX('+direction.current*9+'%)',opacity:.25},
       {transform:'translateX(0)',opacity:1}
@@ -132,7 +157,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
     return ()=>animation.cancel();
   },[project.id,position,grid]);
   useLayoutEffect(()=>{
-    if (!feature.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!feature.current || motionReduced()) return;
     const animation=feature.current.querySelector('.console-copy').animate([
       {transform:'translateX('+direction.current*26+'px)',opacity:.4},
       {transform:'translateX(0)',opacity:1}
@@ -142,7 +167,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
   const swipe = useSlideDrag(
     node => node.clientWidth,
     (node,width,dx) => {
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      if (!motionReduced())
         node.style.translate = Math.max(-width*.12,Math.min(width*.12,dx*.45))+'px';
     },
     (node,_,delta) => {
@@ -229,7 +254,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
               ? (delta === -1 ? 1 : 8) : wrap(position+delta);
             return <button {...tiltProps(6)} key={delta} onPointerEnter={hover} className={'device slot'+delta} aria-label={delta?'Preview '+label(i):'Open '+label(i)}
               onClick={()=>delta?preview(i,delta):open(project,i)}>
-              <img decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} src={moduleImage(assets[i])} draggable="false" />
+              <ModuleImage key={assets[i]} decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} asset={assets[i]} draggable="false" />
             </button>;
           })}
         </div>

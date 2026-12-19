@@ -1,10 +1,11 @@
+import { useMotionPreference } from '../utils/motionPreference';
 import { useState } from 'react';
-import { useIsPresent, useReducedMotion } from 'motion/react';
+import { useIsPresent } from 'motion/react';
 
 // Preserve the launch point even after the dialog takes focus.
 export default function useWindowMotion(selector) {
   const present = useIsPresent();
-  const reduce = useReducedMotion();
+  const reduce = useMotionPreference();
   const [transformOrigin] = useState(() => {
     const source = document.querySelector(selector) || document.activeElement;
     const box = source?.getBoundingClientRect();

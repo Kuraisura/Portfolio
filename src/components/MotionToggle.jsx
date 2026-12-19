@@ -1,78 +1,100 @@
 import { useEffect, useState } from 'react';
 import { Orbit } from 'lucide-react';
-import { useReducedMotion } from 'motion/react';
+import { enableMotion, useMotionPreference } from '../utils/motionPreference';
+
+const targets = '.device-stage,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-track[data-flat=false] .module-card';
 
 export default function MotionToggle() {
   const [enabled,setEnabled] = useState(false);
   const [notice,setNotice] = useState('');
-  const reduced = useReducedMotion();
+  const reduced = useMotionPreference();
 
   async function toggle() {
-    if (enabled) {setEnabled(false);return;}
+    if (enabled && !reduced) {
+      setEnabled(false);
+      enableMotion(false);
+      setNotice('Tilt off');
+      return;
+    }
+    enableMotion(true);
     try {
       const sensor = window.DeviceOrientationEvent;
       if (sensor?.requestPermission && await sensor.requestPermission() !== 'granted') {
-        setNotice('Motion permission declined');
-        return;
-      }
-      setNotice('');
-      setEnabled(true);
+        setNotice('Motion permission declined. Using touch instead.');
+      } else setNotice('Motion on. Tilt your device to try it.');
     } catch {
-      setNotice('Motion permission unavailable');
+      setNotice('Motion sensor unavailable. Using touch instead.');
     }
+    setEnabled(true);
   }
 
   useEffect(()=>{
     if (!notice) return;
-    const timer=setTimeout(()=>setNotice(''),3500);
+    const timer=setTimeout(()=>setNotice(''),3200);
     return ()=>clearTimeout(timer);
   },[notice]);
 
   useEffect(()=>{
     if (!enabled || reduced) return;
-    let base, frame, x=0, y=0, hasSensor=false;
-    const shell=document.querySelector('.console-shell');
-    const limit=n=>Math.min(5,Math.max(-5,n));
+    let base, frame, x=0, y=0, hasSensor=false, last=0;
+    let previous=[];
+    const limit=n=>Math.round(Math.min(6,Math.max(-6,n))*4)/4;
+    const clear=node=>node.style.removeProperty('rotate');
+    // Rotate only visible artwork. Inherited variables on the shell used to
+    // invalidate styles for the whole page on every orientation sample.
+    function render(now) {
+      frame=0;
+      if (now-last<32) {frame=requestAnimationFrame(render);return;}
+      last=now;
+      const root=document.querySelector('.project-hub:not([inert]),.certificate-viewer:not([inert])') ||
+        document.querySelector('.screen:not([inert])');
+      const next=Array.from(root?.querySelectorAll(targets) || []);
+      previous.forEach(node=>{if(!next.includes(node)) clear(node);});
+      const angle=Math.hypot(x,y);
+      for (const node of next) {
+        if (!angle) clear(node);
+        else node.style.rotate=y+' '+x+' 0 '+angle+'deg';
+      }
+      previous=next;
+    }
     function apply(horizontal,vertical) {
       if(document.hidden) return;
-      x=limit(horizontal);
-      y=limit(vertical);
-      if(frame) return;
-      frame=requestAnimationFrame(()=>{
-        frame=0;
-        shell.style.setProperty('--orbit-x',x.toFixed(1)+'deg');
-        shell.style.setProperty('--orbit-y',y.toFixed(1)+'deg');
-      });
+      const a=limit(horizontal), b=limit(vertical);
+      if (x===a && y===b) return;
+      x=a;y=b;
+      if(!frame) frame=requestAnimationFrame(render);
     }
     function tilt({beta,gamma}) {
       if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
       hasSensor=true;
       const angle=(screen.orientation?.angle ?? window.orientation ?? 0)*Math.PI/180;
       if (!base || base.angle!==angle) base={beta,gamma,angle};
-      const h=(gamma-base.gamma)*.2, v=(beta-base.beta)*.2;
-      apply(h*Math.cos(angle)+v*Math.sin(angle), h*Math.sin(angle)-v*Math.cos(angle));
+      const h=(gamma-base.gamma)*.32, v=(beta-base.beta)*.32;
+      apply(h*Math.cos(angle)+v*Math.sin(angle),h*Math.sin(angle)-v*Math.cos(angle));
     }
     function pointer(e) {
-      if (!hasSensor) apply(8*(e.clientX/innerWidth-.5),8*(.5-e.clientY/innerHeight));
+      if (!hasSensor) apply(10*(e.clientX/innerWidth-.5),10*(.5-e.clientY/innerHeight));
     }
     function reset(){base=null;apply(0,0);}
+    const timeout=setTimeout(()=>{
+      if(!hasSensor) setNotice('No sensor readings. Tilt follows touch or mouse movement.');
+    },3400);
     window.addEventListener('deviceorientation',tilt);
     window.addEventListener('pointermove',pointer,{passive:true});
     document.addEventListener('visibilitychange',reset);
     return ()=>{
+      clearTimeout(timeout);
       window.removeEventListener('deviceorientation',tilt);
       window.removeEventListener('pointermove',pointer);
       document.removeEventListener('visibilitychange',reset);
       cancelAnimationFrame(frame);
-      shell.style.removeProperty('--orbit-x');
-      shell.style.removeProperty('--orbit-y');
+      previous.forEach(clear);
     };
   },[enabled,reduced]);
 
-  if (reduced) return null;
-  const label=enabled?'Disable tilt effects':'Enable tilt effects';
+  const label=reduced?'Enable animations and tilt':enabled?'Disable tilt effects':'Enable tilt effects';
   return <>
-    <button className="motion-toggle" aria-pressed={enabled} aria-label={label} title={label} onClick={toggle}><Orbit size={19}/></button>
+    <button className="motion-toggle" aria-pressed={enabled && !reduced} aria-label={label} title={label} onClick={toggle}><Orbit size={19}/></button>
     {notice && <output role="status" className="motion-note">{notice}</output>}
   </>;
 }

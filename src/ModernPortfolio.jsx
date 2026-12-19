@@ -1,3 +1,4 @@
+import { useMotionPreference } from './utils/motionPreference';
 import React, { useState, useEffect } from 'react';
 import { projects } from './data/projects';
 import ProjectViewer from './components/ProjectViewer';
@@ -12,7 +13,7 @@ import IssuerMark from './components/IssuerMark';
 import { destinations, resolveScreen } from './data/destinations';
 import { SectionHeading, ScreenStage, SkillsScreen, TimelineScreen } from './components/Screens';
 import { Filter } from 'bad-words';
-import { AnimatePresence, MotionConfig, useReducedMotion } from 'motion/react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { 
   ArrowUpRight, 
   Mail, 
@@ -289,7 +290,7 @@ const ModernPortfolio = () => {
   const [activeSection, setActiveSection] = useState(initialView.section);
   const { play, muted, toggleMute } = useConsoleAudio(activeSection, selectedProject);
   const [draft, setDraft] = useState({});
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMotionPreference();
   const [certPage,setCertPage] = useState(0);
   const [viewCount, setViewCount] = useState(null);
 
@@ -1062,7 +1063,7 @@ const ModernPortfolio = () => {
         </aside>
       )}
 
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}>
         <ConsoleNav items={destinations} active={activeSection} navigate={navigate} toggle={viewerThemeToggle}
           views={viewCount} muted={muted} toggleMute={toggleMute} blocked={!!(selectedProject || selectedCertificate)} />
         <ScreenStage id={activeSection} blocked={!!(selectedProject || selectedCertificate)}>
