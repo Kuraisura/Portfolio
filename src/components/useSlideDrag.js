@@ -50,6 +50,14 @@ export default function useSlideDrag(start, move, finish, { touchTaps = false, c
   }
   return {
     onPointerDown(e) {
+      if (!e.isPrimary && e.pointerType==='touch' && gesture.current && e.currentTarget.dataset.allowPinch==='true') {
+        const drag = gesture.current;
+        gesture.current=null;
+        blockClick.current=true;
+        delete e.currentTarget.dataset.dragging;
+        if (drag.active) finish(e.currentTarget,drag.origin,0);
+        return;
+      }
       if (!e.isPrimary || e.button !== 0 || e.target.closest('video')) return;
       blockClick.current=false;
       gesture.current={button:e.target.closest('button'),x:e.clientX,y:e.clientY,id:e.pointerId,time:e.timeStamp};

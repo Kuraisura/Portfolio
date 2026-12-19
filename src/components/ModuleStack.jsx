@@ -1,3 +1,4 @@
+import useModuleZoom from './useModuleZoom';
 import Hardware from './Hardware';
 import { captureKey, devicesFor, isWeb } from '../utils/deviceModel';
 import { useMotionPreference } from '../utils/motionPreference';
@@ -36,6 +37,7 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
   const [position, setPosition] = useState(initial);
   const index = wrap(position,count);
   const [zoom, setZoom] = useState(false);
+  const zoomLayer = useModuleZoom(viewport,setZoom);
   const reduced = useMotionPreference();
   const title = (asset, i) => findProjectMedia(project, asset)?.title || 'Preview ' + (i + 1);
 
@@ -118,7 +120,7 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
             isWeb(project) && ['phone','ipad'].includes(captureKey(device)) ? 'Desktop capture fitted to frame' : 'Original fit to frame'}</small>
         </div>
       </div>}
-      <div {...drag} ref={viewport} hidden={zoom} className="module-scroll" tabIndex={0} aria-label="Project modules" role="region"
+      <div {...drag} ref={viewport} hidden={zoom} className="module-scroll" data-allow-pinch={!video(assets[index])} tabIndex={0} aria-label="Project modules" role="region"
         onKeyDown={e => {
           if (!['ArrowRight','ArrowLeft'].includes(e.key)) return;
           e.preventDefault();
@@ -144,8 +146,12 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
           })}
         </div>
       </div>
-      {zoom && <div className="zoom-stage"><div className="module-zoom" onClick={() => setZoom(false)}>
-        <img src={preview(assets[index])} alt={title(assets[index],index)} />
+      {zoom && <div className="zoom-stage"><div ref={zoomLayer} className="module-zoom" onClick={() => setZoom(false)}>
+        <img src={preview(assets[index])} alt={title(assets[index],index)}
+          onLoad={({currentTarget:img}) => {
+            const box = img.parentElement;
+            if (!box.style.getPropertyValue('--magnification')) box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
+          }}/>
         </div>
         <button aria-label="Zoom out" onClick={() => setZoom(false)}><ZoomOut /></button>
       </div>}
