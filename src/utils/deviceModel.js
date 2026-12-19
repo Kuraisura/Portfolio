@@ -1,4 +1,4 @@
-const phones = [['iphone','iPhone'],['android','Android'],['ipad','iPad']];
+const phones = [['iphone','iPhone'],['android','Android']];
 const computers = [['mac','MacBook'],['laptop','Laptop'],['pc','PC']];
 
 export function isWeb(project) {
@@ -7,7 +7,7 @@ export function isWeb(project) {
 
 export function devicesFor(project) {
   const desktop=project.stats.platform==='Windows' ? computers.slice(1) : computers;
-  const models=project.type==='Mobile' ? phones : isWeb(project) ? [...phones,...computers] : desktop;
+  const models=project.type==='Mobile' ? phones : isWeb(project) ? [...phones,['ipad','iPad'],...computers] : desktop;
   return [['original','Original'],...models];
 }
 

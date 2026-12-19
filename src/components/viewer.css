@@ -55,7 +55,7 @@
 .expanded-view .hub-content {display:flex; min-height:0;}
 .expanded-view .hub-preview {flex:1;}
 .expanded-view .module-scroll {height:0;}
-.expanded-view .module-zoom button {position:absolute;top:8px;right:12px;}
+.expanded-view .zoom-stage > button {position:absolute;top:8px;right:12px;}
 @keyframes hub-enter {from{opacity:0;transform:translateY(12px)}}
 @media(max-width:839px){
   .hub-shell {width:94%;gap:12px;}

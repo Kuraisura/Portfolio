@@ -20,7 +20,7 @@ function guardCompatibilityClick() {
 }
 
 // Delay capture until movement establishes intent so taps and vertical page pans still work.
-export default function useSlideDrag(start, move, finish, { touchTaps = false, twoAxes = false } = {}) {
+export default function useSlideDrag(start, move, finish, { touchTaps = false, carousel = false, twoAxes = false } = {}) {
   const gesture = useRef(null);
   const blockClick = useRef(false);
   function end(event) {
@@ -43,8 +43,8 @@ export default function useSlideDrag(start, move, finish, { touchTaps = false, t
     const node = event.currentTarget;
     delete node.dataset.dragging;
     const dx = event.clientX - drag.x;
-    const threshold = Math.min(68,node.clientWidth*.16);
-    const flick = event.timeStamp - drag.time < 260 && Math.abs(dx)>24;
+    const threshold = carousel ? Math.min(36,node.clientWidth*.09) : Math.min(68,node.clientWidth*.16);
+    const flick = event.timeStamp - drag.time < 260 && Math.abs(dx)>(carousel ? 14 : 24);
     const advance = event.type === 'pointerup' && (flick || Math.abs(dx)>threshold);
     finish(node,drag.origin,advance ? -Math.sign(dx) : 0);
   }
@@ -63,7 +63,12 @@ export default function useSlideDrag(start, move, finish, { touchTaps = false, t
         if (!e.buttons && e.pointerType==='mouse') { gesture.current=null; return; }
         const dy=e.clientY-drag.y;
         if (Math.max(Math.abs(dx),Math.abs(dy))<7) return;
-        if (!twoAxes && Math.abs(dy)>Math.abs(dx)) {gesture.current=null;return;}
+        if (!twoAxes && Math.abs(dy)>Math.abs(dx)) {
+          // Allow a little vertical drift before committing to a page scroll.
+          if (carousel && Math.abs(dy)<16) return;
+          gesture.current=null;
+          return;
+        }
         drag.active=true;
         blockClick.current=true;
         node.setPointerCapture(e.pointerId);

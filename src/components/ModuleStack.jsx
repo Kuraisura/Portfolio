@@ -61,7 +61,7 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
   const drag = useSlideDrag(
     node => {
       phase.stop();
-      return {start:phase.get(),width:node.clientWidth*(onExpand ? .56 : 1)};
+      return {start:phase.get(),width:Math.min(420,node.clientWidth*(onExpand ? .50 : .72))};
     },
     (_,origin,dx) => {
       if (!reduced && count>1) phase.set(origin.start-Math.max(-1.35,Math.min(1.35,dx/origin.width)));
@@ -71,7 +71,7 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
       const travel = Math.round(Math.abs(phase.get()-origin.start+coast));
       go(current.current+step*(count>3 ? Math.max(1,travel) : 1));
     },
-    {touchTaps:true}
+    {touchTaps:true,carousel:true}
   );
 
   useImperativeHandle(ref, () => ({ go }));
@@ -118,7 +118,7 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
             isWeb(project) && ['phone','ipad'].includes(captureKey(device)) ? 'Desktop capture fitted to frame' : 'Original fit to frame'}</small>
         </div>
       </div>}
-      <div {...drag} ref={viewport} className="module-scroll" tabIndex={0} aria-label="Project modules" role="region"
+      <div {...drag} ref={viewport} hidden={zoom} className="module-scroll" tabIndex={0} aria-label="Project modules" role="region"
         onKeyDown={e => {
           if (!['ArrowRight','ArrowLeft'].includes(e.key)) return;
           e.preventDefault();
@@ -144,9 +144,10 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
           })}
         </div>
       </div>
-      {zoom && <div className="module-zoom" onClick={() => setZoom(false)}>
+      {zoom && <div className="zoom-stage"><div className="module-zoom" onClick={() => setZoom(false)}>
         <img src={preview(assets[index])} alt={title(assets[index],index)} />
-        <button aria-label="Zoom out"><ZoomOut /></button>
+        </div>
+        <button aria-label="Zoom out" onClick={() => setZoom(false)}><ZoomOut /></button>
       </div>}
       <div className="module-controls">
         <button disabled={count<2} aria-label="Previous module" onClick={() => go(current.current-1)}><ArrowLeft /></button>

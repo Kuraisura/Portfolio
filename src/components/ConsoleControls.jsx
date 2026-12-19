@@ -141,7 +141,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
       if (key==='back') {
         if(field) finish();
         else if(edit) { el.blur(); focus(document.querySelector('.console-bar nav [aria-current]')); }
-        else if(get('.module-zoom')) get('.module-zoom button').click();
+        else if(get('.module-zoom')) get('.zoom-stage > button').click();
         else if(project) get('[data-back]').click();
         else if(certificate) get('[aria-label="Close certificate preview"]').click();
         else if(get('.game-grid')) get('[aria-label="Project grid"]').click();
@@ -169,7 +169,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
       const current = valid ? el : entry();
       if(!current) return;
       if(key==='select'){
-        if(get('.module-zoom')) {get('.module-zoom button').click();return;}
+        if(get('.module-zoom')) {get('.zoom-stage > button').click();return;}
         if(current.matches('input,textarea')) {
           if(controller) setField(current); else current.focus();
         } else if(current.matches('.module-scroll')) {

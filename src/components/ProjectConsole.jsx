@@ -179,7 +179,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
       node.style.translate = '';
       if (delta) step(delta);
     },
-    {touchTaps:true}
+    {touchTaps:true,carousel:true}
   );
   const scrub = useSlideDrag(
     node => node.scrollLeft,

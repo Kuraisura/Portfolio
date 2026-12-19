@@ -20,12 +20,12 @@
 }
 .hardware::before,.hardware::after {content:'';position:absolute;z-index:2;left:50%;transform:translateX(-50%);}
 .hardware:is([data-model=iphone],[data-model=android],[data-model=ipad]) {
-  --aspect:.49;--height:96;--width:96;--edge:clamp(3px,1.35cqh,9px);
+  --aspect:.49;--height:96;--width:96;--edge:clamp(5px,1.85cqh,12px);
   border-radius:14% / 7%;background:linear-gradient(125deg,#e2e4e5,#565656 21%,#181d24 60%,#c2c5c8);
   --trim:3.7;padding-block:calc(var(--edge)*2.2) calc(var(--edge)*1.5);
 }
 .hardware[data-model=android] {--aspect:.475;border-radius:9% / 4.5%;background:linear-gradient(115deg,#8bafc9,#354251 30%,#070c10 70%,#7d8993);}
-.hardware[data-model=ipad] {--aspect:.756;border-radius:6% / 4%;--edge:clamp(5px,2cqh,13px);}
+.hardware[data-model=ipad] {--aspect:.756;border-radius:6% / 4%;--edge:clamp(6px,2.3cqh,15px);}
 .hardware:is([data-model=iphone],[data-model=android],[data-model=ipad])::before {
   top:.8%;width:27%;height:2.5%;border-radius:999px;background:#06080c;box-shadow:0 0 0 1px #ffffff23;
 }
@@ -75,6 +75,7 @@
   transform:perspective(980px) rotateX(var(--pointer-x,0deg)) rotateY(var(--pointer-y,0deg));
 }
 .chassis,.chassis i {position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;}
+.hardware:is([data-model=iphone],[data-model=android],[data-model=ipad]) .chassis {transform:scaleZ(1.5);}
 .chassis i {background:linear-gradient(135deg,#b2c3da,#344353 24%,#8694a5 63%,#26303f);transform:translateZ(-1.5px);}
 .chassis i:nth-child(2) {transform:translateZ(-3px);}
 .chassis i:nth-child(3) {transform:translateZ(-4.5px);background:#172533;}
