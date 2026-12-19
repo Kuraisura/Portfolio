@@ -258,11 +258,10 @@
   .console-shell .console-brand {font-size:16px;}
 }
 @media (prefers-reduced-motion:no-preference) {
-  :is(.console-shell,.boot-tools) :is(.hub-round,.viewer-theme-toggle,.award-header button,button[aria-label^="Previous "],button[aria-label^="Next "]) svg {transition:transform .23s ease-out;}
+  :is(.console-shell,.boot-tools) :is(.hub-round,.award-header button,button[aria-label^="Previous "],button[aria-label^="Next "]) svg {transition:transform .23s ease-out;}
   @media (hover:hover) {
     .console-shell :is([data-back],button[aria-label^="Previous "]):hover svg {transform:translateX(-3px);}
     .console-shell button[aria-label^="Next "]:hover svg {transform:translateX(3px);}
-    :is(.console-shell,.boot-tools) .viewer-theme-toggle:hover svg {transform:rotate(35deg);}
     .console-shell :is(.hub-header,.award-header) button[aria-label^="Close"]:hover svg {transform:rotate(90deg);}
   }
   .console-shell :is(.hub-round,.module-controls button,.viewer-theme-toggle,button[aria-label^="Previous "],button[aria-label^="Next "]):active {translate:0 2px;}

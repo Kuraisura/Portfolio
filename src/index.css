@@ -276,6 +276,17 @@ body {
 }
 
 /* Fade one composited frame over the live palette, including gradients and fixed bars. */
+:root { --theme-timing: 360ms cubic-bezier(.4,0,.2,1); }
+.viewer-theme-toggle .theme-icon { display:grid; gap:0; color:inherit; width:18px; height:18px; pointer-events:none; }
+.theme-icon svg { grid-area:1 / 1; }
+html[data-theme=light] .theme-icon .lucide-sun,
+html[data-theme=dark] .theme-icon .lucide-moon { opacity:0; }
+@keyframes icon-depart { to { opacity:0; transform:rotate(var(--turn)) scale(.55); } }
+@keyframes icon-arrive { from { opacity:0; transform:rotate(calc(-1 * var(--turn))) scale(.55); } }
+::view-transition-group(theme-icon) { animation:none; --turn:135deg; }
+html[data-theme=light]::view-transition-group(theme-icon) { --turn:-135deg; }
+::view-transition-old(theme-icon) { animation:icon-depart var(--theme-timing) both; }
+::view-transition-new(theme-icon) { animation:icon-arrive var(--theme-timing) both; }
 @keyframes palette-fade { to { opacity: 0; } }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(root) { animation: none; }
@@ -283,10 +294,13 @@ body {
 ::view-transition-old(root) {
   z-index: 1;
   mix-blend-mode: normal;
-  animation: palette-fade 360ms cubic-bezier(.4,0,.2,1) both;
+  animation: palette-fade var(--theme-timing) both;
 }
 @supports not selector(::view-transition-old(root)) {
   @media (prefers-reduced-motion: no-preference) {
+    .theme-icon svg { transition:transform var(--theme-timing),opacity var(--theme-timing); }
+    html[data-theme=light] .theme-icon .lucide-sun { transform:rotate(-135deg) scale(.55); }
+    html[data-theme=dark] .theme-icon .lucide-moon { transform:rotate(135deg) scale(.55); }
     body, .startup, .console-shell, .console-bar, .control-hints,
     .project-hub, .hub-header, .hub-header::before, .certificate-viewer,
     .award-shell, .award-header, .volume-panel, .motion-note {

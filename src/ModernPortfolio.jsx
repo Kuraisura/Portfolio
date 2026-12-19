@@ -358,18 +358,27 @@ const ModernPortfolio = () => {
     return () => window.removeEventListener('storage', syncTheme);
   }, []);
 
-  const toggleTheme = () => {
+  const toggleTheme = (event) => {
     const toggle = () => setTheme(current => current === 'dark' ? 'light' : 'dark');
-    themeTransition.current?.skipTransition();
+    if (themeTransition.current) {
+      themeTransition.current.transition.skipTransition();
+      themeTransition.current.icon.style.removeProperty('view-transition-name');
+    }
     if (reducedMotion || !document.startViewTransition) {
       toggle();
       return;
     }
+    // Only the pressed icon gets a separate snapshot, even when a viewer covers the nav.
+    const icon = event.currentTarget.querySelector('.theme-icon');
+    icon.style.viewTransitionName = 'theme-icon';
     // Commit the root palette and React controls together before the new snapshot.
     const transition = document.startViewTransition(() => flushSync(toggle));
-    themeTransition.current = transition;
+    themeTransition.current = { transition, icon };
     transition.finished.then(() => {
-      if (themeTransition.current === transition) themeTransition.current = null;
+      if (themeTransition.current?.transition === transition) {
+        icon.style.removeProperty('view-transition-name');
+        themeTransition.current = null;
+      }
     });
   };
 
@@ -922,7 +931,9 @@ const ModernPortfolio = () => {
     <button type="button" onClick={toggleTheme} className="viewer-control viewer-theme-toggle"
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
       title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
-      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+      <span className="theme-icon" aria-hidden="true">
+        <Sun size={18} /><Moon size={18} />
+      </span>
     </button>
   );
 
