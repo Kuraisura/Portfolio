@@ -33,11 +33,11 @@ export default function VolumeControl({ audio, boot=false }) {
       aria-label="Sound settings" title="Sound settings" aria-expanded={open} onClick={()=>setOpen(!open)}>
       <ToggleIcon {...iconProps} size={20}/>
     </button>
-    {open && <div className="volume-panel" role="group" aria-label="Interface sounds">
+    <div className="volume-panel" inert={!open} role="group" aria-label="Interface sounds">
       <button type="button" aria-label={muted?'Enable sounds':'Mute sounds'} onClick={toggleMute}><ToggleIcon {...iconProps} size={18}/></button>
       <input type="range" aria-label="Interface volume" min="0" max="100" value={muted?0:volume}
         onChange={e=>changeVolume(Number(e.target.value))} onPointerUp={()=>play('select')} onKeyUp={()=>play('select')}/>
       <output>{muted?0:volume}%</output>
-    </div>}
+    </div>
   </div>;
 }

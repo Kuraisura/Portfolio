@@ -167,14 +167,29 @@
   background:#112236;color:#ecf6ff;box-shadow:0 10px 32px #0004;
   font:550 14px var(--display);font-variant-numeric:tabular-nums;
 }
-.console-tools .volume-panel {right:-40px;width:min(246px,72vw);}
+/* The pivot sits above the panel, at the center of the sound button. */
+.volume-panel {transform-origin:calc(100% - 22px) -32px;}
+.volume-panel[inert] {pointer-events:none;visibility:hidden;opacity:0;}
+.console-tools .volume-panel {
+  right:-40px;width:min(246px,72vw);
+  transform-origin:calc(100% - 56px) -30px;
+}
+@media (max-width:1100px) {
+  .console-tools .volume-panel {transform-origin:calc(100% - 60px) -32px;}
+}
 .volume-panel button {height:42px;display:grid;place-items:center;}
 .volume-panel input[type=range] {width:100%;height:40px;margin:0;accent-color:#95e9e0;touch-action:pan-y;cursor:pointer;}
 .volume-panel output {text-align:right;}
 [data-theme=light] .volume-panel {background:white;color:#112236;}
 [data-theme=light] .volume-panel input {accent-color:#126a84;}
 @media(prefers-reduced-motion:no-preference) {
-  .volume-panel {animation:prompt-in .16s ease-out;}
+  .volume-control .volume-panel {
+    transition:transform .32s cubic-bezier(.2,.9,.24,1.1),opacity .18s ease-out,visibility 0s;
+  }
+  .volume-control .volume-panel[inert] {
+    transform:scale(.16);
+    transition:transform .21s cubic-bezier(.5,0,.8,.35),opacity .16s ease-in .04s,visibility 0s .21s;
+  }
   .boot-name {transition:rotate .14s ease-out,transform .32s cubic-bezier(.16,.78,.28,1);}
 }
 .console-shell :is(.module-card button,.device-stage .device) img.pending-logo {
