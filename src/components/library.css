@@ -178,7 +178,7 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
 }
 @media (prefers-reduced-motion:no-preference) {
   #projects .game-rail[data-motion=true] button:not([data-off-rail]) .project-key {
-    transform:perspective(440px) var(--rail-tilt,rotateX(0deg) rotateY(0deg))
+    transform:perspective(440px) var(--icon-tilt,rotateX(0deg) rotateY(0deg))
       rotateX(var(--tilt-x,7deg)) rotateY(var(--tilt-y,0deg));
     transition:transform .18s cubic-bezier(.2,.65,.35,1),box-shadow .18s;
   }
@@ -257,4 +257,29 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
 [data-theme=light] .nav-wordmark .word-edge .brand-mark {color:#60b1ab;}
 @media (prefers-reduced-motion:no-preference) {
   .nav-wordmark {transition:rotate .18s cubic-bezier(.2,.65,.35,1);}
+}
+
+/* Keep profile labels, tap targets and the hologram on their own planes. */
+#about :is(.social-tile > span,.featured-builds button > img) {
+  pointer-events:none;
+  transform-style:preserve-3d;
+  transform:perspective(180px) rotateX(7deg);
+  box-shadow:inset 0 1px 1px #ffffff52,0 1px #8195af,0 3px #334460,0 5px 7px #06162b30;
+}
+#about .social-tile > span svg {transform:translateZ(2px);}
+@media (prefers-reduced-motion:no-preference) {
+  #about[data-motion=true] :is(.social-tile > span,.featured-builds button > img) {
+    transform:perspective(180px) var(--icon-tilt,rotateX(0deg) rotateY(0deg))
+      rotateX(var(--tilt-x,7deg)) rotateY(var(--tilt-y,0deg));
+    transition:transform .18s cubic-bezier(.2,.65,.35,1),translate .18s,scale .18s,box-shadow .18s;
+  }
+  #about .featured-builds button:hover > img {
+    --tilt-x:var(--projection-pitch,7deg);
+    --tilt-y:var(--projection-yaw,0deg);
+  }
+  #about :is(.social-tile:active > span,.featured-builds button:active > img) {
+    transform:perspective(180px) translateY(2px) rotateX(2deg);
+    box-shadow:0 1px #334460;
+    transition-duration:.08s;
+  }
 }

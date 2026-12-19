@@ -4,7 +4,8 @@ import { Orbit, CircleSlash } from 'lucide-react';
 import { enableMotion, useMotionPreference } from '../utils/motionPreference';
 
 let sensorPermissionRequested=false;
-const targets = '#projects .game-rail,#projects .console-copy h2,.section-heading h2,.hub-title h2,.award-header h2,.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
+const iconGroups = '#projects .game-rail,#about .profile-links,#about .featured-builds';
+const targets = iconGroups + ',#projects .console-copy h2,.section-heading h2,.hub-title h2,.award-header h2,.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
 
 export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const [notice,setNotice] = useState('');
@@ -56,7 +57,7 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
     let previous=[];
     const limit=n=>Math.round(Math.min(6,Math.max(-6,n))*4)/4;
     function clear(node) {
-      if (node.classList.contains('game-rail')) node.style.removeProperty('--rail-tilt');
+      if (node.matches(iconGroups)) node.style.removeProperty('--icon-tilt');
       else node.style.removeProperty(node.tagName==='H2' ? '--title-tilt' : 'rotate');
     }
     // Rotate only visible artwork. Inherited variables on the shell used to
@@ -74,9 +75,9 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
       const angle=Math.hypot(x,y)*(boot?2:1.6);
       for (const node of next) {
         if (!angle) clear(node);
-        else if (node.classList.contains('game-rail')) {
-          // One shared orientation for the carousel or grid. Only the key faces transform.
-          node.style.setProperty('--rail-tilt',`rotateX(${y*1.5}deg) rotateY(${x*1.65}deg)`);
+        else if (node.matches(iconGroups)) {
+          // One shared orientation per group. Only the key faces transform.
+          node.style.setProperty('--icon-tilt',`rotateX(${y*1.5}deg) rotateY(${x*1.65}deg)`);
         }
         else if (node.tagName==='H2') {
           // Move the whole heading as one plane without affecting word measurements.

@@ -1107,7 +1107,7 @@ const ModernPortfolio = () => {
             filter={activeTab} setFilter={setActiveTab} order={sortOrder} setOrder={setSortOrder}
             id={consoleId} setId={setConsoleId} open={openProject} />}
           {activeSection === 'about' &&
-        <section id="about" className="player-profile">
+        <section id="about" className="player-profile" data-motion={tiltEnabled}>
           <div className="player-bio">
             <div className="profile-title"><span>Silang, Cavite · Philippines</span></div>
             <h1>Mark Crysler Baddo</h1>

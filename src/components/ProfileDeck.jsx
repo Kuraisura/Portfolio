@@ -17,7 +17,7 @@ const profiles = [
 
 function ProfileLink({ profile }) {
   const [label,Icon,href] = profile;
-  return <a href={href} target="_blank" rel="noopener noreferrer" className="social-tile" data-platform={label}>
+  return <a {...tiltProps(8)} href={href} target="_blank" rel="noopener noreferrer" className="social-tile" data-platform={label}>
     <span>{createElement(Icon,{size:20,'aria-hidden':true})}</span>{label}<ArrowUpRight className="social-launch" size={15}/>
   </a>;
 }
