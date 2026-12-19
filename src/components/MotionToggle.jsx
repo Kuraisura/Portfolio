@@ -4,7 +4,7 @@ import { Orbit, CircleSlash } from 'lucide-react';
 import { enableMotion, useMotionPreference } from '../utils/motionPreference';
 
 let sensorPermissionRequested=false;
-const targets = '.rail-frame .game-rail,#projects .console-copy h2,.section-heading h2,.hub-title h2,.award-header h2,.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
+const targets = '#projects .game-rail,#projects .console-copy h2,.section-heading h2,.hub-title h2,.award-header h2,.device-stage .hardware,.case-art .hardware,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-slot[data-front=true] .hardware';
 
 export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const [notice,setNotice] = useState('');
@@ -75,7 +75,7 @@ export default function MotionToggle({ enabled, setEnabled, boot=false }) {
       for (const node of next) {
         if (!angle) clear(node);
         else if (node.classList.contains('game-rail')) {
-          // One shared orientation for the row. Only the key faces transform.
+          // One shared orientation for the carousel or grid. Only the key faces transform.
           node.style.setProperty('--rail-tilt',`rotateX(${y*1.5}deg) rotateY(${x*1.65}deg)`);
         }
         else if (node.tagName==='H2') {

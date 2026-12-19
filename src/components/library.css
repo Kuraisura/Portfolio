@@ -177,13 +177,10 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
   transition:transform .22s ease-out,box-shadow .18s;
 }
 @media (prefers-reduced-motion:no-preference) {
-  #projects .rail-frame .game-rail[data-motion=true] button:not([data-off-rail]) .project-key {
+  #projects .game-rail[data-motion=true] button:not([data-off-rail]) .project-key {
     transform:perspective(440px) var(--rail-tilt,rotateX(0deg) rotateY(0deg))
       rotateX(var(--tilt-x,7deg)) rotateY(var(--tilt-y,0deg));
     transition:transform .18s cubic-bezier(.2,.65,.35,1),box-shadow .18s;
-  }
-  #projects .game-grid .game-rail[data-motion=true] .project-key {
-    transform:perspective(440px) rotateX(var(--tilt-x,7deg)) rotateY(var(--tilt-y,0deg));
   }
 }
 #projects .project-key::after {

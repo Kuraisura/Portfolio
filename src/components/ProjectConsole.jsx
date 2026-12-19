@@ -129,10 +129,12 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
   // Avoid animating the offscreen part of the project library during a swipe.
   useEffect(()=>{
     const row=rail.current;
-    if (grid || !tiltEnabled || !('IntersectionObserver' in window)) return;
+    if (!tiltEnabled || !('IntersectionObserver' in window)) return;
     const observer=new IntersectionObserver(entries=>{
       for (const entry of entries) entry.target.toggleAttribute('data-off-rail',!entry.isIntersecting);
-    },{root:row,rootMargin:'0px 90px'});
+    },grid
+      ? {root:row.closest('.screen'),rootMargin:'90px 0px'}
+      : {root:row,rootMargin:'0px 90px'});
     for (const tile of row.children) observer.observe(tile);
     return ()=>observer.disconnect();
   },[grid,tiltEnabled,filter,order]);
