@@ -110,7 +110,7 @@ export default function SkillOrb({items,current,select,renderIcon}) {
         {items.map((item,i)=><button key={item.name} type="button" title={item.name} aria-label={item.name}
           aria-pressed={item===current} onClick={()=>choose(i)}
           onFocus={e=>{if(e.target.matches(':focus-visible')) focusItem(i);}}>
-          <span>{renderIcon(item)}</span>
+          <span className="tech-face">{renderIcon(item)}</span>
         </button>)}
       </div>
     </div>

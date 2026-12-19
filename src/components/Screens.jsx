@@ -86,13 +86,13 @@ export function SkillsScreen({ categories, skills, onProject }) {
       {listMode ? <div key={group+usedOnly} className="skill-grid">
         {groupSkills.map(item=><button type="button" key={item.name}
           aria-pressed={item===current} onClick={()=>pickSkill(item.name)}>
-          <TechIcon item={item}/>{item.name}
+          <span className="tech-face"><TechIcon item={item}/></span>{item.name}
         </button>)}
       </div> : <SkillOrb key={group+usedOnly} items={groupSkills} current={current} select={pickSkill} renderIcon={item=><TechIcon item={item}/>}/>}
       </M.div>
       </AnimatePresence>
       <M.article ref={panel} className="glass-panel skill-panel" key={current.name} initial={{opacity:reduce ? 1 : 0}} animate={{opacity:1}} transition={glide} aria-live="polite">
-        <div className="skill-name"><div className="reactor"><TechIcon item={current}/></div><h3>{current.name}</h3></div>
+        <div className="skill-name"><div className="reactor"><span className="tech-face"><TechIcon key={current.name} item={current}/></span></div><h3>{current.name}</h3></div>
         <p>{matches.length ? 'Used in '+matches.length+(matches.length===1?' project':' projects') : 'No published projects listed for this technology.'}</p>
         <div className="project-links">
           {matches.map(p=><button key={p.id} onClick={()=>onProject(p)}>{p.title}<ArrowUpRight size={16}/></button>)}
