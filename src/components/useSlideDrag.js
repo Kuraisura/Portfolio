@@ -20,7 +20,7 @@ function guardCompatibilityClick() {
 }
 
 // Delay capture until movement establishes intent so taps and vertical page pans still work.
-export default function useSlideDrag(start, move, finish, { touchTaps = false } = {}) {
+export default function useSlideDrag(start, move, finish, { touchTaps = false, twoAxes = false } = {}) {
   const gesture = useRef(null);
   const blockClick = useRef(false);
   function end(event) {
@@ -63,14 +63,14 @@ export default function useSlideDrag(start, move, finish, { touchTaps = false } 
         if (!e.buttons && e.pointerType==='mouse') { gesture.current=null; return; }
         const dy=e.clientY-drag.y;
         if (Math.max(Math.abs(dx),Math.abs(dy))<7) return;
-        if (Math.abs(dy)>Math.abs(dx)) {gesture.current=null;return;}
+        if (!twoAxes && Math.abs(dy)>Math.abs(dx)) {gesture.current=null;return;}
         drag.active=true;
         blockClick.current=true;
         node.setPointerCapture(e.pointerId);
         node.dataset.dragging='true';
         drag.origin=start(node);
       }
-      move(node,drag.origin,dx);
+      move(node,drag.origin,dx,e.clientY-drag.y);
     },
     onPointerUp:end,onPointerCancel:end,onLostPointerCapture:end,
     onClickCapture(e) {

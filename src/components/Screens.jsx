@@ -1,3 +1,4 @@
+import SkillOrb from './SkillOrb';
 import { useMotionPreference } from '../utils/motionPreference';
 import useSlideDrag from './useSlideDrag';
 import { useRef, useState } from 'react';
@@ -43,40 +44,56 @@ function TechIcon({ item }) {
 }
 
 function usesTechnology(project, name) {
-  const names = name === 'HTML5 / CSS3' ? ['HTML','CSS'] : [name];
+  const names = name === 'HTML5 / CSS3' ? ['HTML','CSS'] : name==='Framer Motion' ? ['Framer Motion','Motion'] : [name];
   return project.tech.some(tag => names.some(key => tag === key || tag.startsWith(key+' ') || tag.endsWith(' '+key)));
 }
 
 export function SkillsScreen({ categories, skills, onProject }) {
-  const [group,setGroup] = useState(categories[0].id);
+  const [group,setGroup] = useState('all');
+  const [listMode,setListMode]=useState(false);
   const [usedOnly,setUsedOnly] = useState(false);
-  const allSkills = skills.filter(item => item.category === group);
+  const allSkills = group==='all' ? skills : skills.filter(item => item.category === group);
   const used = allSkills.filter(item=>projects.some(p=>usesTechnology(p,item.name)));
   const groupSkills = usedOnly && used.length ? used : allSkills;
   const [selection,select] = useState('');
+  const panel=useRef(null);
+  function pickSkill(name) {
+    select(name);
+    if (matchMedia('(max-width:800px)').matches) requestAnimationFrame(()=>{
+      panel.current?.scrollIntoView({behavior:reduce?'instant':'smooth',block:'nearest'});
+    });
+  }
   const current = groupSkills.find(item=>item.name===selection) || groupSkills[0];
   const matches = projects.filter(p => usesTechnology(p,current.name));
   const reduce = useMotionPreference();
   return <section id="skills" className="screen-body">
     <SectionHeading>Frameworks &amp; Technologies</SectionHeading>
     <div className="skill-tabs">
-      {categories.map(cat=><button key={cat.id} aria-pressed={group===cat.id} onClick={()=>{setGroup(cat.id);setUsedOnly(false);}}>
+      {[{id:'all',label:'All'},...categories].map(cat=><button key={cat.id} aria-pressed={group===cat.id} onClick={()=>{setGroup(cat.id);setUsedOnly(false);}}>
         {cat.label}
       </button>)}
     </div>
     <div className="skill-summary"><span>{groupSkills.length} technologies</span>
-      <button disabled={!used.length} aria-pressed={usedOnly} onClick={()=>setUsedOnly(!usedOnly)}>In projects · {used.length}</button>
+      <button type="button" onClick={()=>setListMode(!listMode)}>{listMode?'Show orb':'Show list'}</button>
+      {used.length<allSkills.length && <button disabled={!used.length} aria-pressed={usedOnly} onClick={()=>setUsedOnly(!usedOnly)}>In projects · {used.length}</button>}
     </div>
     <div className="skill-layout">
-      <div key={group+usedOnly} className="skill-grid">
+      <AnimatePresence initial={false} mode="wait">
+      <M.div className="skills-view" key={group+usedOnly+listMode}
+        initial={{opacity:0,scale:.96}} animate={{opacity:1,scale:1}}
+        exit={{opacity:0,scale:.97,transition:{duration:reduce?0:.13}}}
+        transition={{duration:reduce?0:.24,ease:glide.ease}}>
+      {listMode ? <div key={group+usedOnly} className="skill-grid">
         {groupSkills.map(item=><button type="button" key={item.name}
-          aria-pressed={item===current} onClick={()=>select(item.name)}>
+          aria-pressed={item===current} onClick={()=>pickSkill(item.name)}>
           <TechIcon item={item}/>{item.name}
         </button>)}
-      </div>
-      <M.article className="glass-panel skill-panel" key={current.name} initial={{opacity:reduce ? 1 : 0}} animate={{opacity:1}} transition={glide} aria-live="polite">
+      </div> : <SkillOrb key={group+usedOnly} items={groupSkills} current={current} select={pickSkill} renderIcon={item=><TechIcon item={item}/>}/>}
+      </M.div>
+      </AnimatePresence>
+      <M.article ref={panel} className="glass-panel skill-panel" key={current.name} initial={{opacity:reduce ? 1 : 0}} animate={{opacity:1}} transition={glide} aria-live="polite">
         <div className="skill-name"><div className="reactor"><TechIcon item={current}/></div><h3>{current.name}</h3></div>
-        <p>Used in {matches.length} {matches.length===1?'project':'projects'}</p>
+        <p>{matches.length ? 'Used in '+matches.length+(matches.length===1?' project':' projects') : 'No published projects listed for this technology.'}</p>
         <div className="project-links">
           {matches.map(p=><button key={p.id} onClick={()=>onProject(p)}>{p.title}<ArrowUpRight size={16}/></button>)}
         </div>
@@ -87,12 +104,15 @@ export function SkillsScreen({ categories, skills, onProject }) {
 
 export function TimelineScreen({ jobs, schools, onProject }) {
   const entries=jobs || schools;
+  const [preview,setPreview]=useState(null);
   const [index,setIndex]=useState(0);
   const list=useRef(null);
   const reduce=useMotionPreference();
   const count=entries.length;
+  const visible=preview ?? index;
   const select = i => {
     const next=(i+count)%count;
+    setPreview(null);
     setIndex(next);
     const rail=list.current;
     const tab=rail.children[next];
@@ -111,18 +131,18 @@ export function TimelineScreen({ jobs, schools, onProject }) {
     <SectionHeading actions={
       <div className="journey-controls">
         <button aria-label={'Previous '+noun} onClick={()=>select(index-1)}><ChevronLeft/></button>
-        <span aria-live="polite">{index+1} / {count}</span>
+        <span aria-live="polite">{visible+1} / {count}</span>
         <button aria-label={'Next '+noun} onClick={()=>select(index+1)}><ChevronRight/></button>
       </div>
     }>{jobs ? 'Work Experience' : 'Education'}</SectionHeading>
-    <TimelineCylinder entries={entries} index={index} select={select} list={list}/>
+    <TimelineCylinder preview={setPreview} entries={entries} index={index} select={select} list={list}/>
     <div className="journey-stage" {...drag}>
       {entries.map((entry,i)=>{
         const half=Math.floor(count/2);
-        const relative=((i-index+count+half)%count)-half;
+        const relative=((i-visible+count+half)%count)-half;
         const transform='translateX(calc('+relative*100+'% + var(--pull, 0%)))';
-        return <article key={entry.period || entry.year} className="glass-panel record" inert={i!==index}
-          style={{transform,zIndex:i===index?2:1}}>
+        return <article key={entry.period || entry.year} className="glass-panel record" inert={i!==visible}
+          style={{transform,zIndex:i===visible?2:1}}>
           <small>{entry.period || entry.year}{jobs && ' · '+entry.type}</small>
           <h3>{entry.role || entry.degree}</h3>
           <h4>{entry.company || entry.school}</h4>

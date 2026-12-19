@@ -5,10 +5,11 @@ import KineticGrid from './KineticGrid';
 import Wordmark from './Wordmark';
 import PadGlyph from './PadGlyph';
 import { useController } from '../utils/useController';
-import { Volume2, VolumeX } from 'lucide-react';
+import VolumeControl from './VolumeControl';
+import MotionToggle from './MotionToggle';
 import './startup.css';
 
-export default function Startup({ play, muted, toggleMute, onFinish, reduced }) {
+export default function Startup({ play, audio, tiltEnabled, setTiltEnabled, onFinish, reduced }) {
   const connected = useController();
   const [leaving, setLeaving] = useState(false);
   const tilt = (node,x,y) => {
@@ -23,7 +24,7 @@ export default function Startup({ play, muted, toggleMute, onFinish, reduced }) 
     {touchTaps:true}
   );
   const started = useRef(false);
-  const sound = useRef(null);
+  const [pressed,setPressed]=useState(null);
   const start = useCallback(() => {
     if (started.current) return;
     started.current = true;
@@ -41,14 +42,20 @@ export default function Startup({ play, muted, toggleMute, onFinish, reduced }) 
     function press(event) {
       if (event.key === 'Tab' || event.ctrlKey || event.metaKey || event.altKey ||
           ['Shift','CapsLock','Fn','ContextMenu'].includes(event.key)) return;
-      if (event.target === sound.current && ['Enter',' '].includes(event.key)) return;
+      if (event.target.closest?.('.boot-tools,.keycap')) return;
       event.stopImmediatePropagation();
       event.preventDefault();
       if (!event.repeat) start();
     }
     window.addEventListener('keydown', press, true);
     const stopPolling = !leaving && watchGamepads(() => {
-      if (Array.from(navigator.getGamepads()).some(pad => pad?.buttons.some(button => button.pressed))) start();
+      for (const pad of navigator.getGamepads()) {
+        const index=pad?.buttons.findIndex(button=>button.pressed) ?? -1;
+        if(index<0) continue;
+        setPressed(['cross','circle','square','triangle'][index]);
+        start();
+        break;
+      }
     },80);
     return () => {
       if (stopPolling) stopPolling();
@@ -66,14 +73,18 @@ export default function Startup({ play, muted, toggleMute, onFinish, reduced }) 
       }}
       onPointerLeave={event=>tilt(event.currentTarget,0,0)}>
       <Wordmark dimensional/>
-      <span className="start-symbols" data-connected={connected} aria-hidden="true">
-        {['triangle','circle','cross','square'].map(shape=><span key={shape} className="keycap"><PadGlyph shape={shape}/></span>)}
-      </span>
       <span className="boot-prompt">Press Any Button to Start</span>
     </button>
-    <button type="button" className="boot-sound" ref={sound} onClick={toggleMute}
-      aria-label={muted ? 'Enable sounds' : 'Mute sounds'} title={muted ? 'Enable sounds' : 'Mute sounds'}>
-      {muted ? <VolumeX size={21}/> : <Volume2 size={21}/>}
-    </button>
+    <div className="start-symbols" data-connected={connected}>
+      {['triangle','circle','cross','square'].map(shape=>
+        <button type="button" key={shape} className="keycap" data-pressed={pressed===shape}
+          aria-label={'Start with '+shape} onClick={()=>{setPressed(shape);start();}}>
+          <PadGlyph shape={shape}/>
+        </button>)}
+    </div>
+    <div className="boot-tools">
+      <MotionToggle boot enabled={tiltEnabled} setEnabled={setTiltEnabled}/>
+      <VolumeControl boot audio={audio}/>
+    </div>
   </div>;
 }

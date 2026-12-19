@@ -1,7 +1,9 @@
+import Hardware from './Hardware';
+import { defaultDevice, captureKey } from '../utils/deviceModel';
 import { motionReduced } from '../utils/motionPreference';
 import useWindowMotion from './useWindowMotion';
 import { motion as M } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Code2, Film, Images, X } from 'lucide-react';
 import { tiltProps } from '../utils/tilt';
 import ModuleStack from './ModuleStack';
@@ -13,10 +15,10 @@ import './viewer.css';
 
 export default function ProjectViewer({ project, artwork, index, setIndex, full, expand, close, themeToggle, player, play }) {
   const [tab, setTab] = useState('screenshots');
-  const [device,setDevice] = useState('original');
+  const [device,setDevice] = useState(()=>defaultDevice(project));
   const stack = useRef(null);
   const viewer = useRef(null);
-  const windowMotion = useWindowMotion('.game-rail button[aria-pressed=true]');
+  const windowMotion = useWindowMotion('.game-rail button[aria-pressed=true]',viewer);
   useEffect(()=>{
     const root=viewer.current;
     const header=root.querySelector('.hub-header');
@@ -54,13 +56,32 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
     focus?.focus({preventScroll:true});
   }, [full]);
 
+  const lastMode=useRef(full);
+  useLayoutEffect(()=>{
+    if (lastMode.current===full) return;
+    lastMode.current=full;
+    if(motionReduced()) return;
+    const root=viewer.current;
+    const layer=root.querySelector('.hub-preview');
+    if(!layer) return;
+    const timing={duration:360,easing:'cubic-bezier(.17,.8,.25,1)'};
+    const animations=[layer.animate([
+      {transform:full?'scale(.86)':'translateY(-12px) scale(1.08)',opacity:.55},
+      {transform:'none',opacity:1}
+    ],timing)];
+    if(!full) root.querySelectorAll('.hub-toolbar,.hub-info,.filmstrip').forEach(el=>{
+      animations.push(el.animate([{transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}],timing));
+    });
+    return ()=>animations.forEach(a=>a.cancel());
+  },[full]);
+
   function back() {
     if (full) expand(false);
     else if (tab !== 'screenshots') changeTab('screenshots');
     else close();
   }
 
-  return <M.div ref={viewer} {...windowMotion} className={'project-hub' + (full ? ' expanded-view' : '')}
+  return <M.div {...windowMotion} className={'project-hub' + (full ? ' expanded-view' : '')}
     style={{...windowMotion.style,'--tone':tone,'--glow':glow}} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
     <div className="hub-shell">
       <header className="hub-header">
@@ -101,7 +122,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
                 const src=project.screenshots[i];
                 return <button key={src} {...tiltProps()} aria-label={'Open '+(findProjectMedia(project,src)?.title || 'module '+(i+1))}
                   onClick={()=>{savedImage.current=i;changeTab('screenshots');}}>
-                  <img src={moduleImage(src)} decoding="async" alt=""/>
+                  <Hardware model={defaultDevice(project)}><img src={moduleImage(src)} decoding="async" alt=""/></Hardware>
                 </button>;
               })}
             </div>
@@ -119,7 +140,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
       ) : (
         <div className="hub-content" key={tab}>
           <div className="hub-preview">
-            <ModuleStack ref={stack} device={device} setDevice={setDevice} key={tab+String(full)} project={project} assets={assets} initial={index}
+            <ModuleStack artwork={artwork} ref={stack} device={device} setDevice={setDevice} key={tab+String(full)} project={project} assets={assets} initial={index}
               onChange={setIndex} videoPlayer={player} onExpand={full?undefined:()=>expand(true)}/>
           </div>
           {!full && <aside className="hub-info">
@@ -141,7 +162,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
               const item=findProjectMedia(project,src);
               return <button {...tiltProps(8)} key={src} aria-pressed={i===index} aria-label={item?.title || 'Module '+(i+1)}
                 onClick={()=>{stack.current?.go(i);play('select');}}>
-                <img alt="" loading="lazy" decoding="async" fetchPriority="low" src={moduleImage(item?.[device] || item?.poster || (tab==='showcase'?artwork:src),true)}/>
+                <img alt="" loading="lazy" decoding="async" fetchPriority="low" src={moduleImage(item?.[captureKey(device)] || item?.poster || (tab==='showcase'?artwork:src),true)}/>
                 <span>{String(i+1).padStart(2,'0')}</span>
                 <strong>{item?.title || 'Module '+(i+1)}</strong>
               </button>;

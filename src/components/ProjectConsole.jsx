@@ -1,10 +1,13 @@
+import Hardware from './Hardware';
+import { defaultDevice } from '../utils/deviceModel';
 import { motionReduced } from '../utils/motionPreference';
 import { tiltProps } from '../utils/tilt';
+import VolumeControl from './VolumeControl';
 import MotionToggle from './MotionToggle';
 import ProjectFilter from './ProjectFilter';
 import useSlideDrag from './useSlideDrag';
 import { memo, useLayoutEffect, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2, LayoutGrid, User, Zap, Briefcase, Trophy, GraduationCap, Mail, X, FileDown, ArrowDownUp, Eye, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2, LayoutGrid, User, Zap, Briefcase, Trophy, GraduationCap, Mail, X, FileDown, ArrowDownUp, Eye } from 'lucide-react';
 import ModuleImage from './ModuleImage';
 import { findProjectMedia, moduleImage } from '../utils/projectMedia';
 import { motion as M } from 'motion/react';
@@ -15,7 +18,7 @@ import { themes } from '../data/projectThemes';
 const shortLabels = { 'work-experience':'Work', certificates:'Certs', education:'School' };
 const symbols = {projects:Gamepad2,about:User,skills:Zap,'work-experience':Briefcase,certificates:Trophy,education:GraduationCap,contact:Mail};
 
-export function ConsoleNav({ items, active, navigate, toggle, views, muted, toggleMute, blocked }) {
+export function ConsoleNav({ items, active, navigate, toggle, views, audio, started, tiltEnabled, setTiltEnabled, blocked }) {
   const [now, setNow] = useState(new Date());
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 10000);
@@ -49,11 +52,8 @@ export function ConsoleNav({ items, active, navigate, toggle, views, muted, togg
     <div className="console-tools">
       {views != null && <span title="Portfolio views"><Eye size={15}/>{views.toLocaleString()}</span>}
       <a href="/resume/Mark_Crysler_Baddo_RESUME.pdf?v=20261104-profile" download aria-label="Download resume" title="Download resume"><FileDown size={20}/></a>
-      <MotionToggle/>
-      <button className="sound-toggle" aria-label={muted ? 'Enable sounds' : 'Mute sounds'}
-        title={muted ? 'Enable sounds' : 'Mute sounds'} onClick={toggleMute}>
-        {muted ? <VolumeX size={20}/> : <Volume2 size={20}/>}
-      </button>
+      {started && <MotionToggle enabled={tiltEnabled} setEnabled={setTiltEnabled}/>}
+      <VolumeControl audio={audio}/>
       {toggle}
       <button aria-label="About Mark Crysler Baddo" onClick={() => navigate('about')}><img src="/Portfolio/profile.jpg" alt="" /></button>
       <time>{now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</time>
@@ -103,15 +103,20 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
     if (grid || navigator.connection?.saveData) return;
     const timer=setTimeout(()=>{
       const adjacent = [-1,1].map(step=>assets[(position+step+assets.length)%assets.length]);
+      for (const step of [-1,1]) {
+        const neighbor=projects[(index+step+projects.length)%projects.length];
+        const first=themes[neighbor.title]?.[2] ?? 0;
+        adjacent.push(neighbor.screenshots[first]);
+      }
       for (const src of new Set(adjacent)) {
         if(!src || src===assets[position]) continue;
         const image=new Image();
         image.fetchPriority='low';
         image.src=moduleImage(src);
       }
-    },350);
+    },180);
     return ()=>clearTimeout(timer);
-  },[assets,position,grid]);
+  },[assets,position,grid,index,projects]);
   const direction = useRef(1);
   const preview = (index,delta) => {
     direction.current=delta;
@@ -151,7 +156,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
     const root=feature.current;
     if (!root || motionReduced()) return;
     const animation=root.querySelector('.device-stage').animate([
-      {transform:'translateX('+direction.current*9+'%)',opacity:.25},
+      {transform:'translateX('+direction.current*6+'%)',opacity:.84},
       {transform:'translateX(0)',opacity:1}
     ],{duration:290,easing:'cubic-bezier(.16,.78,.25,1)'});
     return ()=>animation.cancel();
@@ -254,7 +259,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
               ? (delta === -1 ? 1 : 8) : wrap(position+delta);
             return <button {...tiltProps(6)} key={delta} onPointerEnter={hover} className={'device slot'+delta} aria-label={delta?'Preview '+label(i):'Open '+label(i)}
               onClick={()=>delta?preview(i,delta):open(project,i)}>
-              <ModuleImage key={assets[i]} decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} asset={assets[i]} draggable="false" />
+              <Hardware model={defaultDevice(project)}><ModuleImage key={assets[i]} decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} asset={assets[i]} placeholder={artwork(project)} draggable="false" /></Hardware>
             </button>;
           })}
         </div>

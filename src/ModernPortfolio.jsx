@@ -288,7 +288,9 @@ const ModernPortfolio = () => {
   }, [awards]);
   const [showDevtoolsEasterEgg, setShowDevtoolsEasterEgg] = useState(false);
   const [activeSection, setActiveSection] = useState(initialView.section);
-  const { play, muted, toggleMute } = useConsoleAudio(activeSection, selectedProject);
+  const audio = useConsoleAudio(activeSection, selectedProject);
+  const { play } = audio;
+  const [tiltEnabled,setTiltEnabled] = useState(false);
   const [draft, setDraft] = useState({});
   const reducedMotion = useMotionPreference();
   const [certPage,setCertPage] = useState(0);
@@ -911,7 +913,7 @@ const ModernPortfolio = () => {
 
   return (
     <>
-    {!started && <Startup play={play} muted={muted} toggleMute={toggleMute}
+    {!started && <Startup play={play} audio={audio} tiltEnabled={tiltEnabled} setTiltEnabled={setTiltEnabled}
       reduced={reducedMotion} onFinish={setStarted} />}
     <div
       inert={!started}
@@ -1064,8 +1066,8 @@ const ModernPortfolio = () => {
       )}
 
       <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}>
-        <ConsoleNav items={destinations} active={activeSection} navigate={navigate} toggle={viewerThemeToggle}
-          views={viewCount} muted={muted} toggleMute={toggleMute} blocked={!!(selectedProject || selectedCertificate)} />
+        <ConsoleNav started={started} items={destinations} active={activeSection} navigate={navigate} toggle={viewerThemeToggle}
+          views={viewCount} audio={audio} tiltEnabled={tiltEnabled} setTiltEnabled={setTiltEnabled} blocked={!!(selectedProject || selectedCertificate)} />
         <ScreenStage id={activeSection} blocked={!!(selectedProject || selectedCertificate)}>
           {activeSection === 'projects' && <ProjectConsole play={play} projects={filteredProjects} artwork={getProjectArtwork}
             filter={activeTab} setFilter={setActiveTab} order={sortOrder} setOrder={setSortOrder}

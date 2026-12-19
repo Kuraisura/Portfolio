@@ -89,3 +89,76 @@
   .holo-volume {transition:none;transform:rotateY(-8deg);}
   .holo-face::before {display:none;}
 }
+
+.screen .journey .cylinder .timeline-list button {
+  transform-style:preserve-3d;background:none;box-shadow:none;border:none;padding:0;
+}
+.orbit-face,.orbit-reverse {
+  display:flex;position:absolute;inset:0;align-items:center;justify-content:center;
+  gap:1.6cqw;flex-direction:column;padding:2cqw;border-radius:3.7cqw;border:1px solid var(--rule);
+  background:linear-gradient(140deg,color-mix(in srgb,var(--signal) 10%,var(--surface)),var(--surface) 70%);
+  box-shadow:0 12px 24px #0002;backface-visibility:hidden;
+}
+.orbit-face {transform:perspective(100cqw) rotateY(0deg);}
+.orbit-reverse {transform:perspective(100cqw) rotateY(-180deg);border-color:var(--signal);}
+.cylinder [aria-pressed=true] .orbit-face {border-color:var(--signal);}
+.cylinder .orbit-reverse strong {font-size:clamp(10px,3cqw,16px);line-height:1.25;}
+@media(prefers-reduced-motion:no-preference) {
+  .orbit-face,.orbit-reverse {transition:transform .38s cubic-bezier(.2,.75,.22,1);}
+}
+@media(hover:hover) and (pointer:fine) {
+  .cylinder:not([data-dragging]) button:hover .orbit-face {transform:perspective(100cqw) rotateY(180deg);}
+  .cylinder:not([data-dragging]) button:hover .orbit-reverse {transform:perspective(100cqw) translateY(-4%) rotateY(0deg);}
+}
+@media(hover:hover) and (pointer:fine) {
+  .screen .journey .cylinder:not([data-dragging]) .timeline-list button:hover {
+    z-index:210!important;opacity:1!important;box-shadow:none;border:none;
+  }
+  .cylinder:not([data-dragging]) button:hover .orbit-reverse {
+    transform:perspective(100cqw) translateY(-6%) scale(1.1);
+    background:var(--surface);
+  }
+}
+.cylinder button[data-flipped=true] .orbit-face {transform:perspective(100cqw) rotateY(180deg);}
+.cylinder button[data-flipped=true] .orbit-reverse {transform:perspective(100cqw) rotateY(0deg);}
+
+/* A tilted turntable follows the same angle as the cards. */
+.screen .journey .cylinder {aspect-ratio:1.08;perspective:170cqw;}
+.cylinder .rim {
+  inset:auto;top:18%;left:7%;width:86%;aspect-ratio:1;transform-style:preserve-3d;
+  border:1px solid var(--signal);
+  background:repeating-conic-gradient(from 0deg,#a3e9e8a6 0 .4deg,transparent .45deg 5deg),
+    radial-gradient(ellipse,#0c1934 60%,#21405b 67%,#102335 69%,#3d6c7b);
+  box-shadow:0 0 0 1.1cqw #19324c,0 0 0 1.4cqw #719dad,0 0 0 2cqw #10253a;
+}
+.cylinder .rim::before {content:"";position:absolute;inset:5%;border-radius:50%;background:radial-gradient(#26475e,#0b172e 65%,#183452);border:1px solid #50839c;}
+.cylinder .rim i {position:absolute;inset:1% 49% 49%;transform-origin:center bottom;}
+.cylinder .rim i::before {content:"";display:block;background:#a2f5ef;border-radius:50%;aspect-ratio:1;box-shadow:0 0 2cqw 1cqw #64e9ff70;}
+.screen .journey .cylinder .timeline-list {perspective:145cqw;}
+.screen .journey .cylinder .timeline-list button {
+  top:44%;width:31cqw;height:37cqw;background:transparent;
+  border:none;box-shadow:none;overflow:visible;
+}
+.screen .journey .cylinder .timeline-list button[aria-pressed=true] {background:none;box-shadow:none;}
+.cylinder .orbit-face,.cylinder .orbit-reverse {
+  border-radius:3cqw;border:1px solid color-mix(in srgb,var(--signal) 32%,var(--rule));
+  box-shadow:0 .7cqw 0 #284359,0 1cqw 0 #0b1d2c,0 2.5cqw 3cqw #01081955;
+  background:linear-gradient(148deg,color-mix(in srgb,var(--signal) 16%,var(--surface)),var(--surface) 60%);
+}
+.cylinder [aria-pressed=true] :is(.orbit-face,.orbit-reverse) {border-color:var(--signal);}
+.orbit-number {position:absolute;top:2cqw;left:2cqw;color:var(--signal);font:600 2.4cqw 'Space Grotesk Variable',sans-serif;}
+.cylinder .ring-icon {height:10cqw;width:10cqw;border-radius:50%;box-shadow:0 2px 6px #02081255;}
+.cylinder .ring-icon.school {background:var(--page-bg);}
+.cylinder .ring-icon.school svg {width:60%;height:60%;}
+.cylinder .orbit-face strong {font-size:clamp(10px,3.05cqw,16px);}
+.cylinder .orbit-reverse strong {font-size:clamp(9px,2.82cqw,15px);}
+.cylinder .ring-guide {bottom:0;}
+.screen .journey .journey-stage {perspective:1100px;}
+.screen .journey .journey-stage .record {
+  transition:transform .38s cubic-bezier(.2,.77,.2,1),rotate .38s,opacity .26s;
+  rotate:y 0deg;
+}
+.screen .journey .journey-stage .record[inert] {rotate:y -24deg;opacity:0;}
+@media(prefers-reduced-motion:reduce) {
+  html:not([data-motion-on]) .screen .journey .journey-stage .record {transition:none;}
+}

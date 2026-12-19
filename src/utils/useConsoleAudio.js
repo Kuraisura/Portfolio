@@ -19,6 +19,12 @@ export function useConsoleAudio(screen, project) {
   const [muted, setMuted] = useState(() => {
     try { return localStorage.getItem(storageKey) === 'true'; } catch { return false; }
   });
+  const [volume,setVolume]=useState(()=>{
+    try {
+      const saved=Number(localStorage.getItem('kuraisler-volume') ?? 100);
+      return Number.isFinite(saved) ? Math.min(100,Math.max(0,saved)) : 100;
+    } catch {return 100;}
+  });
   const audio = useRef(null);
   const lastHover = useRef(-Infinity);
   const previous = useRef({ screen, project });
@@ -30,6 +36,7 @@ export function useConsoleAudio(screen, project) {
       if (!audio.current) {
         const context = new Context();
         const master = context.createGain();
+        master.gain.value=volume/100;
         master.connect(context.destination);
         audio.current = { context, master };
       }
@@ -37,7 +44,7 @@ export function useConsoleAudio(screen, project) {
       if (context.state !== 'running') context.resume().catch(() => {});
       return audio.current;
     } catch { return null; }
-  }, []);
+  }, [volume]);
 
   useEffect(() => {
     if (muted) return;
@@ -89,12 +96,24 @@ export function useConsoleAudio(screen, project) {
     else if (screen !== last.screen) play('navigate');
   }, [screen, project, play]);
 
+  function changeVolume(value) {
+    const system=unlock();
+    system?.master.gain.setTargetAtTime(value/100,system.context.currentTime,.012);
+    setVolume(value);
+    setMuted(false);
+    try {
+      localStorage.setItem('kuraisler-volume',String(value));
+      localStorage.setItem(storageKey,'false');
+    } catch { /* session only */ }
+  }
+
   function toggleMute() {
+    if (!volume) return changeVolume(50);
     const system = muted ? unlock() : audio.current;
-    if (system) system.master.gain.setTargetAtTime(muted ? 1 : 0, system.context.currentTime, .005);
+    if (system) system.master.gain.setTargetAtTime(muted ? volume/100 : 0, system.context.currentTime, .005);
     try { localStorage.setItem(storageKey, String(!muted)); } catch { /* session only */ }
     setMuted(!muted);
   }
 
-  return { play, muted, toggleMute };
+  return { play, muted, toggleMute, volume, changeVolume };
 }

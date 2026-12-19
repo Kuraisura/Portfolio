@@ -4,8 +4,7 @@ import { enableMotion, useMotionPreference } from '../utils/motionPreference';
 
 const targets = '.device-stage,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet img,.module-track[data-flat=false] .module-card';
 
-export default function MotionToggle() {
-  const [enabled,setEnabled] = useState(false);
+export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const [notice,setNotice] = useState('');
   const reduced = useMotionPreference();
 
@@ -48,9 +47,9 @@ export default function MotionToggle() {
       last=now;
       const root=document.querySelector('.project-hub:not([inert]),.certificate-viewer:not([inert])') ||
         document.querySelector('.screen:not([inert])');
-      const next=Array.from(root?.querySelectorAll(targets) || []);
+      const next=Array.from(boot ? document.querySelectorAll('.startup .boot-name') : root?.querySelectorAll(targets) || []);
       previous.forEach(node=>{if(!next.includes(node)) clear(node);});
-      const angle=Math.hypot(x,y);
+      const angle=Math.hypot(x,y)*(boot?2:1);
       for (const node of next) {
         if (!angle) clear(node);
         else node.style.rotate=y+' '+x+' 0 '+angle+'deg';
@@ -73,7 +72,7 @@ export default function MotionToggle() {
       apply(h*Math.cos(angle)+v*Math.sin(angle),h*Math.sin(angle)-v*Math.cos(angle));
     }
     function pointer(e) {
-      if (!hasSensor) apply(10*(e.clientX/innerWidth-.5),10*(.5-e.clientY/innerHeight));
+      if (!boot && !hasSensor) apply(10*(e.clientX/innerWidth-.5),10*(.5-e.clientY/innerHeight));
     }
     function reset(){base=null;apply(0,0);}
     const timeout=setTimeout(()=>{
@@ -90,7 +89,7 @@ export default function MotionToggle() {
       cancelAnimationFrame(frame);
       previous.forEach(clear);
     };
-  },[enabled,reduced]);
+  },[enabled,reduced,boot]);
 
   const label=reduced?'Enable animations and tilt':enabled?'Disable tilt effects':'Enable tilt effects';
   return <>

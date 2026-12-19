@@ -1,9 +1,11 @@
+import Hardware from './Hardware';
+import { captureKey } from '../utils/deviceModel';
 import { useMotionPreference } from '../utils/motionPreference';
 import { animate, motion as M, useMotionValue, useTransform } from 'motion/react';
 import { tiltProps } from '../utils/tilt';
 import useSlideDrag from './useSlideDrag';
 import { useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
-import { Monitor, Tablet, Smartphone, Maximize2, ArrowRight, ArrowLeft, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import ModuleImage from './ModuleImage';
 import { findProjectMedia } from '../utils/projectMedia';
 
@@ -25,7 +27,7 @@ function CylinderFace({position,phase,active,flat,portrait,children}) {
     style={{transform,opacity,zIndex}}>{children}</M.div>;
 }
 
-export default function ModuleStack({ ref, project, assets, initial, device, setDevice, onChange, onExpand, videoPlayer }) {
+export default function ModuleStack({ ref, artwork, project, assets, initial, device, setDevice, onChange, onExpand, videoPlayer }) {
   const Video = videoPlayer;
   const viewport = useRef(null);
   const current = useRef(initial);
@@ -80,14 +82,13 @@ export default function ModuleStack({ ref, project, assets, initial, device, set
     let direction = 0;
     const wheel = e => {
       if (e.ctrlKey || node.dataset.dragging) return;
-      const horizontal = Math.abs(e.deltaX)>Math.abs(e.deltaY);
-      const delta = horizontal ? e.deltaX : e.deltaY;
-      if (!delta || (!horizontal && Math.abs(delta)<4)) return;
+      const delta=e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+      if (!delta || (!e.shiftKey && Math.abs(delta)<=Math.abs(e.deltaY))) return;
       const step = Math.sign(delta);
       const target = current.current + step;
       if (count<2) return;
       e.preventDefault();
-      const momentum = direction===step && e.timeStamp-lastWheel<(horizontal ? 130 : 85);
+      const momentum = direction===step && e.timeStamp-lastWheel<130;
       lastWheel=e.timeStamp;
       if (momentum) return;
       direction=step;
@@ -101,20 +102,20 @@ export default function ModuleStack({ ref, project, assets, initial, device, set
   }, [count,go,phase]);
 
   const video = (src) => /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(src);
-  const preview = src => findProjectMedia(project,src)?.[device] || src;
-  const portrait = device==='phone' || (project.type==='Mobile' && device==='original' && assets===project.screenshots);
+  const preview = src => findProjectMedia(project,src)?.[captureKey(device)] || src;
+  const portrait = captureKey(device)==='phone' || (project.type==='Mobile' && device==='original' && assets===project.screenshots);
   const flat = !onExpand || count===1 || video(assets[index]);
   const offsets = count===1 ? [0] : [-2,-1,0,1,2];
-  const captured = findProjectMedia(project,assets[index])?.[device];
+  const captured = findProjectMedia(project,assets[index])?.[captureKey(device)];
   return (
     <div className={'module-stack' + (onExpand ? '' : ' expanded-stack')}>
       {!video(assets[index]) && <div className="device-options" role="group" aria-label="Device preview">
         {[
-          ['original','Original',<Maximize2 size={15}/>],['desktop','Desktop',<Monitor size={15}/>],
-          ['ipad','iPad',<Tablet size={15}/>],['phone','Phone',<Smartphone size={15}/>]
-        ].map(([value,label,icon])=><button key={value} aria-pressed={device===value}
-          onClick={()=>{setDevice(value);setZoom(false);}}>{icon}{label}</button>)}
-        {device!=='original' && <small>{captured || (device==='desktop' && findProjectMedia(project,assets[index])?.ipad) ? 'Layout capture' : 'Original fit to frame'}</small>}
+          ['original','Original'],['iphone','iPhone'],['android','Android'],['ipad','iPad'],
+          ['mac','MacBook'],['laptop','Laptop'],['pc','PC']
+        ].map(([value,label])=><button key={value} aria-pressed={device===value}
+          onClick={()=>{setDevice(value);setZoom(false);}}>{label}</button>)}
+        <small>{device==='original' ? 'Original capture' : captured ? 'Layout capture' : 'Original fit to frame'}</small>
       </div>}
       <div {...drag} ref={viewport} className="module-scroll" tabIndex={0} aria-label="Project modules" role="region"
         onKeyDown={e => {
@@ -129,13 +130,13 @@ export default function ModuleStack({ ref, project, assets, initial, device, set
             const src = assets[i];
             const active = delta===0;
             return <CylinderFace key={at} position={at} phase={phase} active={active} flat={flat} portrait={portrait}>
-              <div className="module-card" data-device={video(src)?"original":device}>
+              <div className="module-card" data-device="original">
                 {video(src) ? active && <Video src={src}/> :
                   <button {...(active && onExpand ? tiltProps(3) : {})} type="button" tabIndex={active?0:-1}
                     onClick={() => !active ? go(at) : onExpand ? onExpand() : setZoom(true)}
                     aria-label={!active ? 'View '+title(src,i) : onExpand ? 'Expand module' : 'Zoom in'}>
-                    <ModuleImage key={preview(src)} asset={preview(src)} original={!onExpand} alt={title(src,i)}
-                      decoding="async" fetchPriority={active?'high':'auto'} draggable="false"/>
+                    <Hardware model={device}><ModuleImage key={preview(src)} asset={preview(src)} placeholder={active ? artwork : undefined} original={!onExpand} alt={title(src,i)}
+                      decoding="async" fetchPriority={active?'high':'auto'} draggable="false"/></Hardware>
                   </button>}
               </div>
             </CylinderFace>;
