@@ -3,11 +3,13 @@ import { flushSync } from 'react-dom';
 
 // Listen on the stable parent. The first two fingers still target the carousel
 // after the zoom layer opens, even when one finger lifts and the other pans.
-export default function useModuleZoom(viewport, setZoom) {
+export default function useModuleZoom(viewport, setZoom, contentKey) {
   const layer = useRef(null);
   const tapHandler = useRef(null);
   useLayoutEffect(() => {
-    const stage = viewport.current.parentElement;
+    const surface = viewport.current;
+    const certificate = surface.classList.contains('award-window');
+    const stage = certificate ? surface : surface.parentElement;
     let gesture, pending, tap, animation;
     function clearTap() {
       clearTimeout(pending?.timer);
@@ -17,7 +19,7 @@ export default function useModuleZoom(viewport, setZoom) {
       const height = viewport.current.clientHeight;
       flushSync(()=>setZoom(true));
       const box = layer.current;
-      if (!stage.classList.contains('expanded-stack')) box.parentElement.style.flexBasis=height+'px';
+      if (!certificate && !stage.classList.contains('expanded-stack')) box.parentElement.style.flexBasis=height+'px';
       box.style.setProperty('--magnification','1');
       return box;
     }
@@ -34,7 +36,8 @@ export default function useModuleZoom(viewport, setZoom) {
         {transform:'translate('+box.scrollLeft+'px,'+box.scrollTop+'px) scale('+1/scale+')',transformOrigin:'0 0'},
         {transform:'none',transformOrigin:'0 0'}
       ];
-      animation = box.querySelector('img').animate(closing ? frames.reverse() : frames,{
+      const content = box.querySelector('.award-sheet:last-child .award-document') || box.querySelector('img');
+      animation = content.animate(closing ? frames.reverse() : frames,{
         duration:matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260,
         easing:'cubic-bezier(.22,.8,.25,1)'
       });
@@ -69,12 +72,16 @@ export default function useModuleZoom(viewport, setZoom) {
       };
     };
     function start(e) {
-      if (!gesture && !e.target.closest('.module-scroll,.module-zoom')) return;
+      if (!gesture && (!surface.contains(e.target) && !layer.current?.contains(e.target) || e.target.closest('.zoom-stage > button'))) return;
       animation?.cancel();
       tap=null;
       if (e.touches.length>1) clearTap();
       if (!layer.current) {
-        if (e.touches.length!==2 || viewport.current.querySelector('video')) return;
+        if (certificate && e.touches.length===1) {
+          tap={x:e.touches[0].clientX,y:e.touches[0].clientY,time:e.timeStamp};
+          return;
+        }
+        if (e.touches.length!==2 || surface.querySelector('video')) return;
         open();
       } else if (!gesture && e.touches.length===1) {
         tap={x:e.touches[0].clientX,y:e.touches[0].clientY,time:e.timeStamp};
@@ -106,24 +113,25 @@ export default function useModuleZoom(viewport, setZoom) {
       // Keep its letterbox margins outside the pan range, or center it if it fits.
       const img = box.querySelector('img');
       const width = box.clientWidth, height = box.clientHeight;
-      const fit = Math.min(width/img.naturalWidth,height/img.naturalHeight);
+      const fit = img ? Math.min(width/img.naturalWidth,height/img.naturalHeight) : Infinity;
       const limit = (value,size,pixels) => {
         const max = size*(scale-1);
         const margin = Number.isFinite(fit) ? Math.min(max/2,(size-pixels*fit)*scale/2) : 0;
         return Math.max(margin,Math.min(max-margin,value));
       };
-      box.scrollLeft = limit(left,width,img.naturalWidth);
-      box.scrollTop = limit(top,height,img.naturalHeight);
+      box.scrollLeft = limit(left,width,img?.naturalWidth);
+      box.scrollTop = limit(top,height,img?.naturalHeight);
     }
     function end(e) {
-      if (!gesture) return;
-      if (e.touches.length && layer.current) start(e);
-      else {
-        gesture=null;
-        if (layer.current && (Number(layer.current.style.getPropertyValue('--magnification')) || 1.8)<=1.01) setZoom(false);
-        else if (tap && e.type==='touchend' && e.timeStamp-tap.time<300) registerTap(tap.x,tap.y);
-        tap=null;
+      if (gesture && e.touches.length && layer.current) {
+        start(e);
+        return;
       }
+      const scale=Number(layer.current?.style.getPropertyValue('--magnification')) || 1.8;
+      if (gesture && scale<=1.01) setZoom(false);
+      else if (tap && e.type==='touchend' && e.timeStamp-tap.time<300) registerTap(tap.x,tap.y);
+      gesture=null;
+      tap=null;
     }
     const events = {touchstart:start,touchmove:move,touchend:end,touchcancel:end};
     for (const [type,fn] of Object.entries(events)) stage.addEventListener(type,fn,{passive:false});
@@ -132,6 +140,6 @@ export default function useModuleZoom(viewport, setZoom) {
       animation?.cancel();
       for (const [type,fn] of Object.entries(events)) stage.removeEventListener(type,fn);
     };
-  },[viewport,setZoom]);
+  },[viewport,setZoom,contentKey]);
   return {layer,onTouchTap:(event,button)=>tapHandler.current?.(event,button)};
 }

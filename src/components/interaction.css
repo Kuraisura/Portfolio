@@ -183,3 +183,19 @@
 }
 :is(.module-card button,.device):has(.pending-module.ready) .pending-logo {visibility:hidden;}
 .console-shell .device-stage .device img.pending-module.ready {opacity:1;}
+
+.award-window[data-allow-pinch] {touch-action:pan-y;}
+.award-document {width:100%;height:100%;display:grid;place-items:center;grid-template:100% / 100%;}
+.award-window.zoom-stage {touch-action:none;}
+.award-window .module-zoom {transform:none;transition:none;cursor:grab;}
+.award-window .module-zoom .award-sheet {
+  position:relative;display:block;width:calc(100% * var(--magnification,1));
+  height:calc(100% * var(--magnification,1));
+}
+.award-window .module-zoom .award-sheet:not(:last-child) {display:none;}
+.award-window .module-zoom .award-document img {width:100%;height:100%;}
+.award-window .module-zoom iframe {
+  pointer-events:none;width:calc(100% / var(--magnification,1));height:calc(100% / var(--magnification,1));
+  transform:scale(var(--magnification,1));
+}
+@media (any-pointer:coarse) { .award-sheet iframe {pointer-events:none;} }

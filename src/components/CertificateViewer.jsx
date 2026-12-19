@@ -2,8 +2,9 @@ import { useMotionPreference } from '../utils/motionPreference';
 import useWindowMotion from './useWindowMotion';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion as M } from 'motion/react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, X, ZoomOut } from 'lucide-react';
 import IssuerMark from './IssuerMark';
+import useModuleZoom from './useModuleZoom';
 import useSlideDrag from './useSlideDrag';
 
 const localFile = file => '/Certificates/'+encodeURIComponent(file);
@@ -28,8 +29,12 @@ export default function CertificateViewer({ award, awards, change, close, themeT
   const index=awards.findIndex(item=>item.id===award.id);
   const many=awards.length>1;
   const strip=useRef(null);
+  const viewport=useRef(null);
+  const [zoom,setZoom]=useState(false);
+  const {layer}=useModuleZoom(viewport,setZoom,award.id);
   function go(delta) {
     if (!many || !delta) return;
+    setZoom(false);
     setDirection(Math.sign(delta));
     change(delta);
     play('select');
@@ -39,7 +44,8 @@ export default function CertificateViewer({ award, awards, change, close, themeT
     (node,width,dx)=>{
       if (!reduce && many) node.style.setProperty('--drag', Math.max(-width*.4,Math.min(width*.4,dx))+'px');
     },
-    (node,_,step)=>{node.style.removeProperty('--drag');go(step);}
+    (node,_,step)=>{node.style.removeProperty('--drag');go(step);},
+    {carousel:true}
   );
   useEffect(()=>{
     const selected=strip.current?.children[index];
@@ -70,16 +76,17 @@ export default function CertificateViewer({ award, awards, change, close, themeT
       </header>
       <div className="certificate-stage">
         <button hidden={!many} aria-label="Previous certificate" onClick={()=>go(-1)}><ChevronLeft/></button>
-        <div className="award-window" {...drag}>
-          <div className="award-track">
+        <div ref={viewport} data-allow-pinch="true" className={zoom?'award-window zoom-stage':'award-window'} {...(zoom?{}:drag)}>
+          <div ref={zoom?layer:null} className={zoom?'award-track module-zoom':'award-track'}>
             <AnimatePresence custom={direction} initial={false}>
               <M.div className="award-sheet" key={award.id} custom={direction}
                 variants={slides} initial="enter" animate="center" exit="exit"
                 transition={{duration:reduce?0:.28,ease:[.2,.78,.22,1]}}>
-                <Document award={award}/>
+                <div className="award-document"><Document award={award}/></div>
               </M.div>
             </AnimatePresence>
           </div>
+          {zoom && <button aria-label="Zoom out" onClick={()=>setZoom(false)}><ZoomOut/></button>}
         </div>
         <button hidden={!many} aria-label="Next certificate" onClick={()=>go(1)}><ChevronRight/></button>
       </div>
