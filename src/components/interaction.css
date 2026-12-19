@@ -178,11 +178,34 @@
   .console-tools .volume-panel {transform-origin:calc(100% - 60px) -32px;}
 }
 .volume-panel button {height:42px;display:grid;place-items:center;}
-.volume-panel input[type=range] {width:100%;height:40px;margin:0;accent-color:#95e9e0;touch-action:pan-y;cursor:pointer;}
-.volume-panel output {text-align:right;}
+.volume-slider {position:relative;min-width:0;--track-color:#95e9e0;}
+.volume-slider input[type=range] {
+  display:block;appearance:none;-webkit-appearance:none;width:100%;height:40px;
+  margin:0;padding:0;border:0;opacity:0;touch-action:pan-y;cursor:pointer;
+}
+.volume-slider input::-webkit-slider-thumb {-webkit-appearance:none;width:18px;height:18px;}
+.volume-slider input::-moz-range-thumb {width:18px;height:18px;border:0;}
+.volume-track {
+  position:absolute;inset:calc(50% - 2.5px) 9px auto;height:5px;pointer-events:none;
+  background:color-mix(in srgb,currentColor 20%,transparent);border-radius:5px;
+}
+.volume-track::before,.volume-track::after {content:'';position:absolute;background:var(--track-color);}
+.volume-track::before {inset:0;border-radius:inherit;transform-origin:left;transform:scaleX(var(--level));}
+.volume-track::after {
+  width:16px;height:16px;top:50%;left:calc(var(--level) * 100%);transform:translate(-50%,-50%);
+  border:2px solid white;border-radius:50%;box-shadow:0 1px 4px #071a3455;
+}
+.volume-slider input:focus-visible + .volume-track::after {outline:2px solid currentColor;outline-offset:3px;}
+.volume-slider input:active + .volume-track::after {transform:translate(-50%,-50%) scale(1.18);}
+.volume-panel output {text-align:right;font-variant-numeric:tabular-nums;}
 [data-theme=light] .volume-panel {background:white;color:#112236;}
-[data-theme=light] .volume-panel input {accent-color:#126a84;}
+[data-theme=light] .volume-slider {--track-color:#126a84;}
+@media (forced-colors:active) {
+  .volume-slider input[type=range] {appearance:auto;opacity:1;}
+  .volume-track {display:none;}
+}
 @media(prefers-reduced-motion:no-preference) {
+  .volume-track::after {transition:transform .16s ease-out;}
   .volume-control .volume-panel {
     transition:transform .32s cubic-bezier(.2,.9,.24,1.1),opacity .18s ease-out,visibility 0s;
   }
