@@ -1,10 +1,12 @@
+import useWindowMotion from './useWindowMotion';
+import { motion as M } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Code2, Film, Images, X } from 'lucide-react';
 import { tiltProps } from '../utils/tilt';
 import ModuleStack from './ModuleStack';
 import ProjectDetails from './ProjectDetails';
 import ProjectMediaCaption from './ProjectMediaCaption';
-import { findProjectMedia } from '../utils/projectMedia';
+import { findProjectMedia, moduleImage } from '../utils/projectMedia';
 import { themes } from '../data/projectThemes';
 import './viewer.css';
 
@@ -13,6 +15,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   const [device,setDevice] = useState('original');
   const stack = useRef(null);
   const viewer = useRef(null);
+  const windowMotion = useWindowMotion('.game-rail button[aria-pressed=true]');
   useEffect(()=>{
     const root=viewer.current;
     const header=root.querySelector('.hub-header');
@@ -56,8 +59,8 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
     else close();
   }
 
-  return <div ref={viewer} className={'project-hub' + (full ? ' expanded-view' : '')}
-    style={{'--tone':tone,'--glow':glow}} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+  return <M.div ref={viewer} {...windowMotion} className={'project-hub' + (full ? ' expanded-view' : '')}
+    style={{...windowMotion.style,'--tone':tone,'--glow':glow}} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
     <div className="hub-shell">
       <header className="hub-header">
         <button className="hub-round" data-back aria-label={full?'Exit fullscreen':'Back'} onClick={back}><ArrowLeft/></button>
@@ -97,7 +100,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
                 const src=project.screenshots[i];
                 return <button key={src} {...tiltProps()} aria-label={'Open '+(findProjectMedia(project,src)?.title || 'module '+(i+1))}
                   onClick={()=>{savedImage.current=i;changeTab('screenshots');}}>
-                  <img src={src} alt=""/>
+                  <img src={moduleImage(src)} decoding="async" alt=""/>
                 </button>;
               })}
             </div>
@@ -115,7 +118,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
       ) : (
         <div className="hub-content" key={tab}>
           <div className="hub-preview">
-            <ModuleStack ref={stack} device={device} setDevice={setDevice} key={String(full)} project={project} assets={assets} initial={index}
+            <ModuleStack ref={stack} device={device} setDevice={setDevice} key={tab+String(full)} project={project} assets={assets} initial={index}
               onChange={setIndex} videoPlayer={player} onExpand={full?undefined:()=>expand(true)}/>
           </div>
           {!full && <aside className="hub-info">
@@ -137,7 +140,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
               const item=findProjectMedia(project,src);
               return <button {...tiltProps(8)} key={src} aria-pressed={i===index} aria-label={item?.title || 'Module '+(i+1)}
                 onClick={()=>{stack.current?.go(i);play('select');}}>
-                <img alt="" loading="lazy" src={item?.[device] || item?.poster || (tab==='showcase'?artwork:src)}/>
+                <img alt="" loading="lazy" decoding="async" fetchPriority="low" src={moduleImage(item?.[device] || item?.poster || (tab==='showcase'?artwork:src),true)}/>
                 <span>{String(i+1).padStart(2,'0')}</span>
                 <strong>{item?.title || 'Module '+(i+1)}</strong>
               </button>;
@@ -146,5 +149,5 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
         </div>
       )}
     </div>
-  </div>;
+  </M.div>;
 }

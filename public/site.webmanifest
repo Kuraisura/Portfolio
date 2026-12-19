@@ -8,5 +8,9 @@
   "scope": "/",
   "background_color": "#f7f8fa",
   "theme_color": "#f7f8fa",
+  "icons": [
+    {"src":"/kuraisler-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"/kuraisler-512.png","type":"image/png","sizes":"512x512"}
+  ],
   "display": "standalone"
 }

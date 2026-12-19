@@ -7,7 +7,7 @@ import './controls.css';
 
 const selector = 'button:not(:disabled),a[href],input:not([tabindex="-1"]),textarea,select,video[controls],.module-scroll,.detail-reader';
 const directions = ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
-const scope = () => document.querySelector('.pad-editor,.project-hub,.certificate-viewer') || document.querySelector('.console-shell');
+const scope = () => document.querySelector('.pad-editor,.project-hub:not([inert]),.certificate-viewer:not([inert])') || document.querySelector('.console-shell');
 const activeScreen = () => document.querySelector('.screen:not([inert])');
 const available = element => element && !element.closest('[inert],[aria-hidden=true]') && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden';
 const items = root => [...root.querySelectorAll(selector)].filter(el => available(el) && !el.closest('.module-slot,.control-hints,.certificate-stage iframe'));
@@ -173,9 +173,9 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
         if(current.matches('input,textarea')) {
           if(controller) setField(current); else current.focus();
         } else if(current.matches('.module-scroll')) {
-          const video=get('.module-slot:not([inert]) video');
+          const video=get('.module-slot[data-front=true] video');
           if(video) video.paused ? video.play().catch(()=>{}) : video.pause();
-          else get('.module-slot:not([inert]) button')?.click();
+          else get('.module-slot[data-front=true] button')?.click();
         } else if(current.matches('video')) current.paused ? current.play().catch(()=>{}) : current.pause();
         else if(current.matches('select')) {
           current.selectedIndex=(current.selectedIndex+1)%current.length;
@@ -271,7 +271,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
     const keyboard = e=>{
       if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing) return;
       if(e.key==='Tab'){
-        if(document.querySelector('.pad-editor,.certificate-viewer')){
+        if(document.querySelector('.pad-editor,.certificate-viewer:not([inert])')){
           e.preventDefault();
           input(e.shiftKey?'reverse':'cycle');
         } else {document.body.dataset.control='keys';setPad(false);}

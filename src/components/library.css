@@ -127,7 +127,9 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
   }
   .device-stage .slot-1 img {animation-delay:-3.5s!important;}
   .device-stage .slot1 img {animation-delay:-1.7s!important;}
-  .device-stage .device:hover img {animation-play-state:paused!important;}
+  @media (hover:hover) and (pointer:fine) {
+    .device-stage .device:hover img {animation-play-state:paused!important;}
+  }
   .console-home .library-head>button:active,.rail-frame>button:active,.preview-steps button:active {scale:.94;}
   @keyframes drift {from{translate:0 -4px}to{translate:0 5px}}
   @keyframes picker-open {from{opacity:0;transform:translateY(10px) scale(.98)}}

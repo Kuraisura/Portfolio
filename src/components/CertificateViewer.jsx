@@ -1,3 +1,4 @@
+import useWindowMotion from './useWindowMotion';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion as M, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, X } from 'lucide-react';
@@ -54,7 +55,8 @@ export default function CertificateViewer({ award, awards, change, close, themeT
     }
   },[award,awards,index,reduce]);
 
-  return <div className="certificate-viewer" role="dialog" aria-modal="true" aria-labelledby="certificate-modal-title">
+  const windowMotion=useWindowMotion('.credential:nth-child('+(index+1)+') .issuer-mark');
+  return <M.div {...windowMotion} className="certificate-viewer" role="dialog" aria-modal="true" aria-labelledby="certificate-modal-title">
     <div className="award-shell">
       <header className="award-header">
         <IssuerMark issuer={award.issuer}/>
@@ -96,5 +98,5 @@ export default function CertificateViewer({ award, awards, change, close, themeT
         </div>
       </div>
     </div>
-  </div>;
+  </M.div>;
 }

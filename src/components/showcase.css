@@ -183,27 +183,6 @@
     .console-home .phones .slot1:hover {transform:rotateY(-13deg) rotateZ(5deg);}
   }
 }
-/* Only use the side space when a portrait capture has room on both sides. */
-.module-neighbor {display:none;}
-@media(min-width:840px) {
-  @container (min-aspect-ratio: 11/10) {
-    .module-neighbor {
-      position:absolute;display:grid;place-items:center;width:22cqw;height:73cqh;
-      pointer-events:auto;opacity:.58;perspective:900px;
-    }
-    .module-neighbor.before {left:3%;transform:rotate(-5deg);}
-    .module-neighbor.after {right:3%;transform:rotate(5deg);}
-    .module-neighbor img {width:100%;height:73cqh;object-fit:contain;}
-    .module-neighbor:is(:hover,:focus-visible) {opacity:1;}
-  }
-}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .module-neighbor img {
-    transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
-    transition:transform .2s ease-out;
-  }
-}
-
 /* Keep motion inside controls so their hit areas and focus rings stay put. */
 .flight-path {position:relative;display:inline-block;}
 .flight-path svg {
@@ -252,5 +231,68 @@
     .contact-layout div:has(>a:hover)>svg {rotate:-12deg;scale:1.18;}
     .contact-layout button[type=submit]:enabled:hover svg,
     .contact-layout:has(form:focus-within) .flight-path svg {translate:4px -4px;}
+  }
+}
+
+/* Touch feedback stays on the artwork. The hit area never moves during a swipe. */
+@media (any-pointer:coarse) and (prefers-reduced-motion:no-preference) {
+  .console-shell :is(.social-tile>span,.skill-grid button img,.issuer-mark,.ring-icon,
+    .featured-builds button>img,.device>img,.filmstrip img,.module-card button>img,
+    .journey-controls svg,.module-controls svg,.contact-layout svg,.launch svg) {
+    transition:transform .24s ease-out,scale .2s ease-out,rotate .24s ease-out;
+  }
+  .console-shell :is(.social-tile:active>span,.skill-grid button:active img,
+    .credential:active .issuer-mark,.cylinder button:active .ring-icon,
+    .featured-builds button:active>img,.contact-layout div:has(>a:active)>svg) {
+    scale:1.14;rotate:-8deg;
+  }
+  .console-shell :is(.device,.filmstrip button,.module-card button):active>img {
+    transform:perspective(850px) rotateX(3deg) scale(.97);
+  }
+  .console-shell :is(.module-controls,.journey-controls) button:active svg {scale:.78;}
+  .console-shell :is(.launch,.contact-layout button):active svg {translate:4px -3px;}
+  .screen:not([inert]) .social-tile>span,
+  .screen:not([inert]) .credential:not(:first-child) .issuer-mark,
+  .screen:not([inert]) .skill-grid button img {
+    animation:touch-arrival .42s cubic-bezier(.2,.75,.3,1) backwards;
+  }
+  .screen :is(.skill-grid button,.credential,.social-tile):nth-child(3n+2) :is(img,.issuer-mark,span:first-child) {animation-delay:.06s;}
+  .screen :is(.skill-grid button,.credential,.social-tile):nth-child(3n) :is(img,.issuer-mark,span:first-child) {animation-delay:.12s;}
+  .contact-layout form:focus-within .flight-path svg {translate:5px -5px;}
+  @keyframes touch-arrival {
+    from {opacity:0;transform:translateY(10px) rotate(-9deg) scale(.88);}
+    70% {transform:translateY(-2px) rotate(2deg);}
+  }
+}
+
+@media (any-pointer:coarse) {
+  .project-hub .module-controls button {width:44px;height:44px;touch-action:manipulation;}
+  .project-hub .module-controls select {height:44px;font-size:16px;}
+  .project-hub .module-card img {-webkit-touch-callout:none;-webkit-user-drag:none;}
+}
+
+/* The projected faces share a fixed stage. Never scroll to a transformed child. */
+.project-hub .module-scroll {overflow:clip;cursor:grab;}
+.module-scroll .module-track {position:relative;display:block;}
+.hub-preview .module-track .module-slot {position:absolute;inset:0;}
+.hub-preview .module-track[data-flat=false] .module-card {max-width:76%;}
+.hub-preview .module-track[data-flat=false][data-portrait=true] .module-card {max-width:44%;}
+.module-track .module-slot[data-front=false] button {cursor:pointer;}
+.module-track[data-flat=true] .module-slot[data-front=false] {pointer-events:none;}
+.module-track[data-flat=true] .module-slot[data-front=false] button {pointer-events:none;}
+.module-scroll[data-dragging] .module-card img {transform:none!important;}
+.console-shell .project-hub {animation:none;}
+.console-shell .project-hub[inert] {pointer-events:none;}
+.console-bar .console-brand {gap:6px;flex:none;}
+.console-bar .console-brand img {width:1.5em;height:1.5em;}
+.console-tools .motion-toggle {display:grid;place-items:center;min-height:32px;min-width:28px;}
+.console-tools .motion-toggle[aria-pressed=true] {color:var(--signal);background:var(--surface-subtle);border-radius:50%;}
+.motion-note {position:fixed;top:68px;right:12px;background:var(--surface);color:var(--page-text);padding:12px 16px;border-radius:12px;}
+@media(max-width:1150px) { .console-bar .console-tools time {display:none;} }
+@media(max-width:370px) { .console-bar .console-brand {font-size:0;} .console-bar .console-brand img {width:28px;height:28px;} }
+@media(prefers-reduced-motion:no-preference) {
+  .console-shell[style*="--orbit-x"] :is(.device-stage,.player-photo,.reactor,.issuer-mark,.ring-icon,.flight-path svg,.award-sheet,.module-track[data-flat=false] .module-card) {
+    transform:perspective(820px) rotateX(var(--orbit-y)) rotateY(var(--orbit-x));
+    transition:transform .18s ease-out;
   }
 }

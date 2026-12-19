@@ -1,10 +1,10 @@
 import { tiltProps } from '../utils/tilt';
-import Wordmark from './Wordmark';
+import MotionToggle from './MotionToggle';
 import ProjectFilter from './ProjectFilter';
 import useSlideDrag from './useSlideDrag';
 import { memo, useLayoutEffect, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2, LayoutGrid, User, Zap, Briefcase, Trophy, GraduationCap, Mail, X, FileDown, ArrowDownUp, Eye, Volume2, VolumeX } from 'lucide-react';
-import { findProjectMedia } from '../utils/projectMedia';
+import { findProjectMedia, moduleImage } from '../utils/projectMedia';
 import { motion as M } from 'motion/react';
 import './console.css';
 
@@ -20,7 +20,7 @@ export function ConsoleNav({ items, active, navigate, toggle, views, muted, togg
     return () => clearInterval(timer);
   }, []);
   return <header className="console-bar" inert={blocked}>
-    <button className="console-brand" aria-label="Kuraisler" onClick={() => navigate('projects')}><Wordmark/></button>
+    <button className="console-brand" aria-label="Kuraisler" onClick={() => navigate('projects')}><img src="/kuraisler.svg" alt="" width="31" height="31"/>Kuraisler</button>
     <nav aria-label="Portfolio screens" onKeyDown={event => {
       if (!['ArrowRight','ArrowLeft'].includes(event.key)) return;
       event.preventDefault();
@@ -40,6 +40,7 @@ export function ConsoleNav({ items, active, navigate, toggle, views, muted, togg
     <div className="console-tools">
       {views != null && <span title="Portfolio views"><Eye size={15}/>{views.toLocaleString()}</span>}
       <a href="/resume/Mark_Crysler_Baddo_RESUME.pdf?v=20261104-profile" download aria-label="Download resume" title="Download resume"><FileDown size={20}/></a>
+      <MotionToggle/>
       <button className="sound-toggle" aria-label={muted ? 'Enable sounds' : 'Mute sounds'}
         title={muted ? 'Enable sounds' : 'Mute sounds'} onClick={toggleMute}>
         {muted ? <VolumeX size={20}/> : <Volume2 size={20}/>}
@@ -228,7 +229,7 @@ export default function ProjectConsole({ play, projects, artwork, open, filter, 
               ? (delta === -1 ? 1 : 8) : wrap(position+delta);
             return <button {...tiltProps(6)} key={delta} onPointerEnter={hover} className={'device slot'+delta} aria-label={delta?'Preview '+label(i):'Open '+label(i)}
               onClick={()=>delta?preview(i,delta):open(project,i)}>
-              <img decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} src={assets[i]} draggable="false" />
+              <img decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} src={moduleImage(assets[i])} draggable="false" />
             </button>;
           })}
         </div>

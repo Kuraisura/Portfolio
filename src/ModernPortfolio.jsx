@@ -12,7 +12,7 @@ import IssuerMark from './components/IssuerMark';
 import { destinations, resolveScreen } from './data/destinations';
 import { SectionHeading, ScreenStage, SkillsScreen, TimelineScreen } from './components/Screens';
 import { Filter } from 'bad-words';
-import { MotionConfig, useReducedMotion } from 'motion/react';
+import { AnimatePresence, MotionConfig, useReducedMotion } from 'motion/react';
 import { 
   ArrowUpRight, 
   Mail, 
@@ -1083,6 +1083,8 @@ const ModernPortfolio = () => {
                 const project=projects.find(p=>p.title===title);
                 return <button key={title}
                   onPointerEnter={e=>{if(e.pointerType==='mouse') setProfilePreview(project);}}
+                  onPointerDown={e=>{if(e.pointerType==='touch') setProfilePreview(project);}}
+                  onPointerCancel={()=>setProfilePreview(null)}
                   onPointerMove={event=>{
                     if(event.pointerType!=='mouse') return;
                     const node=event.currentTarget;
@@ -1357,15 +1359,19 @@ const ModernPortfolio = () => {
         </ScreenStage>
       </MotionConfig>
 
+      <AnimatePresence>
       {selectedProject && <ProjectViewer key={selectedProject.id} project={selectedProject}
         artwork={getProjectArtwork(selectedProject)} index={mediaIndex} setIndex={setMediaIndex}
         full={fullscreenMode} expand={setFullscreenMode} close={()=>setSelectedProject(null)}
         themeToggle={viewerThemeToggle} player={ViewOnlyVideo} play={play}/>}
+      </AnimatePresence>
       {started && <ConsoleControls screen={activeSection} navigate={navigate} project={selectedProject}
         full={fullscreenMode} certificate={selectedCertificate} play={play}/>}
 
+      <AnimatePresence>
       {selectedCertificate && <CertificateViewer award={selectedCertificate} awards={awards}
         change={goCertificate} close={()=>setSelectedCertificate(null)} themeToggle={viewerThemeToggle} play={play}/>}
+      </AnimatePresence>
     </div>
     </>
   );
