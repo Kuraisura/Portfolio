@@ -346,3 +346,26 @@
     transition:rotate .18s cubic-bezier(.2,.65,.35,1),transform var(--theme-timing);
   }
 }
+
+/* Rotate the glyph independently of the button hit area and hover animation. */
+.console-shell :is(.project-hub,.certificate-viewer)
+  :is(.hub-round,.module-controls button,.certificate-stage > button,.award-header button,.zoom-stage > button) {
+  perspective:140px;
+}
+.console-shell :is(.project-hub,.certificate-viewer)
+  :is(.hub-round,.module-controls button,.certificate-stage > button,.award-header button,.zoom-stage > button) > svg {
+  pointer-events:none;
+  transform-origin:center;
+  filter:drop-shadow(0 1px 0 color-mix(in srgb,currentColor 30%,transparent))
+         drop-shadow(0 2px 2px #03153324);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .console-shell :is(.project-hub,.certificate-viewer)
+    :is(.hub-round,.module-controls button,.certificate-stage > button,.award-header button,.zoom-stage > button) > svg {
+    transition:rotate .18s cubic-bezier(.2,.65,.35,1),transform .23s ease-out,scale .14s ease-out;
+  }
+  .console-shell :is(.project-hub,.certificate-viewer)
+    :is(.hub-round,.module-controls button,.certificate-stage > button,.award-header button,.zoom-stage > button):active > svg {
+    scale:.87;
+  }
+}
