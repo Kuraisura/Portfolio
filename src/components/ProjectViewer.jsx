@@ -1,8 +1,10 @@
+import usePairSwipe from './usePairSwipe';
+import useIdleRotation from './useIdleRotation';
 import Technology from './Technology';
 import usePhoneOrbit from './usePhoneOrbit';
 import Hardware from './Hardware';
 import { defaultDevice, captureKey } from '../utils/deviceModel';
-import { motionReduced } from '../utils/motionPreference';
+import { motionReduced, useMotionPreference } from '../utils/motionPreference';
 import useWindowMotion from './useWindowMotion';
 import { motion as M } from 'motion/react';
 import { useLayoutEffect, useEffect, useRef, useState } from 'react';
@@ -25,11 +27,16 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   // Keep full turns so crossing the last preview never reverses the animation.
   const turn=front ?? 0;
   const selected=phones ? ((turn%3)+3)%3 : turn;
-  function rotatePhones(direction) {
-    setFront(previous=>(previous ?? 0)+direction);
-    play('select');
+  const art=useRef(null);
+  const reduced=useMotionPreference();
+  function rotate(direction,automatic=false) {
+    setFront(previous=>paired ? (previous===1?0:1) : (previous ?? 0)+direction);
+    if (!automatic) play('select');
   }
-  const swipe=usePhoneOrbit(rotatePhones);
+  const swipe=usePhoneOrbit(rotate);
+  const pairSwipe=usePairSwipe(rotate);
+  useIdleRotation(art,reduced || tab!=='details' || !(phones || paired),
+    ()=>rotate(1,true),{interval:6000,resetKey:project.id});
   const stack = useRef(null);
   const viewer = useRef(null);
   const windowMotion = useWindowMotion('.game-rail button[aria-pressed=true]',viewer);
@@ -143,8 +150,8 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
                 <Images size={18}/> Browse {project.screenshots.length} modules <ArrowUpRight size={17}/>
               </button>
             </div>
-            <div className={'case-art '+(project.type==='Mobile'?'handheld':'wide')}
-              data-orbit={phones} data-animate={phones && !motionReduced()} {...(phones && swipe)}>
+            <div ref={art} className={'case-art '+(project.type==='Mobile'?'handheld':'wide')}
+              data-orbit={phones} data-animate={phones && !motionReduced()} {...(phones ? swipe : paired && pairSwipe)}>
               {Array.from({length:count},(_,offset)=>{
                 const i=(index+offset)%project.screenshots.length;
                 const src=project.screenshots[i];
@@ -157,13 +164,8 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
                   aria-label={phones ? (active?'Next preview, currently '+label:'Bring '+label+' to front') :
                     paired ? 'Swap previews, '+label+(active?' in front':' behind') : 'Open '+label}
                   onClick={()=>{
-                    if (phones) {
-                      rotatePhones(left ? -1 : 1);
-                      return;
-                    }
-                    if (paired) {
-                      setFront(previous=>previous===1?0:1);
-                      play('select');
+                    if (phones || paired) {
+                      rotate(left ? -1 : 1);
                       return;
                     }
                     savedImage.current=i;
