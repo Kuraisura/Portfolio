@@ -159,7 +159,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
                 const active=offset===selected;
                 const left=(offset-selected+3)%3===2;
                 return <button key={src} {...tiltProps(12)}
-                  style={phones ? {'--angle':(offset-turn)*120+'deg','--lean':active?'0deg':left?'-6deg':'6deg'} : undefined}
+                  style={phones ? {'--angle':(offset-turn)*120+'deg'} : undefined}
                   data-front={active} data-swap={paired && front!==null && !motionReduced() ? (active?'in':'out'):undefined}
                   aria-label={phones ? (active?'Next preview, currently '+label:'Bring '+label+' to front') :
                     paired ? 'Swap previews, '+label+(active?' in front':' behind') : 'Open '+label}
