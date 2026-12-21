@@ -143,3 +143,17 @@ img[src="/grow-my-cleaning-company.png"]:is(.hub-icon, .game-rail img, .pending-
 @media(max-width:650px) {
   .project-hub .hub-info:has(.case-evidence) { padding-inline:2px; }
 }
+
+.funnel-demo { margin:18px 0; padding:20px; border-radius:16px; background:#102032; color:#f4f8ff; --demo-accent:#90e3c7; }
+.funnel-demo[data-demo=registration] { background:#191c18; --demo-accent:#d5f66a; }
+.funnel-demo[data-demo=inquiry] { background:#143b34; --demo-accent:#f4d389; }
+.project-hub .funnel-demo small { color:var(--demo-accent); }
+.funnel-demo h4 { font-size:23px; font-weight:600; margin:6px 0 12px; }
+.funnel-demo[data-demo=inquiry] h4 { font:26px Georgia,serif; }
+.funnel-demo fieldset { min-width:0; padding:0; border:0; }
+.funnel-demo legend,.funnel-demo output { font-size:16px; line-height:1.45; }
+.funnel-demo fieldset button { display:flex; justify-content:space-between; width:100%; padding:12px; margin-top:8px; border:1px solid #ffffff50; border-radius:8px; text-align:left; color:inherit; }
+.funnel-demo fieldset button:is(:hover,:focus-visible) { background:var(--demo-accent); color:#102032; }
+.demo-reset { display:block; padding:10px 0; text-decoration:underline; color:var(--demo-accent); }
+.demo-trail { font-size:14px; color:var(--demo-accent); margin-bottom:6px; }
+.demo-note { font-size:13px; margin-top:12px; color:#e1e5e9; }

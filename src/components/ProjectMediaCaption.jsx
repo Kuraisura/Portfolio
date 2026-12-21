@@ -1,3 +1,4 @@
+import FunnelDemo from './FunnelDemo';
 import { useState } from 'react';
 import { findProjectMedia } from '../utils/projectMedia';
 
@@ -20,6 +21,7 @@ export default function ProjectMediaCaption({ project, asset, dark = false }) {
       <h3>{media.title}</h3>
       {media.question && <h4 className="case-question">{media.question}</h4>}
       <p>{media.description}</p>
+      {media.demo && <FunnelDemo key={media.demo} type={media.demo}/>}
       {media.steps && <details className="case-explore">
         <summary>Explore {media.steps.length} scenarios</summary>
         <Scenario key={media.title} steps={media.steps}/>

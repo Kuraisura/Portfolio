@@ -199,7 +199,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
               <small>{archive?'Archived GHL screenshot':tab==='showcase'?'Showcase':study?'Case study':'Module'} {String(index+1).padStart(2,'0')} / {String(assets.length).padStart(2,'0')}</small>
               <ProjectMediaCaption project={project} asset={assets[index]} />
               {study && <section className="case-evidence" aria-label="Related screenshots">
-                <small>From the archive · {study.evidence.length}</small>
+                <small>From the archive Â· {study.evidence.length}</small>
                 <div>{study.evidence.map(item=><button key={item.asset}
                   onClick={()=>changeTab('showcase',project.showcase.indexOf(item.asset))}>
                   <img src={item.asset} alt="" loading="lazy"/>
