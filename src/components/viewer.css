@@ -106,3 +106,16 @@
  .device-options button {padding:5px 9px}
  .device-options small {width:auto}
 }
+
+.scenario > div { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 10px; }
+.scenario button { background:#829ecc22; color:inherit; border:1px solid #829ecc55; border-radius:18px; padding:8px 12px; min-height:40px; font-size:13px; transition:background .16s; }
+.scenario button:hover { background:#829ecc44; }
+.scenario button[aria-pressed=true] { color:#092137; background:#56e5cd; }
+.scenario p { border-left:3px solid #56e5cd; padding-left:12px; }
+
+/* Keep the white company wordmark legible on both themes. */
+img[src="/grow-my-cleaning-company.png"]:is(.hub-icon, .game-rail img, .pending-logo, .console-home img) {
+  background: #102635;
+  object-fit: contain;
+  padding: 5px;
+}
