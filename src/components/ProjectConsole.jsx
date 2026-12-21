@@ -176,7 +176,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
   },[assets,position,grid,index,projects]);
   const phones=project.type==='Mobile';
   const model=defaultDevice(project);
-  const laptops=(model==='mac' || model==='laptop') && assets.length>1;
+  const paired=!phones && assets.length>1;
   const selection=moduleIndex?.project===project.id ? moduleIndex : null;
   const turn=selection?.turn ?? 0;
   const direction = useRef(1);
@@ -232,7 +232,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
     return ()=>animation.cancel();
   },[project.id,grid]);
   const phoneSwipe=usePhoneOrbit(delta=>preview(wrap(position+delta),delta));
-  const laptopSwipe=useSlideDrag(
+  const pairSwipe=useSlideDrag(
     node=>node.clientWidth,
     (node,width,dx)=>{
       if (!motionReduced()) node.style.translate=Math.max(-6,Math.min(6,dx/width*22))+'%';
@@ -331,20 +331,20 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
         <button className="launch" onPointerEnter={hover} onClick={()=>open(project,position)}>View project <ArrowRight size={20}/></button>
       </div>
       <div className="console-preview">
-        <div key={project.id} className={phones?'device-stage phones':laptops?'device-stage laptops':'device-stage monitor'}
-          data-orbit={phones || laptops} data-animate={phones && !motionReduced()} {...(phones ? phoneSwipe : laptops && laptopSwipe)}>
-          {(phones?[-1,0,1]:laptops?[0,1]:[0]).map(slot=>{
+        <div key={project.id} className={phones?'device-stage phones':paired?'device-stage paired':'device-stage monitor'}
+          data-orbit={phones || paired} data-animate={phones && !motionReduced()} {...(phones ? phoneSwipe : paired && pairSwipe)}>
+          {(phones?[-1,0,1]:paired?[0,1]:[0]).map(slot=>{
             // Keep the nodes stationary in the DOM and recycle the screen passing behind.
-            const delta=phones ? ((slot-turn+1)%3+3)%3-1 : laptops ? (slot+Math.abs(turn))%2 : 0;
+            const delta=phones ? ((slot-turn+1)%3+3)%3-1 : paired ? (slot+Math.abs(turn))%2 : 0;
             const rear=selection?.previous ?? wrap(position+1);
-            const i=laptops && delta ? rear : wrap(position+delta);
+            const i=paired && delta ? rear : wrap(position+delta);
             const step=delta || 1;
             return <button {...tiltProps(12)} key={slot} onPointerEnter={hover} className={'device slot'+delta}
               style={phones ? {'--angle':(slot-turn)*120+'deg','--lean':delta*6+'deg'} : undefined}
-              data-swap={laptops && selection && !motionReduced() ? (delta?'out':'in') : undefined}
-              data-front={delta===0} aria-label={laptops ? 'Swap previews, '+label(i)+(delta?' behind':' in front') : phones ? (delta?'Preview '+label(i):'Next preview, currently '+label(i)) : 'Open '+label(i)}
+              data-swap={paired && selection && !motionReduced() ? (delta?'out':'in') : undefined}
+              data-front={delta===0} aria-label={paired ? 'Swap previews, '+label(i)+(delta?' behind':' in front') : phones ? (delta?'Preview '+label(i):'Next preview, currently '+label(i)) : 'Open '+label(i)}
               onClick={()=>{
-                if (laptops) preview(rear,rear===wrap(position+1)?1:-1);
+                if (paired) preview(rear,rear===wrap(position+1)?1:-1);
                 else if (phones) preview(wrap(position+step),step);
                 else open(project,i);
               }}>

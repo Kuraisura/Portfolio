@@ -74,7 +74,7 @@ export function SkillsScreen({ categories, skills, onProject }) {
       </button>)}
     </div>
     <div className="skill-summary"><span>{groupSkills.length} technologies</span>
-      <button type="button" onClick={()=>setListMode(!listMode)}>{listMode?'Show orb':'Show list'}</button>
+      <button type="button" onClick={()=>setListMode(!listMode)}>{listMode?'Show globe':'Show list'}</button>
       {used.length<allSkills.length && <button disabled={!used.length} aria-pressed={usedOnly} onClick={()=>setUsedOnly(!usedOnly)}>In projects · {used.length}</button>}
     </div>
     <div className="skill-layout">

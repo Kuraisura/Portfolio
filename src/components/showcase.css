@@ -160,25 +160,25 @@
     transition:transform .54s cubic-bezier(.22,.72,.26,1),z-index .42s ease-out;
   }
 }
-#projects .device-stage.laptops {
+#projects .device-stage.paired {
   position:relative;isolation:isolate;perspective:none;
   touch-action:pan-y pinch-zoom;user-select:none;
 }
 @media (prefers-reduced-motion:no-preference) {
-  #projects .laptops:not([data-dragging]) {transition:translate .28s ease-out;}
+  #projects .paired:not([data-dragging]) {transition:translate .28s ease-out;}
 }
-:is(.case-art.wide,#projects .device-stage.laptops) button {
+:is(.case-art.wide,#projects .device-stage.paired) button {
   transition:none;
   --rear:translate(18%,-12%) rotate(3deg) scale(.94);
   --front:translate(0,0) rotate(-3deg) scale(1);
   position:absolute;width:83%;height:85%;top:13%;left:2%;
   transform:var(--rear);z-index:0;
 }
-:is(.case-art.wide,#projects .device-stage.laptops) button[data-front=true] {transform:var(--front);z-index:1;}
-:is(.case-art.wide,#projects .device-stage.laptops) button:focus-visible {outline:2px solid var(--hub-accent,var(--tone));}
+:is(.case-art.wide,#projects .device-stage.paired) button[data-front=true] {transform:var(--front);z-index:1;}
+:is(.case-art.wide,#projects .device-stage.paired) button:focus-visible {outline:2px solid var(--hub-accent,var(--tone));}
 @media (prefers-reduced-motion:no-preference) {
-  :is(.case-art.wide,#projects .device-stage.laptops) button[data-swap=in] {animation:laptop-in .55s ease-in-out;}
-  :is(.case-art.wide,#projects .device-stage.laptops) button[data-swap=out] {animation:laptop-out .55s ease-in-out;}
+  :is(.case-art.wide,#projects .device-stage.paired) button[data-swap=in] {animation:laptop-in .55s ease-in-out;}
+  :is(.case-art.wide,#projects .device-stage.paired) button[data-swap=out] {animation:laptop-out .55s ease-in-out;}
 }
 @keyframes laptop-in {
   0% {transform:var(--rear);z-index:0;}
