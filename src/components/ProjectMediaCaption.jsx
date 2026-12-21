@@ -18,8 +18,12 @@ export default function ProjectMediaCaption({ project, asset, dark = false }) {
   return (
     <div className={`project-media-caption${dark ? ' project-media-caption-dark' : ''}`} aria-live="polite">
       <h3>{media.title}</h3>
+      {media.question && <h4 className="case-question">{media.question}</h4>}
       <p>{media.description}</p>
-      {media.steps && <Scenario key={media.title} steps={media.steps}/>}
+      {media.steps && <details className="case-explore">
+        <summary>Explore {media.steps.length} scenarios</summary>
+        <Scenario key={media.title} steps={media.steps}/>
+      </details>}
     </div>
   );
 }

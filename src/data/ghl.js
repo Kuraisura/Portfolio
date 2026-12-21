@@ -64,38 +64,104 @@ const stories = [
     ]]
 ];
 
-// Draw the same public data in each device aspect ratio.
-function diagram(title, metric, status, color, steps, number, width, height) {
-  const narrow = width < 850;
-  const left = narrow ? 44 : 530;
-  const top = narrow ? 420 : 174;
-  const gap = Math.floor((height-top-40)/steps.length);
-  const rows = steps.map(([label,from,to],i)=>{
-    const y = top+i*gap;
-    const w = width-left-44;
-    return `<g transform="translate(${left} ${y})">
-      <rect width="${w}" height="${gap-14}" rx="18" fill="#14243b" stroke="#314560"/>
-      <text x="24" y="${gap/2-14}" font-size="22" fill="${color}">0${i+1}   /   ${label}</text>
-      <text x="24" y="${gap/2+18}" font-size="${narrow?23:26}">${from}  â†’  ${to}</text>
+const cases = [
+  {
+    question:'How can applicants reach the right interview without duplicate reminders?',
+    result:'I repaired a stage handoff and drafted location-specific routing. The archive shows the first four drafts, including the attendance review.',
+    flow:['Application','Check consent','Interview booked','Attended?','Evaluate','Rebook'],
+    proof:['intake','funnel']
+  },
+  {
+    question:'When should a commercial prospect receive another follow-up?',
+    result:'I separated discovery, walkthrough and bid stages. A stage check stops the next discovery email when the deal moves forward. I tested selected paths with shorter waits.',
+    flow:['Stage change','Assign call','Wait one day','Still in stage?','Follow up','End sequence'],
+    proof:['discovery','com-pipeline','com-add-opportunity','com-monthly-start']
+  },
+  {
+    question:'How can a team reuse the same sales process in another account?',
+    result:'I repaired five field mappings and checked two destination accounts. The action panels below show the decisions behind the 12 workflows.',
+    flow:['New inquiry','Call task','Check lead fit','Visit booked?','Set reminder','Nurture'],
+    proof:['res-pipeline','res-add-opportunity',...Array.from({length:12},(_,i)=>'res-wf'+String(i+1).padStart(2,'0')+'-panel')]
+  },
+  {
+    question:'How do we avoid chasing a prospect who has already replied?',
+    result:'I built draft stop rules for replies and stage changes. The recovery canvas is a separate example of how I routed lost opportunities. It does not show all 15 drafts.',
+    flow:['New lead','Select stage','Queue message','Reply received?','Hand to staff','Check stage'],
+    proof:['recovery','res-workflow-settings','res-wf11-panel','res-wf12-panel']
+  },
+  {
+    question:'Which fields can a team safely review before changing a CRM?',
+    result:'I classified 83 contact, 10 opportunity and 13 company definitions. The examples show how values and fields are used. The private inventory stays offline.',
+    flow:['20 folders','106 fields','Check object','Contact field?','83 contacts','23 other fields'],
+    proof:['res-custom-values','res-wf03-panel','res-add-opportunity']
+  },
+  {
+    question:'Why did an estimate reminder contain hiring actions?',
+    result:'I removed three unrelated actions and checked the 24-hour and one-hour email and SMS steps. This capture covers reminders only. The phone screening work was separate.',
+    flow:['Appointment','Wait to 24h','Email + SMS','1 hour left','Send SMS','Then email'],
+    linear:true, proof:['estimate','res-wf04-panel']
+  },
+  {
+    question:'How can the team revise one section without rebuilding a page?',
+    result:'I split one landing page into nine code blocks. The pictured application funnel is a separate review showing how scheduling, application and confirmation pages fit together.',
+    flow:['Funnel review','Application','Consent check','Form complete?','Thank you','Review fields'],
+    proof:['funnel','intake']
+  },
+  {
+    question:'How can staff check a workflow without contacting a customer?',
+    result:'I documented isolated testing and escalated a reminder that stayed queued after cancellation. The guide excerpts show setup and routing. The cancellation outcome remained open.',
+    flow:['Test record','Book a slot','Cancel booking','Still queued?','Escalate','Record pass'],
+    proof:['com-add-opportunity','res-workflow-settings','res-wf05-panel','res-wf10-panel']
+  }
+];
+
+// Same six checkpoints on the wide console and portrait device layouts.
+function diagram(title,metric,color,study,i,portrait=false) {
+  const w=portrait?780:1440, h=portrait?1160:880;
+  const ink='#101e2a';
+  const points=portrait
+    ? [[208,320],[572,320],[572,520],[208,520],[208,798],[572,798]]
+    : [[235,346],[720,346],[1205,346],[1205,638],[720,638],[235,638]];
+  const links=portrait
+    ? ['M366 320H409','M572 386V448','M414 520H371','M208 586V726',study.linear?'M366 798H409':'M330 586V649H572V726']
+    : ['M418 346H530','M903 346H1015','M1205 412V565','M1022 638H910',study.linear?'M537 638H425':'M1205 704V764H235V711'];
+  const r=portrait?158:183;
+  const nodes=points.map(([x,y],j)=>{
+    const dark=j===0||j===3;
+    const tag=['START','STEP 01','STEP 02',study.linear?'WAIT':'DECISION',study.linear?'STEP 03':'YES',study.linear?'FINISH':'NO'][j];
+    return `<g transform="translate(${x} ${y})">
+      <rect x="-${r}" y="-66" width="${2*r}" height="132" rx="21" fill="${dark?ink:'#fff'}" stroke="${ink}" stroke-width="3"/>
+      <circle cx="${26-r}" cy="-29" r="7" fill="${dark?color:ink}"/>
+      <text x="${46-r}" y="-22" fill="${dark?color:ink}" font-size="20" letter-spacing="3">${tag}</text>
+      <text y="32" text-anchor="middle" fill="${dark?'white':ink}" font-size="${portrait?32:37}">${study.flow[j]}</text>
     </g>`;
   }).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="Arial,sans-serif" fill="#f1f7ff">
-    <defs><radialGradient id="light"><stop stop-color="${color}" stop-opacity=".24"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>
-    <rect width="100%" height="100%" fill="#091322"/><circle cx="140" cy="160" r="540" fill="url(#light)"/>
-    <g fill="${color}"><circle cx="56" cy="64" r="9"/><text x="82" y="73" font-size="24" letter-spacing="4">GHL   /   SYSTEMS</text>
-    <text x="${width-44}" y="73" font-size="24" text-anchor="end">0${number}   /   08</text></g>
-    <path d="M44 108H${width-44}" stroke="#415570"/>
-    <g transform="translate(44 ${narrow?172:300})">
-      <text font-size="23" fill="${color}" letter-spacing="3">${status.toUpperCase()}</text>
-      <text y="75" font-size="47" font-weight="bold">${title}</text>
-      <text y="151" font-size="45" fill="${color}">${metric}</text>
-      <text y="200" font-size="22" fill="#b4c9df">Illustrative workflow map</text>
-    </g>${rows}</svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" font-family="Arial,sans-serif" font-weight="700" fill="${ink}">
+    <defs>
+      <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" opacity=".17"/></pattern>
+      <marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="${ink}"/></marker>
+    </defs>
+    <rect width="100%" height="100%" fill="#fbfcf9"/><rect width="100%" height="100%" fill="${color}" opacity=".23"/>
+    <rect width="100%" y="215" height="${h-305}" fill="url(#grid)"/>
+    <rect width="100%" height="215" fill="${color}"/>
+    <text x="48" y="66" font-size="25" letter-spacing="4">GROW   /   CASE 0${i+1}</text>
+    <text x="44" y="164" font-size="${portrait?68:89}" letter-spacing="-3">${title}</text>
+    <g fill="none" stroke="${ink}" stroke-width="5" stroke-linejoin="round" marker-end="url(#tip)">${links.map(d=>'<path d="'+d+'"/>').join('')}</g>
+    ${nodes}
+    <path d="M44 ${h-88}H${w-44}" stroke="${ink}" stroke-width="2"/>
+    <text x="44" y="${h-32}" font-size="29">${metric}</text>
+    <text x="${w-44}" y="${h-32}" font-size="21" text-anchor="end" letter-spacing="2">RECONSTRUCTED MAP</text>
+  </svg>`;
   return 'data:image/svg+xml,'+encodeURIComponent(svg.replaceAll('&','&amp;'));
 }
 
 // Individually reviewed excerpts from the archived workflow guides.
 const captures = [
+  ['discovery','Discovery call · 35% zoom','A pipeline change starts the call task and first email. The two decision points check the stage before another follow-up.'],
+  ['estimate','Estimate reminders · 42% zoom','Follow the chain from the appointment trigger through two waits. The first pair sends email then SMS. The final pair reverses that order.'],
+  ['recovery','Lost opportunity recovery · 20% zoom','The wide view shows how several entry paths narrow into a longer follow-up sequence. Exit branches keep ineligible opportunities out of later messages.'],
+  ['intake','Hiring workflow drafts','Four separate drafts handle intake, scheduling, reminders and evaluation. Enrollment counts were zero at capture time.'],
+  ['funnel','Application funnel','The steps panel separates the application and scheduling pages from the thank-you page and policy links.'],
   ['com-pipeline','Dream 100 pipeline','The empty documentation view shows how a commercial lead progresses from prospect to discovery call and walkthrough.'],
   ['com-add-opportunity','Commercial opportunity','The guide marks the pipeline, starting stage, open status and owner fields for a new opportunity.'],
   ['com-monthly-start','Monthly nurture trigger','The enrollment trigger listens for the addition of a nurture tag.'],
@@ -117,7 +183,7 @@ const captures = [
   ['res-workflow-settings','Enrollment settings','This example allows re-entry, disables multiple opportunities and enables stop on response.']
 ].map(([name,title,description])=>{
   const asset = '/ghl/'+name+'.png';
-  return {asset,poster:asset,title,description};
+  return {name,asset,poster:asset,title,description};
 });
 
 export const ghl = {
@@ -125,7 +191,7 @@ export const ghl = {
   id:23, title:'Grow My Cleaning Company', slug:'ghl', subtitle:'Junior GHL Tech Specialist', type:'Websites',
   date:'Sept â€“ Dec 2026', status:'Case study', stats:{platform:'Web',year:'2026',status:'Case study'},
   logo:'/grow-my-cleaning-company.png',
-  desc:'I built and audited GoHighLevel workflows for hiring and sales. Explore eight interactive maps and 19 archived screenshots of the configuration.',
+  desc:'I built and audited GoHighLevel workflows for hiring and sales. Explore eight case studies and 24 archived screenshots, from lead routing to reminder timing.',
   purpose:'Help teams track the next action for each inquiry or application and stop unnecessary reminders.',
   audience:'Hiring coordinators, sales staff and CRM administrators.',
   features:['Explore eight workflow maps and select a scenario for details.','Trace handoffs, consent checks and follow-up timing.','Compare draft rules with tested behavior.'],
@@ -136,8 +202,10 @@ export const ghl = {
   stackGroups:[{label:'Automation',items:['GoHighLevel','Workflows','CRM','Snapshots','Voice AI']},{label:'Web',items:['HTML','CSS','JavaScript']}],
   scope:'Includes audits, drafts, implemented fixes and selected QA results. The interactive examples run locally without live accounts, messages or customer records.',
   modules:stories.map(([title,metric,status,color,description,steps],i)=>{
-    const render=(w,h)=>diagram(title,metric,status,color,steps,i+1,w,h);
-    const capture = {'Dream 100':'com-pipeline','Residential sales':'res-pipeline','CRM field audit':'res-custom-values','Training & QA':'res-workflow-settings'}[title];
-    return {title,description,steps,capture,asset:render(1360,820),ipad:render(800,1080),phone:render(620,1280)};
+    const study=cases[i];
+    const portrait=diagram(title,metric,color,study,i,true);
+    const evidence=study.proof.map(name=>captures.find(item=>item.name===name));
+    return {title,description,steps,status,evidence,question:study.question,result:study.result,
+      asset:diagram(title,metric,color,study,i),ipad:portrait,phone:portrait};
   })
 };
