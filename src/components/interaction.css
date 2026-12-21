@@ -41,6 +41,7 @@
 .certificate-viewer .certificate-stage {display:flex;align-items:center;gap:16px;min-height:0;min-width:0;background:none;}
 .award-window {height:100%;flex:1;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom;cursor:grab;}
 .award-track,.award-sheet {position:absolute;inset:0;}
+.award-track:not(.module-zoom) {perspective:1400px;}
 .award-track {transform:translateX(var(--drag,0px));transition:transform .2s ease-out;}
 .award-window[data-dragging] .award-track {transition:none;cursor:grabbing;}
 .award-sheet {display:grid;place-items:center;pointer-events:none;grid-template:100% / 100%;}
