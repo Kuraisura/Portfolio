@@ -1,3 +1,4 @@
+import FunnelPage from './FunnelPage';
 import usePairSwipe from './usePairSwipe';
 import useIdleRotation from './useIdleRotation';
 import Technology from './Technology';
@@ -55,6 +56,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   const study = project.captures && tab === 'screenshots' && project.modules[index];
   const savedDevice = useRef(device);
   const tabs = [['screenshots',project.captures?'Cases':'Modules',<Images size={16}/>],['details','Details',<Code2 size={16}/>]];
+  if (project.slug==='ghl') tabs.splice(1,0,['funnels','Funnels',null]);
   if (project.showcase?.length) tabs.push(project.captures
     ? ['showcase','Screenshots',<Images size={16}/>]
     : ['showcase','Showcase',<Film size={16}/>]);
@@ -120,7 +122,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
         <button className="hub-round" data-back aria-label={full?'Exit fullscreen':'Back'} onClick={back}><ArrowLeft/></button>
         <img className="hub-icon" src={artwork} alt=""/>
         <div className="hub-title">
-          <span>{project.type} Â� {project.stats.year}</span>
+          <span>{project.type} · {project.stats.year}</span>
           <h2 id="project-modal-title">{project.title}</h2>
         </div>
         {themeToggle}
@@ -137,11 +139,11 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
           {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer">Repository <ArrowUpRight size={16}/></a>}
         </div>
       </div>}
-      {tab === 'details' ? (
+      {tab === 'funnels' ? <FunnelPage initial={project.modules[index]?.demo}/> : tab === 'details' ? (
         <div className="detail-reader" tabIndex={0} role="region" aria-label="Project details">
           <div className="case-cover">
             <div className="case-intro">
-              <span>{project.stats.platform} Â� {project.stats.year}</span>
+              <span>{project.stats.platform} · {project.stats.year}</span>
               <h3>{project.subtitle}</h3>
               <p>{project.desc}</p>
               <button className="overview-image" onClick={()=>{
@@ -197,6 +199,8 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
             <div className="hub-caption" key={assets[index]} aria-live="polite">
               <div className="module-progress" aria-hidden="true"><i style={{width:((index+1)/assets.length*100)+'%'}}/></div>
               <small>{archive?'Archived GHL screenshot':tab==='showcase'?'Showcase':study?'Case study':'Module'} {String(index+1).padStart(2,'0')} / {String(assets.length).padStart(2,'0')}</small>
+              {study && ['registration','inquiry'].includes(study.demo) &&
+                <button className="launch-funnel" onClick={()=>changeTab('funnels')}>Explore {study.title} <ArrowUpRight size={17}/></button>}
               <ProjectMediaCaption project={project} asset={assets[index]} />
               {study && <section className="case-evidence" aria-label="Related screenshots">
                 <small>From the archive · {study.evidence.length}</small>
