@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from 'react';
 
-// Deliver a fraction of a turn per frame without rerendering either carousel.
-export default function useIdleRotation(shell,reduce,rotate) {
+// Continuous globes receive a fraction of a turn. Discrete previews sleep between swaps.
+export default function useIdleRotation(shell,reduce,rotate,{interval=0,resetKey}={}) {
   const drift=useEffectEvent(rotate);
   useEffect(()=>{
     if (reduce) return;
@@ -27,19 +27,28 @@ export default function useIdleRotation(shell,reduce,rotate) {
       if (dt) drift(dt*speed/60000);
       frame=requestAnimationFrame(tick);
     }
+    function advance() {
+      if (!node.closest('[inert]') && !document.querySelector('dialog[open]')) drift(1);
+      schedule();
+    }
     function schedule() {
       stop();
       if (visible && !document.hidden && !hovered && !pressed && !keyboard)
-        timer=setTimeout(()=>{frame=requestAnimationFrame(tick);},1600);
+        timer=interval ? setTimeout(advance,interval) :
+          setTimeout(()=>{frame=requestAnimationFrame(tick);},1600);
     }
     function enter(e) {
-      if (e.pointerType==='mouse') hovered=true;
+      if (e.pointerType==='mouse') {
+        hovered=true;
+        if (interval) stop();
+      }
     }
     function leave(e) {
       if (e.pointerType==='mouse') {hovered=false;schedule();}
     }
     function down(e) {
       if (!e.isPrimary) return;
+      if (e.pointerType==='touch') hovered=false;
       pressed=true;
       stop();
     }
@@ -58,6 +67,7 @@ export default function useIdleRotation(shell,reduce,rotate) {
       schedule();
     });
     hovered=matchMedia('(hover:hover)').matches && node.matches(':hover');
+    keyboard=!!node.querySelector(':focus-visible');
     observer.observe(node);
     const listeners=[
       [node,'pointerenter',enter],[node,'pointerleave',leave],[node,'pointerdown',down],
@@ -71,6 +81,6 @@ export default function useIdleRotation(shell,reduce,rotate) {
       observer.disconnect();
       listeners.forEach(([target,type,fn])=>target.removeEventListener(type,fn));
     };
-  },[reduce,shell]);
+  },[reduce,shell,interval,resetKey]);
 
 }
