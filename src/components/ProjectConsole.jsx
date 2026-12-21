@@ -1,3 +1,4 @@
+import '@fontsource-variable/orbitron';
 import '@fontsource-variable/geist-mono';
 import Technology from './Technology';
 import usePhoneOrbit from './usePhoneOrbit';
@@ -21,6 +22,13 @@ import { themes } from '../data/projectThemes';
 
 const shortLabels = { 'work-experience':'Work', certificates:'Certs', education:'School' };
 const symbols = {projects:Gamepad2,about:User,skills:Zap,'work-experience':Briefcase,certificates:Trophy,education:GraduationCap,contact:Mail};
+
+function ProjectCount({current,total,className=''}) {
+  return <span className={'project-count '+className}>
+    {current!=null && <><strong>{String(current).padStart(2,'0')}</strong>{' / '}</>}
+    <b>{String(total).padStart(2,'0')}</b>
+  </span>;
+}
 
 export function ConsoleNav({ items, active, navigate, toggle, views, audio, started, tiltEnabled, setTiltEnabled, blocked }) {
   const [now, setNow] = useState(new Date());
@@ -167,12 +175,15 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
     return ()=>clearTimeout(timer);
   },[assets,position,grid,index,projects]);
   const phones=project.type==='Mobile';
-  const turn=moduleIndex?.project===project.id ? moduleIndex.turn : 0;
+  const model=defaultDevice(project);
+  const laptops=(model==='mac' || model==='laptop') && assets.length>1;
+  const selection=moduleIndex?.project===project.id ? moduleIndex : null;
+  const turn=selection?.turn ?? 0;
   const direction = useRef(1);
   const preview = (index,delta) => {
     direction.current=delta;
     play('select');
-    setModule({ project: project.id, index, turn:turn+delta });
+    setModule({ project: project.id, index, turn:turn+delta, previous:position });
   };
   const hover = e => { if (e.pointerType === 'mouse') play('hover'); };
   const wrap = i => (i + assets.length) % assets.length;
@@ -221,6 +232,17 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
     return ()=>animation.cancel();
   },[project.id,grid]);
   const phoneSwipe=usePhoneOrbit(delta=>preview(wrap(position+delta),delta));
+  const laptopSwipe=useSlideDrag(
+    node=>node.clientWidth,
+    (node,width,dx)=>{
+      if (!motionReduced()) node.style.translate=Math.max(-6,Math.min(6,dx/width*22))+'%';
+    },
+    (node,_,delta)=>{
+      node.style.translate='';
+      if (delta) preview(wrap(position+delta),delta);
+    },
+    {touchTaps:true,carousel:true}
+  );
   const swipe = useSlideDrag(
     node => node.clientWidth,
     (node,width,dx) => {
@@ -268,7 +290,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
       <AmbientLines project={project} />
     </div>
     <div className="library-head">
-      <h1>Projects <span className="library-count">{!grid && String(index+1).padStart(2,'0')+' / '}{String(projects.length).padStart(2,'0')}</span></h1>
+      <h1>Projects <ProjectCount className="library-count" current={grid?null:index+1} total={projects.length}/></h1>
       <ProjectFilter value={filter} onChange={value=>{
         play('select');setFilter(value);setId(null);setModule(null);
       }}/>
@@ -309,24 +331,30 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
         <button className="launch" onPointerEnter={hover} onClick={()=>open(project,position)}>View project <ArrowRight size={20}/></button>
       </div>
       <div className="console-preview">
-        <div key={project.id} className={phones?'device-stage phones':'device-stage monitor'}
-          data-orbit={phones} data-animate={phones && !motionReduced()} {...(phones && phoneSwipe)}>
-          {(phones?[-1,0,1]:[0]).map(slot=>{
+        <div key={project.id} className={phones?'device-stage phones':laptops?'device-stage laptops':'device-stage monitor'}
+          data-orbit={phones || laptops} data-animate={phones && !motionReduced()} {...(phones ? phoneSwipe : laptops && laptopSwipe)}>
+          {(phones?[-1,0,1]:laptops?[0,1]:[0]).map(slot=>{
             // Keep the nodes stationary in the DOM and recycle the screen passing behind.
-            const delta=phones ? ((slot-turn+1)%3+3)%3-1 : 0;
-            const i=wrap(position+delta);
+            const delta=phones ? ((slot-turn+1)%3+3)%3-1 : laptops ? (slot+Math.abs(turn))%2 : 0;
+            const rear=selection?.previous ?? wrap(position+1);
+            const i=laptops && delta ? rear : wrap(position+delta);
             const step=delta || 1;
             return <button {...tiltProps(12)} key={slot} onPointerEnter={hover} className={'device slot'+delta}
               style={phones ? {'--angle':(slot-turn)*120+'deg','--lean':delta*6+'deg'} : undefined}
-              data-front={delta===0} aria-label={phones ? (delta?'Preview '+label(i):'Next preview, currently '+label(i)) : 'Open '+label(i)}
-              onClick={()=>phones?preview(wrap(position+step),step):open(project,i)}>
-              <Hardware model={defaultDevice(project)}><ModuleImage key={assets[i]} decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} asset={assets[i]} placeholder={artwork(project)} draggable="false" /></Hardware>
+              data-swap={laptops && selection && !motionReduced() ? (delta?'out':'in') : undefined}
+              data-front={delta===0} aria-label={laptops ? 'Swap previews, '+label(i)+(delta?' behind':' in front') : phones ? (delta?'Preview '+label(i):'Next preview, currently '+label(i)) : 'Open '+label(i)}
+              onClick={()=>{
+                if (laptops) preview(rear,rear===wrap(position+1)?1:-1);
+                else if (phones) preview(wrap(position+step),step);
+                else open(project,i);
+              }}>
+              <Hardware model={model}><ModuleImage key={assets[i]} decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} asset={assets[i]} placeholder={artwork(project)} draggable="false" /></Hardware>
             </button>;
           })}
         </div>
         <div className="preview-steps">
           <button aria-label="Previous preview" onClick={()=>preview(wrap(position-1),-1)}><ChevronLeft size={18}/></button>
-          <button onClick={()=>open(project,position)}><span>{position+1} / {assets.length}</span> {label(position)}</button>
+          <button onClick={()=>open(project,position)}><ProjectCount current={position+1} total={assets.length}/> {label(position)}</button>
           <button aria-label="Next preview" onClick={()=>preview(wrap(position+1),1)}><ChevronRight size={18}/></button>
         </div>
       </div>

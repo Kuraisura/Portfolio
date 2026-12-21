@@ -154,23 +154,31 @@
   transition:none;
 }
 :is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button[data-front=true] {z-index:1;}
-:is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button:focus-visible {outline:2px solid var(--hub-accent);}
+:is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button:focus-visible {outline:2px solid var(--hub-accent,var(--tone));}
 @media (prefers-reduced-motion:no-preference) {
   :is(.case-art.handheld,#projects .device-stage.phones)[data-animate=true]:not([data-dragging]) button {
     transition:transform .54s cubic-bezier(.22,.72,.26,1),z-index .42s ease-out;
   }
 }
-.case-art.wide button {
+#projects .device-stage.laptops {
+  position:relative;isolation:isolate;perspective:none;
+  touch-action:pan-y pinch-zoom;user-select:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #projects .laptops:not([data-dragging]) {transition:translate .28s ease-out;}
+}
+:is(.case-art.wide,#projects .device-stage.laptops) button {
+  transition:none;
   --rear:translate(18%,-12%) rotate(3deg) scale(.94);
   --front:translate(0,0) rotate(-3deg) scale(1);
   position:absolute;width:83%;height:85%;top:13%;left:2%;
   transform:var(--rear);z-index:0;
 }
-.case-art.wide button[data-front=true] {transform:var(--front);z-index:1;}
-.case-art.wide button:focus-visible {outline:2px solid var(--hub-accent);}
+:is(.case-art.wide,#projects .device-stage.laptops) button[data-front=true] {transform:var(--front);z-index:1;}
+:is(.case-art.wide,#projects .device-stage.laptops) button:focus-visible {outline:2px solid var(--hub-accent,var(--tone));}
 @media (prefers-reduced-motion:no-preference) {
-  .case-art.wide button[data-swap=in] {animation:laptop-in .55s ease-in-out;}
-  .case-art.wide button[data-swap=out] {animation:laptop-out .55s ease-in-out;}
+  :is(.case-art.wide,#projects .device-stage.laptops) button[data-swap=in] {animation:laptop-in .55s ease-in-out;}
+  :is(.case-art.wide,#projects .device-stage.laptops) button[data-swap=out] {animation:laptop-out .55s ease-in-out;}
 }
 @keyframes laptop-in {
   0% {transform:var(--rear);z-index:0;}

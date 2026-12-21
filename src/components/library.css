@@ -284,11 +284,22 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
 
 .console-shell .technology-tag {display:inline-flex;align-items:center;gap:6px;}
 .console-shell .technology-tag :is(img,svg) {flex:none;object-fit:contain;}
-#projects .library-head .library-count,#projects .preview-steps span,
 #projects .project-key .project-year,.project-hub .module-controls span,
 .project-hub .project-details-step {
   font-family:'Geist Mono Variable',monospace;
   font-variant-numeric:tabular-nums;
   font-weight:550;
   letter-spacing:-.025em;
+}
+
+#projects :is(.library-head,.preview-steps) .project-count {
+  font:600 14px/1.2 'Orbitron Variable',sans-serif;
+  letter-spacing:.04em;white-space:nowrap;vertical-align:middle;
+  color:var(--ink-tone,var(--tone));
+}
+#projects .project-count strong {font-size:1.17em;font-weight:850;}
+#projects .project-count b {font-size:.86em;font-weight:600;color:var(--muted-text);}
+@media (max-width:600px) {
+  #projects .preview-steps .project-count {font-size:12px;}
+  #projects .preview-steps button:nth-child(2) {padding-inline:4px;}
 }
