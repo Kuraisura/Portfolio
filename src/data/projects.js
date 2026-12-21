@@ -1,3 +1,4 @@
+import { ghl } from './ghl.js';
 import projectMedia from './projectMedia.json' with { type: 'json' };
 import localModules from './localModules.json' with { type: 'json' };
 import hearthModules from './hearthModules.json' with { type: 'json' };
@@ -5,6 +6,7 @@ import hearthModules from './hearthModules.json' with { type: 'json' };
 // Project descriptions reviewed against repository source and available demos in October 2026.
 // Group technologies by responsibility; derive flat tags for existing card consumers.
 const projectEntries = [
+  ghl,
   {
     id: 22,
     title: 'Ryoshu',
@@ -1398,7 +1400,7 @@ const projectEntries = [
 
 export const projects = projectEntries.map((project) => {
   const modules = localModules[project.title] || project.modules;
-  const media = modules ? { screenshots: modules } : projectMedia[project.link.split('/').at(-1)] || { screenshots: [] };
+  const media = modules ? { screenshots: modules, additionalScreenshots: project.captures } : projectMedia[project.link.split('/').at(-1)] || { screenshots: [] };
   const showcase = [...new Set([...(project.showcase || []), ...(media.videos || []).map((video) => video.asset)])];
   return {
     ...project,

@@ -88,7 +88,7 @@ const projectSlug = (title) => String(title || '').toLowerCase().replace(/[^a-z0
 
 // Canonical URL for a project view (optionally the fullscreen gallery).
 const projectSharePath = (project, fullscreen = false) =>
-  `/projects/${projectSlug(project?.title)}${fullscreen ? '/fullscreen' : ''}`;
+  `/projects/${project?.slug || projectSlug(project?.title)}${fullscreen ? '/fullscreen' : ''}`;
 
 // /projects/wiz · /projects/wiz/fullscreen · legacy #projects/wiz aliases.
 const PROJECT_PATH_ROUTE = /^\/projects(?:\/([^/?#]+))?(\/fullscreen)?\/?$/;
@@ -113,7 +113,7 @@ const absoluteSiteUrl = (path) => {
 };
 const readCurrentView = () => {
   const route = readProjectRoute();
-  const project = route?.slug && projects.find(p => projectSlug(p.title) === route.slug);
+  const project = route?.slug && projects.find(p => p.slug === route.slug || projectSlug(p.title) === route.slug);
   return {
     section: route ? 'projects' : resolveScreen(window.location.hash.slice(1)),
     project: project || null,

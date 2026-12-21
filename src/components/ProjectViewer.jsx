@@ -43,14 +43,23 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   const savedImage = useRef(index);
   const [tone,glow] = themes[project.title] || ['#8bc8ff','#524bcb'];
   const assets = tab === 'showcase' ? project.showcase : project.screenshots;
+  const archive = project.captures && tab === 'showcase';
+  const related = project.captures && tab === 'screenshots' && project.modules[index]?.capture;
+  const savedDevice = useRef(device);
   const tabs = [['screenshots','Modules',<Images size={16}/>],['details','Details',<Code2 size={16}/>]];
-  if (project.showcase?.length) tabs.push(['showcase','Showcase',<Film size={16}/>]);
+  if (project.showcase?.length) tabs.push(project.captures
+    ? ['showcase','Screenshots',<Images size={16}/>]
+    : ['showcase','Showcase',<Film size={16}/>]);
 
-  function changeTab(next) {
+  function changeTab(next, start = 0) {
     if (tab === next) return;
     if (tab === 'screenshots') savedImage.current = index;
-    setIndex(next === 'showcase' ? 0 : savedImage.current);
     setFront(null);
+    if (project.captures && next === 'showcase') {
+      savedDevice.current = device;
+      setDevice('original');
+    } else if (archive) setDevice(savedDevice.current);
+    setIndex(next === 'showcase' ? start : savedImage.current);
     setTab(next);
     play('select');
     viewer.current.scrollTop = 0;
@@ -184,14 +193,18 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
           {!full && <aside className="hub-info">
             <div className="hub-caption" key={assets[index]} aria-live="polite">
               <div className="module-progress" aria-hidden="true"><i style={{width:((index+1)/assets.length*100)+'%'}}/></div>
-              <small>{tab==='showcase'?'Showcase':'Module'} {String(index+1).padStart(2,'0')} / {String(assets.length).padStart(2,'0')}</small>
+              <small>{archive?'Archived GHL screenshot':tab==='showcase'?'Showcase':'Module'} {String(index+1).padStart(2,'0')} / {String(assets.length).padStart(2,'0')}</small>
               <ProjectMediaCaption project={project} asset={assets[index]} />
+              {related && <div className="scenario"><button type="button"
+                onClick={()=>changeTab('showcase',project.showcase.indexOf('/ghl/'+related+'.png'))}>
+                View related GHL screenshot ↗
+              </button></div>}
             </div>
             <div className="module-context">
               <div className="hub-kicker"><i/>{project.status}</div>
-              <h3>{project.subtitle}</h3>
-              <p>{project.desc}</p>
               <div className="hub-tech">{project.tech.slice(0,5).map(t=><Technology key={t} name={t}/>)}</div>
+              <h3>{archive?'Workflow guide archive':project.subtitle}</h3>
+              <p>{archive?'Original excerpts from my setup guides. Numbered markers indicate where to click. These show configuration, not live results.':project.desc}</p>
               <time>{project.date}</time>
             </div>
           </aside>}
