@@ -1,3 +1,4 @@
+import Technology from './Technology';
 import ProjectVideos from './ProjectVideos';
 
 export default function ProjectDetails({ project, dark = false }) {
@@ -47,7 +48,7 @@ export default function ProjectDetails({ project, dark = false }) {
           {project.stackGroups.map((group) => (
             <div key={group.label}>
               <dt>{group.label}</dt>
-              <dd>{group.items.map((technology) => <span key={technology}>{technology}</span>)}</dd>
+              <dd>{group.items.map((technology) => <Technology key={technology} name={technology}/>)}</dd>
             </div>
           ))}
         </dl>

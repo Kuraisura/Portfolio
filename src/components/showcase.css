@@ -143,20 +143,20 @@
 .case-art.handheld button:nth-child(2) {rotate:-6deg;scale:.88;}
 .case-art.handheld button:nth-child(3) {order:2;rotate:6deg;scale:.88;}
 /* Counter-rotate each phone to keep its screen facing the viewer throughout the orbit. */
-.case-art.handheld[data-orbit=true] {
-  container-type:inline-size;touch-action:pan-y pinch-zoom;user-select:none;
+:is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] {
+  position:relative;perspective:none;container-type:inline-size;touch-action:pan-y pinch-zoom;user-select:none;
 }
-.case-art.handheld[data-orbit=true] button {
+:is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button {
   --orbit:calc(var(--angle) + var(--drag-angle,0deg));
-  position:absolute;left:33%;width:34%;rotate:none;scale:none;
+  position:absolute;left:33%;width:34%;height:100%;rotate:none;scale:none;
   transform:perspective(190cqw) translateZ(-40cqw) rotateY(var(--orbit))
     translateZ(40cqw) rotateY(calc(-1 * var(--orbit))) rotate(var(--lean));
   transition:none;
 }
-.case-art.handheld[data-orbit=true] button[data-front=true] {z-index:1;}
-.case-art.handheld[data-orbit=true] button:focus-visible {outline:2px solid var(--hub-accent);}
+:is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button[data-front=true] {z-index:1;}
+:is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button:focus-visible {outline:2px solid var(--hub-accent);}
 @media (prefers-reduced-motion:no-preference) {
-  .case-art.handheld[data-animate=true]:not([data-dragging]) button {
+  :is(.case-art.handheld,#projects .device-stage.phones)[data-animate=true]:not([data-dragging]) button {
     transition:transform .54s cubic-bezier(.22,.72,.26,1),z-index .42s ease-out;
   }
 }

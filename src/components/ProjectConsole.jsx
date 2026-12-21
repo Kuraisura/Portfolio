@@ -1,3 +1,6 @@
+import '@fontsource-variable/geist-mono';
+import Technology from './Technology';
+import usePhoneOrbit from './usePhoneOrbit';
 import Wordmark from './Wordmark';
 import Hardware from './Hardware';
 import { defaultDevice } from '../utils/deviceModel';
@@ -163,11 +166,13 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
     },180);
     return ()=>clearTimeout(timer);
   },[assets,position,grid,index,projects]);
+  const phones=project.type==='Mobile';
+  const turn=moduleIndex?.project===project.id ? moduleIndex.turn : 0;
   const direction = useRef(1);
   const preview = (index,delta) => {
     direction.current=delta;
     play('select');
-    setModule({ project: project.id, index });
+    setModule({ project: project.id, index, turn:turn+delta });
   };
   const hover = e => { if (e.pointerType === 'mouse') play('hover'); };
   const wrap = i => (i + assets.length) % assets.length;
@@ -206,7 +211,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
       {transform:'translateX(0)',opacity:1}
     ],{duration:290,easing:'cubic-bezier(.16,.78,.25,1)'});
     return ()=>animation.cancel();
-  },[project.id,position,grid]);
+  },[project.id,grid]);
   useLayoutEffect(()=>{
     if (!feature.current || motionReduced()) return;
     const animation=feature.current.querySelector('.console-copy').animate([
@@ -215,6 +220,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
     ],{duration:240,easing:'ease-out'});
     return ()=>animation.cancel();
   },[project.id,grid]);
+  const phoneSwipe=usePhoneOrbit(delta=>preview(wrap(position+delta),delta));
   const swipe = useSlideDrag(
     node => node.clientWidth,
     (node,width,dx) => {
@@ -292,22 +298,28 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
       </div>
       {!grid && <button aria-label="Next project" disabled={projects.length===1} onClick={() => step(1)}><ChevronRight/></button>}
     </div>
-    {!grid && <div ref={feature} className="console-feature" {...swipe}>
+    {!grid && <div ref={feature} className="console-feature" {...swipe}
+      onPointerDown={e=>{if (!e.target.closest('[data-orbit=true]')) swipe.onPointerDown(e);}}>
       <div className="console-copy">
         <div className="console-meta"><b>{project.type}</b> {project.stats.year} <i/> {project.status}</div>
         <ProjectTitle title={project.title}/>
         <h3>{project.subtitle}</h3>
         <p>{project.desc}</p>
-        <div className="build-stack">{project.tech.slice(0,3).map(name=><span key={name}>{name}</span>)}</div>
+        <div className="build-stack">{project.tech.slice(0,3).map(name=><Technology key={name} name={name}/>)}</div>
         <button className="launch" onPointerEnter={hover} onClick={()=>open(project,position)}>View project <ArrowRight size={20}/></button>
       </div>
       <div className="console-preview">
-        <div className={project.type==='Mobile'?'device-stage phones':'device-stage monitor'}>
-          {(project.type==='Mobile'?[-1,0,1]:[0]).map(delta=>{
-            const i=project.title === 'Hearth' && !position && delta
-              ? (delta === -1 ? 1 : 8) : wrap(position+delta);
-            return <button {...tiltProps(12)} key={delta} onPointerEnter={hover} className={'device slot'+delta} aria-label={delta?'Preview '+label(i):'Open '+label(i)}
-              onClick={()=>delta?preview(i,delta):open(project,i)}>
+        <div key={project.id} className={phones?'device-stage phones':'device-stage monitor'}
+          data-orbit={phones} data-animate={phones && !motionReduced()} {...(phones && phoneSwipe)}>
+          {(phones?[-1,0,1]:[0]).map(slot=>{
+            // Keep the nodes stationary in the DOM and recycle the screen passing behind.
+            const delta=phones ? ((slot-turn+1)%3+3)%3-1 : 0;
+            const i=wrap(position+delta);
+            const step=delta || 1;
+            return <button {...tiltProps(12)} key={slot} onPointerEnter={hover} className={'device slot'+delta}
+              style={phones ? {'--angle':(slot-turn)*120+'deg','--lean':delta*6+'deg'} : undefined}
+              data-front={delta===0} aria-label={phones ? (delta?'Preview '+label(i):'Next preview, currently '+label(i)) : 'Open '+label(i)}
+              onClick={()=>phones?preview(wrap(position+step),step):open(project,i)}>
               <Hardware model={defaultDevice(project)}><ModuleImage key={assets[i]} decoding="async" fetchPriority={delta ? "auto" : "high"} alt={label(i)} asset={assets[i]} placeholder={artwork(project)} draggable="false" /></Hardware>
             </button>;
           })}

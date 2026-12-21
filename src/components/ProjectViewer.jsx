@@ -1,4 +1,5 @@
-import useSlideDrag from './useSlideDrag';
+import Technology from './Technology';
+import usePhoneOrbit from './usePhoneOrbit';
 import Hardware from './Hardware';
 import { defaultDevice, captureKey } from '../utils/deviceModel';
 import { motionReduced } from '../utils/motionPreference';
@@ -28,17 +29,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
     setFront(previous=>(previous ?? 0)+direction);
     play('select');
   }
-  const swipe=useSlideDrag(
-    node=>node.clientWidth,
-    (node,width,dx)=>{
-      if (!motionReduced()) node.style.setProperty('--drag-angle',Math.max(-80,Math.min(80,dx/width*220))+'deg');
-    },
-    (node,_,direction)=>{
-      node.style.removeProperty('--drag-angle');
-      if (direction) rotatePhones(direction);
-    },
-    {carousel:true,touchTaps:true}
-  );
+  const swipe=usePhoneOrbit(rotatePhones);
   const stack = useRef(null);
   const viewer = useRef(null);
   const windowMotion = useWindowMotion('.game-rail button[aria-pressed=true]',viewer);
@@ -200,7 +191,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
               <div className="hub-kicker"><i/>{project.status}</div>
               <h3>{project.subtitle}</h3>
               <p>{project.desc}</p>
-              <div className="hub-tech">{project.tech.slice(0,5).map(t=><span key={t}>{t}</span>)}</div>
+              <div className="hub-tech">{project.tech.slice(0,5).map(t=><Technology key={t} name={t}/>)}</div>
               <time>{project.date}</time>
             </div>
           </aside>}
