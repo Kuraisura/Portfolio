@@ -38,6 +38,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   useIdleRotation(art,reduced || tab!=='details' || !(phones || paired),
     ()=>rotate(1,true),{interval:6000,resetKey:project.id});
   const stack = useRef(null);
+  const carousel = useRef(null);
   const viewer = useRef(null);
   const windowMotion = useWindowMotion('.game-rail button[aria-pressed=true]',viewer);
   useEffect(()=>{
@@ -187,9 +188,9 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
           <ProjectDetails project={project}/>
         </div>
       ) : (
-        <div className="hub-content" key={tab}>
+        <div ref={carousel} className="hub-content" key={tab}>
           <div className="hub-preview">
-            <ModuleStack artwork={artwork} ref={stack} device={device} setDevice={setDevice} key={tab+String(full)} project={project} assets={assets} initial={index}
+            <ModuleStack carousel={carousel} artwork={artwork} ref={stack} device={device} setDevice={setDevice} key={tab+String(full)} project={project} assets={assets} initial={index}
               onChange={setIndex} videoPlayer={player} onExpand={full?undefined:()=>expand(true)}/>
           </div>
           {!full && <aside className="hub-info">

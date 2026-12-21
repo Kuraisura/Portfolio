@@ -1,3 +1,4 @@
+import useIdleRotation from './useIdleRotation';
 import useModuleZoom from './useModuleZoom';
 import Hardware from './Hardware';
 import { captureKey, devicesFor, isWeb } from '../utils/deviceModel';
@@ -28,7 +29,7 @@ function CylinderFace({position,phase,active,flat,portrait,children}) {
     style={{transform,opacity,zIndex}}>{children}</M.div>;
 }
 
-export default function ModuleStack({ ref, artwork, project, assets, initial, device, setDevice, onChange, onExpand, videoPlayer }) {
+export default function ModuleStack({ ref, carousel, artwork, project, assets, initial, device, setDevice, onChange, onExpand, videoPlayer }) {
   const Video = videoPlayer;
   const viewport = useRef(null);
   const current = useRef(initial);
@@ -104,6 +105,11 @@ export default function ModuleStack({ ref, artwork, project, assets, initial, de
   }, [count,go,phase]);
 
   const video = (src) => /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(src);
+  // Keep the caption, filmstrip and device in sync through the normal navigation path.
+  useIdleRotation(carousel,reduced || zoom || count<2 || video(assets[index]),()=>{
+    go(current.current+1);
+  },{interval:6000,resetKey:position,visibilityTarget:viewport});
+
   const preview = src => findProjectMedia(project,src)?.[captureKey(device)] || src;
   const portrait = captureKey(device)==='phone' || (project.type==='Mobile' && device==='original' && assets===project.screenshots);
   const flat = !onExpand || count===1 || video(assets[index]);
