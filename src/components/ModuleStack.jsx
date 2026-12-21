@@ -15,7 +15,7 @@ const wrap = (n, count) => ((n % count) + count) % count;
 
 // Keep a small moving window around an unbounded position, including across the seam.
 function CylinderFace({position,phase,active,flat,portrait,children}) {
-  const distance = useTransform(phase, value => position-value);
+  const distance = useTransform(phase, value => value-position);
   const transform = useTransform(distance, d => {
     if (flat) return 'translate3d('+d*100+'%,0,0)';
     const a = Math.max(-2,Math.min(2,d))*Math.PI/3;
@@ -67,12 +67,12 @@ export default function ModuleStack({ ref, carousel, artwork, project, assets, i
       return {start:phase.get(),width:Math.min(420,node.clientWidth*(onExpand ? .50 : .72))};
     },
     (_,origin,dx) => {
-      if (!reduced && count>1) phase.set(origin.start-Math.max(-1.35,Math.min(1.35,dx/origin.width)));
+      if (!reduced && count>1) phase.set(origin.start+Math.max(-1.35,Math.min(1.35,dx/origin.width)));
     },
     (_,origin,step) => {
       const coast = Math.max(-.34,Math.min(.34,phase.getVelocity()*.06));
       const travel = Math.round(Math.abs(phase.get()-origin.start+coast));
-      go(current.current+step*(count>3 ? Math.max(1,travel) : 1));
+      go(current.current-step*(count>3 ? Math.max(1,travel) : 1));
     },
     {touchTaps:true,carousel:true,onTouchTap}
   );
@@ -128,7 +128,7 @@ export default function ModuleStack({ ref, carousel, artwork, project, assets, i
       </div>}
       <div {...drag} ref={viewport} hidden={zoom} className="module-scroll" data-allow-pinch={!video(assets[index])} tabIndex={0} aria-label="Project modules" role="region"
         onKeyDown={e => {
-          if (!['ArrowRight','ArrowLeft'].includes(e.key)) return;
+          if (e.target.closest('media-controller') || !['ArrowRight','ArrowLeft'].includes(e.key)) return;
           e.preventDefault();
           go(current.current + (e.key === 'ArrowRight' ? 1 : -1));
         }}>

@@ -269,7 +269,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
       actions.current(action,controller);
     };
     const keyboard = e=>{
-      if(e.target.closest?.('.volume-control')) return;
+      if(e.target.closest?.('.volume-control,.sti-gallery') || (e.key!=='Escape' && e.target.closest?.('media-controller'))) return;
       if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing) return;
       if(e.key==='Tab'){
         if(document.querySelector('.pad-editor,.certificate-viewer:not([inert])')){

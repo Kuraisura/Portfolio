@@ -1,3 +1,4 @@
+import ViewOnlyVideo from './components/VideoPlayer';
 import { themes as projectThemes } from './data/projectThemes';
 import { useMotionPreference } from './utils/motionPreference';
 import React, { useState, useEffect } from 'react';
@@ -31,15 +32,6 @@ import {
 } from 'lucide-react';
 
 const badWordsFilter = new Filter();
-function ViewOnlyVideo({ src, onReady }) {
-  return (
-    <div className="view-only-player" onContextMenu={event => event.preventDefault()}>
-      <video src={src} controls playsInline preload="metadata" onCanPlay={onReady}
-        controlsList="nodownload noplaybackrate" disablePictureInPicture disableRemotePlayback />
-    </div>
-  );
-}
-
 badWordsFilter.addWords(
   'putangina', 'putcha', 'puta', 'gago', 'gagu', 'tanga', 'boboca', 'bobo',
   'leche', 'leching', 'peste', 'punyeta', 'damuho', 'hayop', 'haynako',

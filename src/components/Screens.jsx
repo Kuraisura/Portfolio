@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import SkillOrb from './SkillOrb';
 import { useMotionPreference } from '../utils/motionPreference';
 import useSlideDrag from './useSlideDrag';
@@ -11,6 +12,7 @@ import './destinations.css';
 
 import { destinations } from '../data/destinations';
 
+const LabGallery=lazy(()=>import('./LabGallery'));
 const glide = { duration: .18, ease: [.2,.75,.22,1] };
 
 export function SectionHeading({ children, actions }) {
@@ -150,6 +152,7 @@ export function TimelineScreen({ jobs, schools, onProject }) {
           {jobs ? <>
             <div className="impact">{entry.metrics.map(([number,label])=><span key={label}><b>{number}</b>{label}</span>)}</div>
             <ul>{entry.bullets.map(text=><li key={text}>{text}</li>)}</ul>
+            {entry.mark==='sti' && <Suspense fallback={null}><LabGallery/></Suspense>}
             <div className="project-links">{projects.filter(p=>entry.builds.includes(p.title)).map(p=>
               <button key={p.id} onClick={()=>onProject(p)}>{p.title}<ArrowUpRight size={16}/></button>)}</div>
           </> : <p>{entry.desc}</p>}

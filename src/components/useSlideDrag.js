@@ -58,7 +58,7 @@ export default function useSlideDrag(start, move, finish, { touchTaps = false, o
         if (drag.active) finish(e.currentTarget,drag.origin,0);
         return;
       }
-      if (!e.isPrimary || e.button !== 0 || e.target.closest('video')) return;
+      if (!e.isPrimary || e.button !== 0 || e.target.closest('video,media-controller')) return;
       blockClick.current=false;
       gesture.current={button:e.target.closest('button'),x:e.clientX,y:e.clientY,id:e.pointerId,time:e.timeStamp};
     },

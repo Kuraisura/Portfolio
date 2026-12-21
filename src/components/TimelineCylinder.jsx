@@ -55,7 +55,7 @@ export default function TimelineCylinder({entries,index,select,list,preview,jour
 
   // Only update the detail panel when the next card becomes the nearest one.
   useIdleRotation(journey,reduce,delta=>{
-    if (phase.isAnimating() || count<2) return;
+    if (phase.isAnimating() || count<2 || journey.current.querySelector('dialog[open]')) return;
     const next=phase.get()+delta*count;
     phase.set(next);
     const nearest=Math.round(next);
