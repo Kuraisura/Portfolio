@@ -146,18 +146,44 @@
 :is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] {
   position:relative;perspective:none;container-type:inline-size;touch-action:pan-y pinch-zoom;user-select:none;
 }
+/* Keep the handsets facing the viewer while turning their edges toward
+   the camera. A continuous angle avoids a jump at the end of each orbit. */
+@property --phone-phase {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
 :is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button {
-  --orbit:calc(var(--angle) + var(--drag-angle,0deg));
+  --phone-phase:calc(var(--angle) + var(--drag-angle,0deg));
+  --offset:sin(var(--phone-phase));
+  --depth:cos(var(--phone-phase));
+  --tilt:calc(var(--offset) * (46 - 26 * var(--depth) * var(--depth)));
   position:absolute;left:33%;width:34%;height:100%;rotate:none;scale:none;
-  transform:perspective(190cqw) translateZ(-40cqw) rotateY(var(--orbit))
-    translateZ(40cqw) rotateY(calc(-1 * var(--orbit))) rotate(var(--lean));
+  transform:translate(calc(98% * var(--offset)),calc(2% * var(--depth) - 2%));
+  z-index:calc(100 + 90 * var(--depth));
   transition:none;
 }
-:is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button[data-front=true] {z-index:1;}
+:is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button > .hardware {
+  transition:none;
+  transform:perspective(400cqw)
+    translateZ(calc(-85cqw + 85cqw * var(--depth)))
+    rotateX(calc(-5deg + 5deg * var(--depth) + .35 * var(--pointer-x,0deg)))
+    rotateY(calc(-1deg * var(--tilt) + .35 * var(--pointer-y,0deg)))
+    rotateZ(calc(6deg * var(--offset)));
+}
+:is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] .hardware-glass::after {
+  opacity:calc(.12 + .65 * var(--offset) * var(--offset));
+  background-position:calc(50% + 40% * var(--offset)) center;
+}
+:is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button::before {
+  content:""; position:absolute; pointer-events:none;
+  inset:92% 0 -4%;background:radial-gradient(ellipse,#02091480,transparent 69%);
+  transform:translateY(calc(-55% + 55% * var(--depth))) scaleX(calc(.75 + .25 * var(--depth)));
+}
 :is(.case-art.handheld,#projects .device-stage.phones)[data-orbit=true] button:focus-visible {outline:2px solid var(--hub-accent,var(--tone));}
 @media (prefers-reduced-motion:no-preference) {
   :is(.case-art.handheld,#projects .device-stage.phones)[data-animate=true]:not([data-dragging]) button {
-    transition:transform .54s cubic-bezier(.22,.72,.26,1),z-index .42s ease-out;
+    transition:--phone-phase .76s cubic-bezier(.36,.05,.25,1);
   }
 }
 .case-art.wide,#projects .device-stage.paired {
@@ -169,28 +195,87 @@
 }
 :is(.case-art.wide,#projects .device-stage.paired) button {
   transition:none;
-  --rear:translate(18%,-12%) rotate(3deg) scale(.94);
-  --front:translate(0,0) rotate(-3deg) scale(1);
   position:absolute;width:83%;height:85%;top:13%;left:2%;
-  transform:var(--rear);z-index:0;
+  transform:rotate(-3deg);
 }
-:is(.case-art.wide,#projects .device-stage.paired) button[data-front=true] {transform:var(--front);z-index:1;}
 :is(.case-art.wide,#projects .device-stage.paired) button:focus-visible {outline:2px solid var(--hub-accent,var(--tone));}
-@media (prefers-reduced-motion:no-preference) {
-  :is(.case-art.wide,#projects .device-stage.paired) button[data-swap=in] {animation:laptop-in .55s ease-in-out;}
-  :is(.case-art.wide,#projects .device-stage.paired) button[data-swap=out] {animation:laptop-out .55s ease-in-out;}
+/* A half turn controls both poses. Interrupting a swap reverses from its
+   current angle, including the depth, chassis and reflected light. */
+@property --pair-turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
 }
-@keyframes laptop-in {
-  0% {transform:var(--rear);z-index:0;}
-  49% {z-index:0;}
-  50% {transform:translate(31%,-4%) perspective(900px) rotateY(-58deg) rotate(5deg) scale(.75);z-index:1;}
-  100% {transform:var(--front);z-index:1;}
+:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button {
+  --pair-turn:180deg;
+  --depth:cos(var(--pair-turn));
+  --swing:sin(var(--pair-turn));
+  --side:-1;
+  --arc:calc(var(--swing) * var(--side));
+  animation:none;
+  transition:none;
+  transform:translate(
+    calc(9% - 9% * var(--depth) + 27% * var(--arc) - 1% * var(--swing)),
+    calc(-7% + 7% * var(--depth) - 6% * var(--swing))
+  );
+  z-index:calc(100 + 90 * var(--depth));
 }
-@keyframes laptop-out {
-  0% {transform:var(--front);z-index:1;}
-  49% {z-index:1;}
-  50% {transform:translate(-13%,-8%) perspective(900px) rotateY(58deg) rotate(-5deg) scale(.75);z-index:0;}
-  100% {transform:var(--rear);z-index:0;}
+:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button:nth-child(2) {
+  --side:1;
+}
+:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button[data-front=true] {
+  --pair-turn:0deg;
+}
+@media(prefers-reduced-motion:no-preference) {
+  :is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button[data-swap] {
+    transition:--pair-turn 820ms cubic-bezier(.42,0,.34,1);
+  }
+}
+:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button > .hardware {
+  /* Apply the camera to the chassis itself. The size container around it
+     must not flatten the keyboard into the screen before rotation. */
+  transition:none;
+  transform-origin:50% 65%;
+  transform:perspective(245cqw)
+    translateZ(calc(-19cqw + 16cqw * var(--depth) - 64cqw * var(--swing)))
+    rotateX(calc(-5deg - 12deg * var(--swing) + var(--pointer-x,0deg) * .32))
+    rotateY(calc(11deg * var(--depth) + 56deg * var(--arc) + var(--pointer-y,0deg) * .32))
+    rotateZ(calc(-2deg * var(--depth) - 3deg * var(--arc)));
+}
+:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button::before {
+  content:""; position:absolute; pointer-events:none;
+  width:94%; height:12%; left:3%; bottom:-3%;
+  background:radial-gradient(ellipse,#02091480,transparent 69%);
+  opacity:calc(.66 + .3 * var(--depth) - .3 * var(--swing));
+  transform:scaleX(calc(1 - .42 * var(--swing)));
+}
+:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) .keyboard-deck {
+  height:53%; transform:rotateX(79deg);
+}
+:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) .keyboard-deck b {
+  position:absolute; top:0; left:0; height:100%; width:clamp(4px,1.4cqh,9px);
+  transform-origin:left; transform:rotateY(90deg);
+  background:linear-gradient(#465466,#adbccc 75%,#62778f);
+}
+:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) .keyboard-deck b:last-child {
+  left:100%;
+}
+:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button .hardware-glass::after {
+  opacity:calc(.08 + .83 * var(--swing));
+  background-position:calc(50% + 44% * var(--arc) - 16% * var(--depth)) center;
+}
+
+:is(.case-art.wide,#projects .device-stage.paired) .hardware[data-model=pc] .chassis {
+  transform:scaleZ(2);
+}
+:is(.case-art.wide,#projects .device-stage.paired) .hardware[data-model=pc]::before {
+  translate:0 0 -6px;
+  box-shadow:inset 2px 0 #c9d8e684,inset -3px 0 #1b2434;
+}
+:is(.case-art.wide,#projects .device-stage.paired) .hardware[data-model=pc]::after {
+  height:12%;top:116%;transform-origin:50% 0;
+  transform:translateX(-50%) translateZ(-6px) rotateX(74deg);
+  box-shadow:0 3px #455369,0 6px 8px #0005;
 }
 .case-nav {position:sticky;top:24px;display:grid;}
 .case-nav button {display:flex;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid #91a5b540;text-align:left;}

@@ -25,7 +25,7 @@ export default function Hardware({model,children}) {
   if(model==='original') return children;
   return <span key={model} className="hardware" data-model={model} onLoadCapture={fitCapture}>
     <span className="chassis" aria-hidden="true"><i/><i/><i/></span>
-    {(model==='mac'||model==='laptop') && <span className="keyboard-deck" aria-hidden="true"><i/></span>}
+    {(model==='mac'||model==='laptop') && <span className="keyboard-deck" aria-hidden="true"><i/><b/><b/></span>}
     <span className="hardware-glass">{children}</span>
   </span>;
 }
