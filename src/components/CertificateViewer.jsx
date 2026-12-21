@@ -10,9 +10,9 @@ import useSlideDrag from './useSlideDrag';
 
 const localFile = file => '/Certificates/'+encodeURIComponent(file);
 const slides = {
-  enter: dir => ({ x: dir*55+'%', opacity:0 }),
-  center: {x:'0%',opacity:1},
-  exit: dir => ({ x: -dir*55+'%', opacity:0 })
+  enter: dir => ({ x: -dir*65+'%', rotateY:dir*28, scale:.88, opacity:0 }),
+  center: {x:'0%',rotateY:0,scale:1,opacity:1},
+  exit: dir => ({ x: dir*65+'%', rotateY:-dir*28, scale:.88, opacity:0 })
 };
 
 function Document({ award }) {
@@ -49,7 +49,8 @@ export default function CertificateViewer({ award, awards, change, close, themeT
     (node,width,dx)=>{
       if (!reduce && many) node.style.setProperty('--drag', Math.max(-width*.4,Math.min(width*.4,dx))+'px');
     },
-    (node,_,step)=>{node.style.removeProperty('--drag');go(step);},
+    // The drag helper reports a navigation step opposite to finger travel.
+    (node,_,step)=>{node.style.removeProperty('--drag');go(-step);},
     {carousel:true}
   );
   useEffect(()=>{
@@ -89,7 +90,7 @@ export default function CertificateViewer({ award, awards, change, close, themeT
             <AnimatePresence custom={direction} initial={false}>
               <M.div className="award-sheet" key={award.id} custom={direction}
                 variants={slides} initial="enter" animate="center" exit="exit"
-                transition={{duration:reduce?0:.28,ease:[.2,.78,.22,1]}}>
+                transition={{duration:reduce?0:.38,ease:[.2,.78,.22,1]}}>
                 <div className="award-document"><Document award={award}/></div>
               </M.div>
             </AnimatePresence>
