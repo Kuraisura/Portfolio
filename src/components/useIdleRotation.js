@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from 'react';
 
 // Continuous globes receive a fraction of a turn. Discrete previews sleep between swaps.
-export default function useIdleRotation(shell,reduce,rotate,{interval=0,resetKey}={}) {
+export default function useIdleRotation(shell,reduce,rotate,{interval=0,resetKey,visibilityTarget=shell}={}) {
   const drift=useEffectEvent(rotate);
   useEffect(()=>{
     if (reduce) return;
@@ -68,7 +68,7 @@ export default function useIdleRotation(shell,reduce,rotate,{interval=0,resetKey
     });
     hovered=matchMedia('(hover:hover)').matches && node.matches(':hover');
     keyboard=!!node.querySelector(':focus-visible');
-    observer.observe(node);
+    observer.observe(visibilityTarget.current);
     const listeners=[
       [node,'pointerenter',enter],[node,'pointerleave',leave],[node,'pointerdown',down],
       [window,'pointerup',release],[window,'pointercancel',release],
@@ -81,6 +81,6 @@ export default function useIdleRotation(shell,reduce,rotate,{interval=0,resetKey
       observer.disconnect();
       listeners.forEach(([target,type,fn])=>target.removeEventListener(type,fn));
     };
-  },[reduce,shell,interval,resetKey]);
+  },[reduce,shell,interval,resetKey,visibilityTarget]);
 
 }
