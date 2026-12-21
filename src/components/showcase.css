@@ -226,6 +226,12 @@
 :is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button[data-front=true] {
   --pair-turn:0deg;
 }
+/* Signed half-turns preserve arrow direction across repeated swaps and wraparound.
+   Only the horizontal arc changes sign. Depth and reflections stay symmetric. */
+#projects .device-stage.paired button[data-front] {
+  --arc:sin(var(--pair-turn));
+  --swing:max(var(--arc),calc(-1 * var(--arc)));
+}
 @media(prefers-reduced-motion:no-preference) {
   :is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button[data-swap] {
     transition:--pair-turn 820ms cubic-bezier(.42,0,.34,1);
