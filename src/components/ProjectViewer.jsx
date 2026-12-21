@@ -1,3 +1,4 @@
+import useSlideDrag from './useSlideDrag';
 import Hardware from './Hardware';
 import { defaultDevice, captureKey } from '../utils/deviceModel';
 import { motionReduced } from '../utils/motionPreference';
@@ -17,7 +18,27 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   const [tab, setTab] = useState('screenshots');
   const [device,setDevice] = useState(()=>defaultDevice(project));
   const [front,setFront] = useState(null);
-  const paired = project.type !== 'Mobile' && project.screenshots.length > 1;
+  const count=Math.min(project.type==='Mobile'?3:2,project.screenshots.length);
+  const phones=project.type==='Mobile' && count===3;
+  const paired=project.type!=='Mobile' && count===2;
+  // Keep full turns so crossing the last preview never reverses the animation.
+  const turn=front ?? 0;
+  const selected=phones ? ((turn%3)+3)%3 : turn;
+  function rotatePhones(direction) {
+    setFront(previous=>(previous ?? 0)+direction);
+    play('select');
+  }
+  const swipe=useSlideDrag(
+    node=>node.clientWidth,
+    (node,width,dx)=>{
+      if (!motionReduced()) node.style.setProperty('--drag-angle',Math.max(-80,Math.min(80,dx/width*220))+'deg');
+    },
+    (node,_,direction)=>{
+      node.style.removeProperty('--drag-angle');
+      if (direction) rotatePhones(direction);
+    },
+    {carousel:true,touchTaps:true}
+  );
   const stack = useRef(null);
   const viewer = useRef(null);
   const windowMotion = useWindowMotion('.game-rail button[aria-pressed=true]',viewer);
@@ -91,7 +112,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
         <button className="hub-round" data-back aria-label={full?'Exit fullscreen':'Back'} onClick={back}><ArrowLeft/></button>
         <img className="hub-icon" src={artwork} alt=""/>
         <div className="hub-title">
-          <span>{project.type} · {project.stats.year}</span>
+          <span>{project.type} Â· {project.stats.year}</span>
           <h2 id="project-modal-title">{project.title}</h2>
         </div>
         {themeToggle}
@@ -112,26 +133,34 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
         <div className="detail-reader" tabIndex={0} role="region" aria-label="Project details">
           <div className="case-cover">
             <div className="case-intro">
-              <span>{project.stats.platform} · {project.stats.year}</span>
+              <span>{project.stats.platform} Â· {project.stats.year}</span>
               <h3>{project.subtitle}</h3>
               <p>{project.desc}</p>
               <button className="overview-image" onClick={()=>{
-                if (paired) savedImage.current=(index+(front ?? 0))%project.screenshots.length;
+                if (paired || phones) savedImage.current=(index+selected)%project.screenshots.length;
                 changeTab('screenshots');
               }}>
                 <Images size={18}/> Browse {project.screenshots.length} modules <ArrowUpRight size={17}/>
               </button>
             </div>
-            <div className={'case-art '+(project.type==='Mobile'?'handheld':'wide')}>
-              {Array.from({length:Math.min(project.type==='Mobile'?3:2,project.screenshots.length)},(_,offset)=>{
+            <div className={'case-art '+(project.type==='Mobile'?'handheld':'wide')}
+              data-orbit={phones} data-animate={phones && !motionReduced()} {...(phones && swipe)}>
+              {Array.from({length:count},(_,offset)=>{
                 const i=(index+offset)%project.screenshots.length;
                 const src=project.screenshots[i];
                 const label=findProjectMedia(project,src)?.title || 'module '+(i+1);
-                const active=offset===(front ?? 0);
+                const active=offset===selected;
+                const left=(offset-selected+3)%3===2;
                 return <button key={src} {...tiltProps(12)}
-                  data-front={active} data-swap={front!==null && !motionReduced() ? (active?'in':'out'):undefined}
-                  aria-label={paired ? 'Swap previews, '+label+(active?' in front':' behind') : 'Open '+label}
+                  style={phones ? {'--angle':(offset-turn)*120+'deg','--lean':active?'0deg':left?'-6deg':'6deg'} : undefined}
+                  data-front={active} data-swap={paired && front!==null && !motionReduced() ? (active?'in':'out'):undefined}
+                  aria-label={phones ? (active?'Next preview, currently '+label:'Bring '+label+' to front') :
+                    paired ? 'Swap previews, '+label+(active?' in front':' behind') : 'Open '+label}
                   onClick={()=>{
+                    if (phones) {
+                      rotatePhones(left ? -1 : 1);
+                      return;
+                    }
                     if (paired) {
                       setFront(previous=>previous===1?0:1);
                       play('select');
@@ -140,7 +169,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
                     savedImage.current=i;
                     changeTab('screenshots');
                   }}>
-                  <Hardware model={defaultDevice(project)}><img src={moduleImage(src)} decoding="async" alt=""/></Hardware>
+                  <Hardware model={defaultDevice(project)}><img draggable={false} src={moduleImage(src)} decoding="async" alt=""/></Hardware>
                 </button>;
               })}
             </div>
