@@ -336,7 +336,8 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
             const i=paired && delta ? rear : wrap(position+delta);
             const step=delta || 1;
             return <button {...tiltProps(12)} key={slot} onPointerEnter={hover} className={'device slot'+delta}
-              style={phones ? {'--angle':(slot-turn)*120+'deg'} : undefined}
+              style={phones ? {'--angle':(slot-turn)*120+'deg'} :
+                paired ? {'--pair-turn':(turn+slot)*180+'deg'} : undefined}
               data-swap={paired && selection && !motionReduced() ? (delta?'out':'in') : undefined}
               data-front={delta===0} aria-label={paired ? 'Swap previews, '+label(i)+(delta?' behind':' in front') : phones ? (delta?'Preview '+label(i):'Next preview, currently '+label(i)) : 'Open '+label(i)}
               onClick={()=>{
