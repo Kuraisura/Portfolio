@@ -16,6 +16,8 @@ import './viewer.css';
 export default function ProjectViewer({ project, artwork, index, setIndex, full, expand, close, themeToggle, player, play }) {
   const [tab, setTab] = useState('screenshots');
   const [device,setDevice] = useState(()=>defaultDevice(project));
+  const [front,setFront] = useState(null);
+  const paired = project.type !== 'Mobile' && project.screenshots.length > 1;
   const stack = useRef(null);
   const viewer = useRef(null);
   const windowMotion = useWindowMotion('.game-rail button[aria-pressed=true]',viewer);
@@ -36,6 +38,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
     if (tab === next) return;
     if (tab === 'screenshots') savedImage.current = index;
     setIndex(next === 'showcase' ? 0 : savedImage.current);
+    setFront(null);
     setTab(next);
     play('select');
     viewer.current.scrollTop = 0;
@@ -112,7 +115,10 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
               <span>{project.stats.platform} · {project.stats.year}</span>
               <h3>{project.subtitle}</h3>
               <p>{project.desc}</p>
-              <button className="overview-image" onClick={()=>changeTab('screenshots')}>
+              <button className="overview-image" onClick={()=>{
+                if (paired) savedImage.current=(index+(front ?? 0))%project.screenshots.length;
+                changeTab('screenshots');
+              }}>
                 <Images size={18}/> Browse {project.screenshots.length} modules <ArrowUpRight size={17}/>
               </button>
             </div>
@@ -120,8 +126,20 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
               {Array.from({length:Math.min(project.type==='Mobile'?3:2,project.screenshots.length)},(_,offset)=>{
                 const i=(index+offset)%project.screenshots.length;
                 const src=project.screenshots[i];
-                return <button key={src} {...tiltProps(12)} aria-label={'Open '+(findProjectMedia(project,src)?.title || 'module '+(i+1))}
-                  onClick={()=>{savedImage.current=i;changeTab('screenshots');}}>
+                const label=findProjectMedia(project,src)?.title || 'module '+(i+1);
+                const active=offset===(front ?? 0);
+                return <button key={src} {...tiltProps(12)}
+                  data-front={active} data-swap={front!==null && !motionReduced() ? (active?'in':'out'):undefined}
+                  aria-label={paired ? 'Swap previews, '+label+(active?' in front':' behind') : 'Open '+label}
+                  onClick={()=>{
+                    if (paired) {
+                      setFront(previous=>previous===1?0:1);
+                      play('select');
+                      return;
+                    }
+                    savedImage.current=i;
+                    changeTab('screenshots');
+                  }}>
                   <Hardware model={defaultDevice(project)}><img src={moduleImage(src)} decoding="async" alt=""/></Hardware>
                 </button>;
               })}

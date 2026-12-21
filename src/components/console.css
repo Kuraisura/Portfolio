@@ -90,7 +90,6 @@
   .console-copy h2 { overflow-wrap:break-word; }
 }
 @media(max-width:400px){
-  .library-head button svg:not(:only-child){display:none}
   .library-head h1 { font-size:19px; }
   .console-tools { gap:8px; }
 }
@@ -142,7 +141,6 @@ body[data-theme=dark] .profile-title,body[data-theme=dark] #work-experience .tex
 body[data-theme=dark] #contact button[type=submit],body[data-theme=dark] .certificate-grid button { background:#edf4ff; color:#112442; border-radius:99px; }
 body[data-theme=dark] #contact button[type=submit]:hover,body[data-theme=dark] .certificate-grid button:hover { background:#bdd8ff; }
 @media(max-width:365px) {
-  .library-head button:nth-of-type(1) svg {display:none;}
   .console-brand {font-size:15px;}
   .library-head :is(button,label) {padding:0 6px;}
 }

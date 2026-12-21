@@ -5,8 +5,8 @@ import { enableMotion, useMotionPreference } from '../utils/motionPreference';
 
 let sensorPermissionRequested=false;
 const iconGroups = '#projects .game-rail,#about .profile-links,#about .featured-builds,#skills .skill-layout,.journey .timeline-list,.certificate-grid,.award-header,.award-strip,.contact-layout';
-const viewerIcons = ':is(.hub-round,.module-controls button,.certificate-stage > button,.award-header button,.zoom-stage > button) > svg';
-const targets = iconGroups + ',' + viewerIcons + ',#projects .console-copy h2,.section-heading h2,.hub-title h2,.award-header h2,.device-stage .hardware,.case-art .hardware,.player-photo,.award-sheet img,.module-slot[data-front=true] .hardware';
+const controlIcons = ':is(.hub-round,.module-controls button,.certificate-stage > button,.award-header button,.zoom-stage > button,.rail-frame > button,.preview-steps > button,.library-head > button,.launch,.category-picker button) > svg';
+const targets = iconGroups + ',' + controlIcons + ',#projects .console-copy h2,.section-heading h2,.hub-title h2,.award-header h2,.device-stage .hardware,.case-art .hardware,.player-photo,.award-sheet img,.module-slot[data-front=true] .hardware';
 
 export default function MotionToggle({ enabled, setEnabled, boot=false }) {
   const [notice,setNotice] = useState('');
