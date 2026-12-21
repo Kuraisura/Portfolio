@@ -27,15 +27,17 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   const paired=project.type!=='Mobile' && count===2;
   // Keep full turns so crossing the last preview never reverses the animation.
   const turn=front ?? 0;
-  const selected=phones ? ((turn%3)+3)%3 : turn;
+  const selected=count ? ((turn%count)+count)%count : 0;
   const art=useRef(null);
   const reduced=useMotionPreference();
   function rotate(direction,automatic=false) {
-    setFront(previous=>paired ? (previous===1?0:1) : (previous ?? 0)+direction);
+    setFront(previous=>(previous ?? 0)+direction);
     if (!automatic) play('select');
   }
-  const swipe=usePhoneOrbit(rotate);
-  const pairSwipe=usePairSwipe(rotate);
+  // Slide gestures report navigation steps, opposite to the finger's travel.
+  const followSwipe=step=>rotate(-step);
+  const swipe=usePhoneOrbit(followSwipe);
+  const pairSwipe=usePairSwipe(followSwipe);
   useIdleRotation(art,reduced || tab!=='details' || !(phones || paired),
     ()=>rotate(1,true),{interval:6000,resetKey:project.id});
   const stack = useRef(null);
@@ -160,15 +162,16 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
                 const src=project.screenshots[i];
                 const label=findProjectMedia(project,src)?.title || 'module '+(i+1);
                 const active=offset===selected;
-                const left=(offset-selected+3)%3===2;
+                const previousPhone=phones && (offset-selected+3)%3===2;
                 return <button key={src} {...tiltProps(12)}
-                  style={phones ? {'--angle':(offset-turn)*120+'deg'} : undefined}
+                  style={phones ? {'--angle':(turn-offset)*120+'deg'} :
+                    paired ? {'--pair-turn':(turn+offset)*180+'deg'} : undefined}
                   data-front={active} data-swap={paired && front!==null && !motionReduced() ? (active?'in':'out'):undefined}
                   aria-label={phones ? (active?'Next preview, currently '+label:'Bring '+label+' to front') :
                     paired ? 'Swap previews, '+label+(active?' in front':' behind') : 'Open '+label}
                   onClick={()=>{
                     if (phones || paired) {
-                      rotate(left ? -1 : 1);
+                      rotate(previousPhone ? -1 : 1);
                       return;
                     }
                     savedImage.current=i;

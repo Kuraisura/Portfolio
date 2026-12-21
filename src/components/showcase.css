@@ -209,9 +209,9 @@
 :is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button {
   --pair-turn:180deg;
   --depth:cos(var(--pair-turn));
-  --swing:sin(var(--pair-turn));
-  --side:-1;
-  --arc:calc(var(--swing) * var(--side));
+  /* Only the horizontal arc changes sign. Depth and reflections stay symmetric. */
+  --arc:sin(var(--pair-turn));
+  --swing:max(var(--arc),calc(-1 * var(--arc)));
   animation:none;
   transition:none;
   transform:translate(
@@ -219,18 +219,6 @@
     calc(-7% + 7% * var(--depth) - 6% * var(--swing))
   );
   z-index:calc(100 + 90 * var(--depth));
-}
-:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button:nth-child(2) {
-  --side:1;
-}
-:is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button[data-front=true] {
-  --pair-turn:0deg;
-}
-/* Signed half-turns preserve arrow direction across repeated swaps and wraparound.
-   Only the horizontal arc changes sign. Depth and reflections stay symmetric. */
-#projects .device-stage.paired button[data-front] {
-  --arc:sin(var(--pair-turn));
-  --swing:max(var(--arc),calc(-1 * var(--arc)));
 }
 @media(prefers-reduced-motion:no-preference) {
   :is(.case-art.wide:has(button:nth-child(2)),#projects .device-stage.paired) button[data-swap] {
