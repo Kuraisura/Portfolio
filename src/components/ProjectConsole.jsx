@@ -4,7 +4,8 @@ import usePhoneOrbit from './usePhoneOrbit';
 import Wordmark from './Wordmark';
 import Hardware from './Hardware';
 import { defaultDevice } from '../utils/deviceModel';
-import { motionReduced } from '../utils/motionPreference';
+import useIdleRotation from './useIdleRotation';
+import { motionReduced, useMotionPreference } from '../utils/motionPreference';
 import { tiltProps } from '../utils/tilt';
 import VolumeControl from './VolumeControl';
 import MotionToggle from './MotionToggle';
@@ -179,9 +180,9 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
   const selection=moduleIndex?.project===project.id ? moduleIndex : null;
   const turn=selection?.turn ?? 0;
   const direction = useRef(1);
-  const preview = (index,delta) => {
+  const preview = (index,delta,automatic=false) => {
     direction.current=delta;
-    play('select');
+    if (!automatic) play('select');
     setModule({ project: project.id, index, turn:turn+delta, previous:position });
   };
   const hover = e => { if (e.pointerType === 'mouse') play('hover'); };
@@ -212,6 +213,11 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
   function step(delta) { choose(projects[(index + delta + projects.length) % projects.length],delta); }
   const wheelStep = useEffectEvent(delta => step(delta));
   const feature = useRef(null);
+  const previewArea=useRef(null);
+  const reduced=useMotionPreference();
+  useIdleRotation(previewArea,reduced || grid || assets.length<2,()=>{
+    preview(wrap(position+1),1,true);
+  },{interval:6000,resetKey:project.id});
   // Keep buttons mounted so focus and pointer capture survive every change.
   useLayoutEffect(()=>{
     const root=feature.current;
@@ -329,7 +335,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
         <div className="build-stack">{project.tech.slice(0,3).map(name=><Technology key={name} name={name}/>)}</div>
         <button className="launch" onPointerEnter={hover} onClick={()=>open(project,position)}>View project <ArrowRight size={20}/></button>
       </div>
-      <div className="console-preview">
+      <div ref={previewArea} className="console-preview">
         <div key={project.id} className={phones?'device-stage phones':paired?'device-stage paired':'device-stage monitor'}
           data-orbit={phones || paired} data-animate={phones && !motionReduced()} {...(phones ? phoneSwipe : paired && pairSwipe)}>
           {(phones?[-1,0,1]:paired?[0,1]:[0]).map(slot=>{
