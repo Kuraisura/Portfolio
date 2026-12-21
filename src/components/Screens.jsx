@@ -104,6 +104,7 @@ export function SkillsScreen({ categories, skills, onProject }) {
 
 export function TimelineScreen({ jobs, schools, onProject }) {
   const entries=jobs || schools;
+  const journey=useRef(null);
   const [preview,setPreview]=useState(null);
   const [index,setIndex]=useState(0);
   const list=useRef(null);
@@ -127,7 +128,7 @@ export function TimelineScreen({ jobs, schools, onProject }) {
     (node,origin,step)=>{node.style.removeProperty('--pull');select(origin+step);}
   );
   const noun=jobs?'role':'school';
-  return <section id={jobs?'work-experience':'education'} className="screen-body journey">
+  return <section ref={journey} id={jobs?'work-experience':'education'} className="screen-body journey">
     <SectionHeading actions={
       <div className="journey-controls">
         <button aria-label={'Previous '+noun} onClick={()=>select(index-1)}><ChevronLeft/></button>
@@ -135,7 +136,7 @@ export function TimelineScreen({ jobs, schools, onProject }) {
         <button aria-label={'Next '+noun} onClick={()=>select(index+1)}><ChevronRight/></button>
       </div>
     }>{jobs ? 'Work Experience' : 'Education'}</SectionHeading>
-    <TimelineCylinder preview={setPreview} entries={entries} index={index} select={select} list={list}/>
+    <TimelineCylinder journey={journey} onIdleSelect={setIndex} preview={setPreview} entries={entries} index={index} select={select} list={list}/>
     <div className="journey-stage" {...drag}>
       {entries.map((entry,i)=>{
         const half=Math.floor(count/2);

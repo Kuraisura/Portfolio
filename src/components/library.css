@@ -293,13 +293,13 @@ body:not([data-control]) .control-hints[data-pad=true] :is(span,button)::before 
 }
 
 #projects :is(.library-head,.preview-steps) .project-count {
-  font:600 14px/1.2 'Orbitron Variable',sans-serif;
-  letter-spacing:.04em;white-space:nowrap;vertical-align:middle;
-  color:var(--ink-tone,var(--tone));
+  font:600 clamp(13px,1.1vw,16px)/1.2 'Geist Mono Variable',monospace;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.025em;white-space:nowrap;vertical-align:middle;
+  color:var(--muted-text);
 }
-#projects .project-count strong {font-size:1.17em;font-weight:850;}
-#projects .project-count b {font-size:.86em;font-weight:600;color:var(--muted-text);}
+#projects .project-count strong {font:inherit;color:var(--ink-tone,var(--tone));font-weight:750;}
+#projects .project-count b {font:inherit;}
 @media (max-width:600px) {
-  #projects .preview-steps .project-count {font-size:12px;}
   #projects .preview-steps button:nth-child(2) {padding-inline:4px;}
 }
