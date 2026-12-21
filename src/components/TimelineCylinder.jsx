@@ -1,3 +1,4 @@
+import useIdleRotation from './useIdleRotation';
 import { useMotionPreference } from '../utils/motionPreference';
 import { useEffect, useRef, useState } from 'react';
 import { animate, motion as M, useMotionValue, useTransform } from 'motion/react';
@@ -44,13 +45,26 @@ function Face({ item, i, count, phase, selected, flipped, onSelect, preview }) {
   </M.button>;
 }
 
-export default function TimelineCylinder({entries,index,select,list,preview}) {
+export default function TimelineCylinder({entries,index,select,list,preview,journey,onIdleSelect}) {
   const count=entries.length;
   const [flipped,setFlipped]=useState(null);
   const reduce=useMotionPreference();
   const phase=useMotionValue(index);
   const destination=useRef(index);
   const platter=useTransform(phase,v=>'rotateX(67deg) rotateZ('+(-v*360/count)+'deg)');
+
+  // Only update the detail panel when the next card becomes the nearest one.
+  useIdleRotation(journey,reduce,delta=>{
+    if (phase.isAnimating() || count<2) return;
+    const next=phase.get()+delta*count;
+    phase.set(next);
+    const nearest=Math.round(next);
+    if (nearest!==destination.current) {
+      destination.current=nearest;
+      setFlipped(null);
+      onIdleSelect(((nearest%count)+count)%count);
+    }
+  });
 
   const gesture=useSlideDrag(
     node=>{
@@ -91,7 +105,11 @@ export default function TimelineCylinder({entries,index,select,list,preview}) {
     <div className="timeline-list" ref={list}>
       {entries.map((entry,i)=><Face preview={preview} key={entry.period || entry.year} item={entry}
         i={i} count={count} phase={phase} selected={i===index} flipped={flipped===i && i===index}
-        onSelect={()=>{setFlipped(flipped===i && i===index ? null : i);select(i);}}/>)}
+        onSelect={()=>{
+          if (i===index && !reduce) animate(phase,destination.current,spring);
+          setFlipped(flipped===i && i===index ? null : i);
+          select(i);
+        }}/>)}
     </div>
     <div className="ring-guide" aria-hidden="true">← <span>Drag to rotate · Select for details</span> →</div>
   </div>;

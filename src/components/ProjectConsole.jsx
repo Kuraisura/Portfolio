@@ -1,4 +1,3 @@
-import '@fontsource-variable/orbitron';
 import '@fontsource-variable/geist-mono';
 import Technology from './Technology';
 import usePhoneOrbit from './usePhoneOrbit';
