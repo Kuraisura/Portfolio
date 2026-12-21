@@ -6,7 +6,8 @@
 }
 .project-hub:not(.expanded-view) .hub-shell {padding-top:0;}
 .project-hub .hub-header::before {
-  content:'';position:absolute;inset:0 calc((100% - 100vw)/2);z-index:-1;
+  content:'';position:absolute;inset:0;z-index:-1;
+  box-shadow:0 0 0 100vw var(--page-bg);clip-path:inset(0 -100vw);
   background:var(--page-bg);border-bottom:1px solid #91a5b538;
 }
 .project-hub {overflow-x:clip;}

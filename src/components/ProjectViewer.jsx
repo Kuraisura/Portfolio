@@ -44,9 +44,9 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   const [tone,glow] = themes[project.title] || ['#8bc8ff','#524bcb'];
   const assets = tab === 'showcase' ? project.showcase : project.screenshots;
   const archive = project.captures && tab === 'showcase';
-  const related = project.captures && tab === 'screenshots' && project.modules[index]?.capture;
+  const study = project.captures && tab === 'screenshots' && project.modules[index];
   const savedDevice = useRef(device);
-  const tabs = [['screenshots','Modules',<Images size={16}/>],['details','Details',<Code2 size={16}/>]];
+  const tabs = [['screenshots',project.captures?'Cases':'Modules',<Images size={16}/>],['details','Details',<Code2 size={16}/>]];
   if (project.showcase?.length) tabs.push(project.captures
     ? ['showcase','Screenshots',<Images size={16}/>]
     : ['showcase','Showcase',<Film size={16}/>]);
@@ -112,7 +112,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
         <button className="hub-round" data-back aria-label={full?'Exit fullscreen':'Back'} onClick={back}><ArrowLeft/></button>
         <img className="hub-icon" src={artwork} alt=""/>
         <div className="hub-title">
-          <span>{project.type} Â· {project.stats.year}</span>
+          <span>{project.type} Â� {project.stats.year}</span>
           <h2 id="project-modal-title">{project.title}</h2>
         </div>
         {themeToggle}
@@ -133,7 +133,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
         <div className="detail-reader" tabIndex={0} role="region" aria-label="Project details">
           <div className="case-cover">
             <div className="case-intro">
-              <span>{project.stats.platform} Â· {project.stats.year}</span>
+              <span>{project.stats.platform} Â� {project.stats.year}</span>
               <h3>{project.subtitle}</h3>
               <p>{project.desc}</p>
               <button className="overview-image" onClick={()=>{
@@ -193,20 +193,27 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
           {!full && <aside className="hub-info">
             <div className="hub-caption" key={assets[index]} aria-live="polite">
               <div className="module-progress" aria-hidden="true"><i style={{width:((index+1)/assets.length*100)+'%'}}/></div>
-              <small>{archive?'Archived GHL screenshot':tab==='showcase'?'Showcase':'Module'} {String(index+1).padStart(2,'0')} / {String(assets.length).padStart(2,'0')}</small>
+              <small>{archive?'Archived GHL screenshot':tab==='showcase'?'Showcase':study?'Case study':'Module'} {String(index+1).padStart(2,'0')} / {String(assets.length).padStart(2,'0')}</small>
               <ProjectMediaCaption project={project} asset={assets[index]} />
-              {related && <div className="scenario"><button type="button"
-                onClick={()=>changeTab('showcase',project.showcase.indexOf('/ghl/'+related+'.png'))}>
-                View related GHL screenshot ↗
-              </button></div>}
+              {study && <section className="case-evidence" aria-label="Related screenshots">
+                <small>From the archive � {study.evidence.length}</small>
+                <div>{study.evidence.map(item=><button key={item.asset}
+                  onClick={()=>changeTab('showcase',project.showcase.indexOf(item.asset))}>
+                  <img src={item.asset} alt="" loading="lazy"/>
+                  <span>{item.title}</span><ArrowUpRight size={16}/>
+                </button>)}</div>
+              </section>}
             </div>
-            <div className="module-context">
+            {study ? <div className="case-notes">
+              <small>{study.status}</small>
+              <p>{study.result}</p>
+            </div> : <div className="module-context">
               <div className="hub-kicker"><i/>{project.status}</div>
               <div className="hub-tech">{project.tech.slice(0,5).map(t=><Technology key={t} name={t}/>)}</div>
               <h3>{archive?'Workflow guide archive':project.subtitle}</h3>
-              <p>{archive?'Original excerpts from my setup guides. Numbered markers indicate where to click. These show configuration, not live results.':project.desc}</p>
+              <p>{archive?'Archived builder views and setup guides. Some views show only the relevant panel to protect client privacy. Expand the screenshot to inspect it.':project.desc}</p>
               <time>{project.date}</time>
-            </div>
+            </div>}
           </aside>}
           {!full && <div className="filmstrip" aria-label="Module previews">
             {assets.map((src,i)=>{
