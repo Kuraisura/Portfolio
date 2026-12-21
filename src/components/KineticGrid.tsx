@@ -209,6 +209,7 @@ interface KineticGridProps extends Omit<ComponentProps<"div">, "color"> {
    * "always" and "never" force the calm or the full version.
    */
   reducedMotion?: ReducedMotion;
+  automatic?: boolean;
 }
 
 export default function KineticGrid({
@@ -217,6 +218,7 @@ export default function KineticGrid({
   color = "currentColor",
   accentColor = "var(--primary)",
   reducedMotion = "user",
+  automatic = false,
   ref,
   onMouseDown,
   ...props
@@ -450,10 +452,23 @@ export default function KineticGrid({
     const wake = () => {
       if (visible && !rafRef.current) rafRef.current = requestAnimationFrame(animate);
     };
+    const start = performance.now();
+    let pulsed = false;
     function animate(now: number) {
       rafRef.current = 0;
       const m = mouseRef.current;
       const t = targetMouseRef.current;
+      if (automatic && !reduce) {
+        const { w, h } = sizeRef.current;
+        const progress = Math.min(1, (now-start)/2000);
+        m.x = t.x = w * (.08 + progress * .88);
+        m.y = t.y = h * (.5 + .12 * Math.sin(progress * Math.PI * 2));
+        if (!pulsed && progress >= .35) {
+          pulsed = true;
+          ripplesRef.current.push({x:w/2,y:h/2,radius:0,opacity:1,born:now});
+        }
+        if (progress<1) wake();
+      }
 
       const speed = reduce ? 1 : LERP_SPEED;
       m.x = lerpN(m.x, t.x, speed);
@@ -525,8 +540,10 @@ export default function KineticGrid({
       });
     };
 
-    window.addEventListener("pointermove", onMouseMove);
-    window.addEventListener("pointerdown", onClick);
+    if (!automatic) {
+      window.addEventListener("pointermove", onMouseMove);
+      window.addEventListener("pointerdown", onClick);
+    }
 
     // The loop runs only while the grid can be seen: scrolled away or in a
     // hidden tab it stops drawing, and picks up again where it was.
@@ -551,7 +568,7 @@ export default function KineticGrid({
         rafRef.current = 0;
       }
     };
-  }, [draw, reduce]);
+  }, [draw, reduce, automatic]);
 
   return (
     <div

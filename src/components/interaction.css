@@ -118,20 +118,8 @@
   font:480 13px/1.4 var(--display);border-radius:8px;background:color-mix(in srgb,var(--warning) 9%,transparent);
 }
 .field-warning svg {flex:none;margin-top:1px;}
-.startup .start-symbols {gap:clamp(10px,1.4vw,20px);}
-.startup .boot-prompt {top:calc(50% + min(8vw,11svh,86px) + clamp(45px,6vw,66px));}
-.keycap {
-  display:grid;place-items:center;width:clamp(36px,4.5vw,54px);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 40% 25%,#435064,#1f293b 56%,#0c1421);
-  box-shadow:inset 0 1px 2px #fff7,inset 0 -3px 5px #0008,0 3px 0 #080d15,0 6px 12px #0005;
-}
-.start-symbols .keycap .pad-symbol {width:52%;height:52%;filter:drop-shadow(0 0 3px currentColor);animation:none;}
+@keyframes prompt-in {from{opacity:0}}
 @media(prefers-reduced-motion:no-preference){
-  .keycap {animation:cap-press 4s ease-in-out infinite;}
-  .keycap:nth-child(2) {animation-delay:.22s;}
-  .keycap:nth-child(3) {animation-delay:.44s;}
-  .keycap:nth-child(4) {animation-delay:.66s;}
-  @keyframes cap-press {0%,22%,100% {transform:none;}10% {transform:translateY(3px) scale(.92);filter:brightness(1.4);}}
   .projection {animation:beam-up .24s ease-out both;}
   @keyframes beam-up {from{opacity:0;transform:scaleY(.08) translateY(8px)}}
   .field-warning {animation:prompt-in .2s ease-out;}
@@ -141,18 +129,6 @@
 }
 
 /* Startup controls and shared audio mixer */
-.startup .start-symbols {left:50%;transform:translateX(-50%);z-index:1;}
-.startup .keycap {position:relative;min-width:44px;touch-action:manipulation;}
-.startup .keycap:focus-visible,.boot-tools button:focus-visible {outline:2px solid #a2e7df;outline-offset:4px;}
-.startup .keycap:is(:hover,:focus-visible) {box-shadow:inset 0 1px 3px #fff9,0 0 18px #89d8ff59;}
-.startup .keycap:active {scale:.88;}
-.startup .keycap[data-pressed=true] {animation:commit-key .36s ease-out both;}
-.startup .keycap[data-pressed=true]::after {
-  content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #bcfaff;
-  animation:key-wave .38s ease-out both;
-}
-@keyframes commit-key {0%{transform:scale(.83)}45%{transform:scale(1.18);filter:brightness(1.7)}100%{transform:scale(1)}}
-@keyframes key-wave {from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(2.2)}}
 .boot-tools {position:absolute;right:5vw;top:calc(18px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center;z-index:3;}
 .boot-tools :is(.boot-sound,.motion-toggle) {
   position:static;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
@@ -261,17 +237,6 @@
   background:#f9fcff;color:#142b49;border:1px solid #b6c9df;
 }
 [data-theme=light] .boot-tools .motion-toggle[aria-pressed=true] {color:#075e68;border-color:currentColor;}
-.startup .start-symbols {gap:clamp(3px,.65vw,10px);}
-.startup .start-symbols .keycap {
-  width:clamp(44px,4vw,50px);height:clamp(44px,4vw,50px);background:none;box-shadow:none;
-}
-.startup .keycap::before {
-  content:'';position:absolute;inset:11%;border-radius:50%;
-  background:radial-gradient(circle at 40% 25%,#435064,#1f293b 56%,#0c1421);
-  box-shadow:inset 0 1px 2px #fff7,inset 0 -3px 5px #0008,0 2px 0 #080d15,0 4px 8px #0003;
-}
-.startup .keycap .pad-symbol {position:relative;width:41%;height:41%;}
-
 /* The control rim stays fixed while the glyph responds to direction. */
 .console-shell[data-section] :where(.hub-round,.module-controls button,.certificate-stage>button,.rail-frame>button,
   .preview-steps>button:not(:nth-child(2)),.zoom-stage>button,.award-header button,
