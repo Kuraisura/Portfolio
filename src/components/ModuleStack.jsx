@@ -106,7 +106,7 @@ export default function ModuleStack({ ref, carousel, artwork, project, assets, i
 
   const video = (src) => /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(src);
   // Keep the caption, filmstrip and device in sync through the normal navigation path.
-  useIdleRotation(carousel,reduced || zoom || count<2 || video(assets[index]),()=>{
+  useIdleRotation(carousel,reduced || findProjectMedia(project,assets[index])?.demo || zoom || count<2 || video(assets[index]),()=>{
     go(current.current+1);
   },{interval:6000,resetKey:position,visibilityTarget:viewport});
 

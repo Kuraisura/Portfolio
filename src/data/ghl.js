@@ -144,7 +144,7 @@ function diagram(title,metric,color,study,i,portrait=false) {
     <rect width="100%" height="100%" fill="#fbfcf9"/><rect width="100%" height="100%" fill="${color}" opacity=".23"/>
     <rect width="100%" y="215" height="${h-305}" fill="url(#grid)"/>
     <rect width="100%" height="215" fill="${color}"/>
-    <text x="48" y="66" font-size="25" letter-spacing="4">GROW   /   CASE 0${i+1}</text>
+    <text x="48" y="66" font-size="25" letter-spacing="4">GROW   /   CASE ${String(i+1).padStart(2,'0')}</text>
     <text x="44" y="164" font-size="${portrait?68:89}" letter-spacing="-3">${title}</text>
     <g fill="none" stroke="${ink}" stroke-width="5" stroke-linejoin="round" marker-end="url(#tip)">${links.map(d=>'<path d="'+d+'"/>').join('')}</g>
     ${nodes}
@@ -157,6 +157,12 @@ function diagram(title,metric,color,study,i,portrait=false) {
 
 // Individually reviewed excerpts from the archived workflow guides.
 const captures = [
+  ['next-level','Next Level · Event page','The hero links to both the schedule and registration.'],
+  ['next-phone','Next Level · Mobile','The stacked navigation keeps the registration action above the event introduction.'],
+  ['next-schedule','Next Level · Schedule','Eight dates were listed with group limits and a registration link.'],
+  ['next-registration','Next Level · Typeform','The embedded event form opens from this welcome screen.'],
+  ['d5','D5 · Service page','The opening section introduces the brand and links to the inquiry section.'],
+  ['d5-phone','D5 · Mobile','The service introduction and numbered benefits stack into a single column.'],
   ['discovery','Discovery call · 35% zoom','A pipeline change starts the call task and first email. The two decision points check the stage before another follow-up.'],
   ['estimate','Estimate reminders · 42% zoom','Follow the chain from the appointment trigger through two waits. The first pair sends email then SMS. The final pair reverses that order.'],
   ['recovery','Lost opportunity recovery · 20% zoom','The wide view shows how several entry paths narrow into a longer follow-up sequence. Exit branches keep ineligible opportunities out of later messages.'],
@@ -186,26 +192,58 @@ const captures = [
   return {name,asset,poster:asset,title,description};
 });
 
+const examples = [
+  {
+    title:'Next Level 2027', demo:'registration', status:'GoHighLevel Â· Event funnel draft',
+    question:'How do attendees choose a training date?',
+    description:'I built the event funnel around two choices. Visitors can compare the small-group dates or jump straight to the embedded Typeform registration.',
+    result:'I separated the schedule, event formats and registration into editable sections. The original registration screen is in the archive. The example uses sample choices.',
+    proof:['next-level','next-phone','next-schedule','next-registration']
+  },
+  {
+    title:'D5 Cleaning Solutions', demo:'inquiry', status:'GoHighLevel Â· Service funnel draft',
+    question:'How does a visitor go from browsing services to requesting a quote?',
+    description:'I built nine editable HTML and JavaScript sections, from the service introduction to the FAQ and inquiry area.',
+    result:'The GHL draft reserved space for a future inquiry form. I built the interactive example here to demonstrate how service requests could be routed.',
+    proof:['d5','d5-phone']
+  },
+  {
+    title:'Forms & surveys', demo:'survey', status:'Interactive example Â· Sample data',
+    question:'Which question should a lead see next?',
+    description:'Try the service survey below. The first answer changes the next question and the suggested follow-up.',
+    result:'This example illustrates conditional logic. The archive shows separate examples of an event registration form, an application funnel and an SMS consent check.',
+    proof:['next-registration','funnel','res-wf03-panel']
+  }
+].map((study,i)=>{
+  const evidence=study.proof.map(name=>captures.find(item=>item.name===name));
+  if(study.demo==='survey'){
+    const graph={flow:['Start survey','Choose space','Route answer','Commercial?','Site size','Room count']};
+    const map=portrait=>diagram('Forms & surveys','2 paths','#90e3c7',graph,i,portrait);
+    return {...study,evidence,asset:map(false),phone:map(true),ipad:map(true)};
+  }
+  return {...study,evidence,asset:evidence[0].asset+'?case',phone:evidence[1].asset};
+});
+
 export const ghl = {
   captures, showcase:captures.map(item=>item.asset),
   id:23, title:'Grow My Cleaning Company', slug:'ghl', subtitle:'Junior GHL Tech Specialist', type:'Websites',
   date:'Sept â€“ Dec 2026', status:'Case study', stats:{platform:'Web',year:'2026',status:'Case study'},
   logo:'/grow-my-cleaning-company.png',
-  desc:'I built and audited GoHighLevel workflows for hiring and sales. Explore eight case studies and 24 archived screenshots, from lead routing to reminder timing.',
+  desc:'I built and audited GoHighLevel workflows for hiring and sales. Explore the Next Level and D5 funnels, try sample forms and trace eight workflow maps.',
   purpose:'Help teams track the next action for each inquiry or application and stop unnecessary reminders.',
   audience:'Hiring coordinators, sales staff and CRM administrators.',
-  features:['Explore eight workflow maps and select a scenario for details.','Trace handoffs, consent checks and follow-up timing.','Compare draft rules with tested behavior.'],
+  features:['Try an event form, a cleaning inquiry and a branching survey.','Explore eight workflow maps and select a scenario for details.','Trace handoffs, consent checks and follow-up timing.','Compare draft rules with tested behavior.'],
   implementation:[
     {title:'Process mapping',detail:'I mapped sales stages, consent checks and exit conditions before packaging reusable workflows into snapshots.'},
     {title:'Verification',detail:'I checked transferred fields, tested selected branches with isolated records and documented issues for handoff.'}
   ],
   stackGroups:[{label:'Automation',items:['GoHighLevel','Workflows','CRM','Snapshots','Voice AI']},{label:'Web',items:['HTML','CSS','JavaScript']}],
   scope:'Includes audits, drafts, implemented fixes and selected QA results. The interactive examples run locally without live accounts, messages or customer records.',
-  modules:stories.map(([title,metric,status,color,description,steps],i)=>{
+  modules:[...examples,...stories.map(([title,metric,status,color,description,steps],i)=>{
     const study=cases[i];
-    const portrait=diagram(title,metric,color,study,i,true);
+    const portrait=diagram(title,metric,color,study,i+examples.length,true);
     const evidence=study.proof.map(name=>captures.find(item=>item.name===name));
     return {title,description,steps,status,evidence,question:study.question,result:study.result,
-      asset:diagram(title,metric,color,study,i),ipad:portrait,phone:portrait};
-  })
+      asset:diagram(title,metric,color,study,i+examples.length),ipad:portrait,phone:portrait};
+  })]
 };
