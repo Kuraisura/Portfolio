@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMotionPreference } from '../utils/motionPreference';
 import useSlideDrag from './useSlideDrag';
@@ -48,6 +48,7 @@ function positions(count) {
 }
 
 export default function SkillOrb({items,current,select,renderIcon}) {
+  const shell=useRef(null);
   const root=useRef(null);
   const canvas=useRef(null);
   const rotation=useRef({yaw:0,pitch:0,frame:0});
@@ -87,7 +88,7 @@ export default function SkillOrb({items,current,select,renderIcon}) {
       const t=reduce?1:Math.min(1,Math.max(0,(now-start)/480));
       const k=1-(1-t)**3;
       paint(from+dy*k,base+(pitch-base)*k);
-      if(t<1) state.frame=requestAnimationFrame(tick);
+      state.frame=t<1 ? requestAnimationFrame(tick) : 0;
     }
     tick(start);
   }
@@ -106,10 +107,85 @@ export default function SkillOrb({items,current,select,renderIcon}) {
     // The category and filter form the component key. Subsequent picks animate.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
+  const drift=useEffectEvent(delta=>{
+    const state=rotation.current;
+    if (!state.frame) paint(state.yaw+delta,state.pitch);
+  });
+
+  useEffect(()=>{
+    if (reduce) return;
+    const node=shell.current;
+    let visible=false, hovered=false, pressed=false, keyboard=false;
+    let frame=0, timer=0, last=0, speed=0;
+
+    function stop() {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      last=speed=0;
+    }
+    function tick(now) {
+      if (node.closest('[inert]')) {
+        schedule();
+        return;
+      }
+      const dt=last ? Math.min(now-last,50) : 0;
+      last=now;
+      // Time-based acceleration keeps a full turn near one minute at any refresh rate.
+      speed+=((hovered?0:1)-speed)*(1-Math.exp(-dt/(hovered?65:380)));
+      if (hovered && speed<.01) return stop();
+      if (dt) drift(turn*dt*speed/60000);
+      frame=requestAnimationFrame(tick);
+    }
+    function schedule() {
+      stop();
+      if (visible && !document.hidden && !hovered && !pressed && !keyboard)
+        timer=setTimeout(()=>{frame=requestAnimationFrame(tick);},1600);
+    }
+    function enter(e) {
+      if (e.pointerType==='mouse') hovered=true;
+    }
+    function leave(e) {
+      if (e.pointerType==='mouse') {hovered=false;schedule();}
+    }
+    function down(e) {
+      if (!e.isPrimary) return;
+      pressed=true;
+      stop();
+    }
+    function release(e) {
+      if (!pressed || !e.isPrimary) return;
+      pressed=false;
+      schedule();
+    }
+    function focus(e) {
+      keyboard=e.target.matches(':focus-visible');
+      schedule();
+    }
+    function blur() {keyboard=false;schedule();}
+    const observer=new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      schedule();
+    });
+    observer.observe(node);
+    const listeners=[
+      [node,'pointerenter',enter],[node,'pointerleave',leave],[node,'pointerdown',down],
+      [window,'pointerup',release],[window,'pointercancel',release],
+      [node,'focusin',focus],[node,'focusout',blur],[node,'click',schedule],
+      [document,'visibilitychange',schedule]
+    ];
+    listeners.forEach(([target,type,fn])=>target.addEventListener(type,fn));
+    return ()=>{
+      stop();
+      observer.disconnect();
+      listeners.forEach(([target,type,fn])=>target.removeEventListener(type,fn));
+    };
+  },[reduce]);
+
   const gesture=useSlideDrag(
     node=>{
       const state=rotation.current;
       cancelAnimationFrame(state.frame);
+      state.frame=0;
       return {...state,width:node.clientWidth};
     },
     (_,origin,dx,dy)=>paint(origin.yaw+dx/origin.width*4,clamp(origin.pitch-dy/origin.width*4,1.57)),
@@ -120,7 +196,7 @@ export default function SkillOrb({items,current,select,renderIcon}) {
     {twoAxes:true}
   );
   const advance=step=>choose((items.indexOf(current)+step+items.length)%items.length);
-  return <div className="orb-shell">
+  return <div ref={shell} className="orb-shell">
     <div className="orb-space" {...gesture} role="group" aria-label="Technology globe. Drag an icon in any direction to rotate">
       <div className="orbit-dial" aria-hidden="true"/>
       <canvas ref={canvas} width="864" height="720" className="orbit-lines" aria-hidden="true"/>
