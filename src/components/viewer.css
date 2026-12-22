@@ -173,3 +173,12 @@ img[src="/grow-my-cleaning-company.png"]:is(.hub-icon, .game-rail img, .pending-
   .funnel-tools button {font-size:13px;padding:8px 12px}
   .funnel-browser iframe {height:65dvh}
 }
+
+.case-route ol {padding:0;margin:8px 0 0 7px;border-left:1px solid #8094a660;list-style:none;}
+.case-route li {position:relative;padding:5px 0 9px 20px;font-size:15px;font-weight:500;}
+.case-route li::before {content:"";position:absolute;left:-5px;top:12px;width:9px;height:9px;background:var(--hub-accent);border-radius:50%;}
+.case-route .route-options {display:flex;gap:8px;margin:4px 0 8px 26px;}
+.route-options button {padding:8px 22px;border:1px solid #94a3b870;border-radius:30px;color:inherit;}
+.route-options button[aria-pressed=true] {background:var(--page-text);color:var(--page-bg);}
+.case-route output {display:block;margin-left:26px;font-weight:600;color:var(--hub-accent);}
+.project-hub .case-route small {display:block;margin-top:10px;color:var(--muted-text);font-size:11px;}

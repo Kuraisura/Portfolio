@@ -1,4 +1,3 @@
-import FunnelPage from './FunnelPage';
 import usePairSwipe from './usePairSwipe';
 import useIdleRotation from './useIdleRotation';
 import Technology from './Technology';
@@ -8,7 +7,7 @@ import { defaultDevice, captureKey } from '../utils/deviceModel';
 import { motionReduced, useMotionPreference } from '../utils/motionPreference';
 import useWindowMotion from './useWindowMotion';
 import { motion as M } from 'motion/react';
-import { useLayoutEffect, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Code2, Film, Images, X } from 'lucide-react';
 import { tiltProps } from '../utils/tilt';
 import ModuleStack from './ModuleStack';
@@ -17,6 +16,9 @@ import ProjectMediaCaption from './ProjectMediaCaption';
 import { findProjectMedia, moduleImage } from '../utils/projectMedia';
 import { themes } from '../data/projectThemes';
 import './viewer.css';
+
+// The two full HTML previews are only needed when a visitor opens Funnels.
+const FunnelPage = lazy(() => import('./FunnelPage'));
 
 export default function ProjectViewer({ project, artwork, index, setIndex, full, expand, close, themeToggle, player, play }) {
   const [tab, setTab] = useState('screenshots');
@@ -141,7 +143,11 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
           {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer">Repository <ArrowUpRight size={16}/></a>}
         </div>
       </div>}
-      {tab === 'funnels' ? <FunnelPage initial={project.modules[index]?.demo}/> : tab === 'details' ? (
+      {tab === 'funnels' ? (
+        <Suspense fallback={<p role="status">Loading funnel previews…</p>}>
+          <FunnelPage initial={project.modules[index]?.demo}/>
+        </Suspense>
+      ) : tab === 'details' ? (
         <div className="detail-reader" tabIndex={0} role="region" aria-label="Project details">
           <div className="case-cover">
             <div className="case-intro">

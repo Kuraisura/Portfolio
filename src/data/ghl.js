@@ -1,3 +1,4 @@
+import { caseCover } from './caseCover.js';
 // Public reconstructions only. No account exports, links or original screenshots.
 const stories = [
   ['Hiring automation','18 workflows','Audit + drafts','#56e5cd',
@@ -115,46 +116,6 @@ const cases = [
   }
 ];
 
-// Same six checkpoints on the wide console and portrait device layouts.
-function diagram(title,metric,color,study,i,portrait=false) {
-  const w=portrait?780:1440, h=portrait?1160:880;
-  const ink='#101e2a';
-  const points=portrait
-    ? [[208,320],[572,320],[572,520],[208,520],[208,798],[572,798]]
-    : [[235,346],[720,346],[1205,346],[1205,638],[720,638],[235,638]];
-  const links=portrait
-    ? ['M366 320H409','M572 386V448','M414 520H371','M208 586V726',study.linear?'M366 798H409':'M330 586V649H572V726']
-    : ['M418 346H530','M903 346H1015','M1205 412V565','M1022 638H910',study.linear?'M537 638H425':'M1205 704V764H235V711'];
-  const r=portrait?158:183;
-  const nodes=points.map(([x,y],j)=>{
-    const dark=j===0||j===3;
-    const tag=['START','STEP 01','STEP 02',study.linear?'WAIT':'DECISION',study.linear?'STEP 03':'YES',study.linear?'FINISH':'NO'][j];
-    return `<g transform="translate(${x} ${y})">
-      <rect x="-${r}" y="-66" width="${2*r}" height="132" rx="21" fill="${dark?ink:'#fff'}" stroke="${ink}" stroke-width="3"/>
-      <circle cx="${26-r}" cy="-29" r="7" fill="${dark?color:ink}"/>
-      <text x="${46-r}" y="-22" fill="${dark?color:ink}" font-size="20" letter-spacing="3">${tag}</text>
-      <text y="32" text-anchor="middle" fill="${dark?'white':ink}" font-size="${portrait?32:37}">${study.flow[j]}</text>
-    </g>`;
-  }).join('');
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" font-family="Arial,sans-serif" font-weight="700" fill="${ink}">
-    <defs>
-      <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" opacity=".17"/></pattern>
-      <marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="${ink}"/></marker>
-    </defs>
-    <rect width="100%" height="100%" fill="#fbfcf9"/><rect width="100%" height="100%" fill="${color}" opacity=".23"/>
-    <rect width="100%" y="215" height="${h-305}" fill="url(#grid)"/>
-    <rect width="100%" height="215" fill="${color}"/>
-    <text x="48" y="66" font-size="25" letter-spacing="4">GROW   /   CASE ${String(i+1).padStart(2,'0')}</text>
-    <text x="44" y="164" font-size="${portrait?68:89}" letter-spacing="-3">${title}</text>
-    <g fill="none" stroke="${ink}" stroke-width="5" stroke-linejoin="round" marker-end="url(#tip)">${links.map(d=>'<path d="'+d+'"/>').join('')}</g>
-    ${nodes}
-    <path d="M44 ${h-88}H${w-44}" stroke="${ink}" stroke-width="2"/>
-    <text x="44" y="${h-32}" font-size="29">${metric}</text>
-    <text x="${w-44}" y="${h-32}" font-size="21" text-anchor="end" letter-spacing="2">RECONSTRUCTED MAP</text>
-  </svg>`;
-  return 'data:image/svg+xml,'+encodeURIComponent(svg.replaceAll('&','&amp;'));
-}
-
 // Individually reviewed excerpts from the archived workflow guides.
 const captures = [
   ['next-level','Next Level · Event page','The hero links to both the schedule and registration.'],
@@ -218,8 +179,8 @@ const examples = [
   const evidence=study.proof.map(name=>captures.find(item=>item.name===name));
   if(study.demo==='survey'){
     const graph={flow:['Start survey','Choose space','Route answer','Commercial?','Site size','Room count']};
-    const map=portrait=>diagram('Forms & surveys','2 paths','#90e3c7',graph,i,portrait);
-    return {...study,evidence,asset:map(false),phone:map(true),ipad:map(true)};
+    const map=portrait=>caseCover('Forms & surveys','2 paths','#90e3c7',graph,i,portrait);
+    return {...study,evidence,flow:graph.flow,asset:map(false),phone:map(true),ipad:map(true)};
   }
   return {...study,evidence,asset:evidence[0].asset+'?case',phone:evidence[1].asset};
 });
@@ -241,9 +202,9 @@ export const ghl = {
   scope:'Includes audits, drafts, implemented fixes and selected QA results. The interactive examples run locally without live accounts, messages or customer records.',
   modules:[...examples,...stories.map(([title,metric,status,color,description,steps],i)=>{
     const study=cases[i];
-    const portrait=diagram(title,metric,color,study,i+examples.length,true);
+    const portrait=caseCover(title,metric,color,study,i+examples.length,true);
     const evidence=study.proof.map(name=>captures.find(item=>item.name===name));
-    return {title,description,steps,status,evidence,question:study.question,result:study.result,
-      asset:diagram(title,metric,color,study,i+examples.length),ipad:portrait,phone:portrait};
+    return {title,description,steps,status,evidence,flow:study.flow,linear:study.linear,question:study.question,result:study.result,
+      asset:caseCover(title,metric,color,study,i+examples.length),ipad:portrait,phone:portrait};
   })]
 };
