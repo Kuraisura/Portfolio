@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import KineticGrid from './KineticGrid';
+import PadGlyph from './PadGlyph';
 import Wordmark from './Wordmark';
 import './startup.css';
 
@@ -28,15 +29,12 @@ function Splash({ theme, onFinish, reduced, play }) {
   const logo=useRef(null);
 
   useEffect(()=>{
-    if (reduced) {
-      const finish=setTimeout(()=>onFinish(true),950);
-      return ()=>clearTimeout(finish);
-    }
+    const finish=setTimeout(()=>onFinish(true),2000);
     const tones=[
-      [125,'startup'],[990,'glint'],[1930,'dock']
+      [50,'startup'],[225,'glyphs'],[720,'glint'],[1400,'dock']
     ].map(([ms,cue])=>setTimeout(()=>sound(cue),ms));
-    // Measure after the wordmark has settled and the navigation font has loaded.
     const dock=setTimeout(()=>{
+      if (reduced) return;
       const target=document.querySelector('.console-bar .nav-wordmark')?.getBoundingClientRect();
       const from=logo.current.getBoundingClientRect();
       if (target?.width && target.height && from.width) {
@@ -47,8 +45,7 @@ function Splash({ theme, onFinish, reduced, play }) {
         logo.current.style.setProperty('--dock-scale',target.width/from.width);
       }
       splash.current.classList.add('powering-on');
-    },1900);
-    const finish=setTimeout(()=>onFinish(true),2650);
+    },1400);
     return ()=>{tones.forEach(clearTimeout);clearTimeout(dock);clearTimeout(finish);};
   },[onFinish,reduced]);
 
@@ -57,6 +54,10 @@ function Splash({ theme, onFinish, reduced, play }) {
       <KineticGrid automatic className="boot-grid" color={theme==='light'?'#385f9c':'#7db0cb'}
         accentColor={theme==='light'?'#087774':'#90ffe9'}/>
       <div className="splash-light"/>
+    </div>
+    <div className="splash-glyphs" aria-hidden="true">
+      {['triangle','circle','cross','square'].map((shape,i)=>
+        <span key={shape} style={{'--order':i}}><PadGlyph shape={shape}/></span>)}
     </div>
     <div ref={logo} className="splash-logo"><Wordmark dimensional/></div>
   </div>;
