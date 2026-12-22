@@ -339,3 +339,9 @@
     scale:.87;
   }
 }
+
+.volume-panel button.replay-intro {
+  grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;
+  border-top:1px solid #8297aa50;width:100%;font-size:14px;color:inherit;
+}
+.volume-panel .replay-intro:disabled {opacity:.5}

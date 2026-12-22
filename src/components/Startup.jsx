@@ -1,3 +1,4 @@
+import { intro } from '../utils/useConsoleAudio';
 import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import KineticGrid from './KineticGrid';
 import PadGlyph from './PadGlyph';
@@ -5,7 +6,7 @@ import Wordmark from './Wordmark';
 import './startup.css';
 
 export default function Startup(props) {
-  const [visible,setVisible]=useState(false);
+  const [visible,setVisible]=useState(()=>!document.hidden);
   useEffect(()=>{
     let frame;
     function update(){
@@ -20,7 +21,7 @@ export default function Startup(props) {
       document.removeEventListener('visibilitychange',update);
     };
   },[]);
-  return visible ? <Splash {...props}/> : <div className="startup" aria-hidden="true"/>;
+  return visible ? <Splash {...props}/> : <div className="startup" aria-hidden="true">Kuraisler</div>;
 }
 
 function Splash({ theme, onFinish, reduced, play }) {
@@ -30,9 +31,7 @@ function Splash({ theme, onFinish, reduced, play }) {
 
   useEffect(()=>{
     const finish=setTimeout(()=>onFinish(true),2000);
-    const tones=[
-      [50,'startup'],[225,'glyphs'],[720,'glint'],[1400,'dock']
-    ].map(([ms,cue])=>setTimeout(()=>sound(cue),ms));
+    const tones=intro.map(([ms,cue])=>setTimeout(()=>sound(cue),ms));
     const dock=setTimeout(()=>{
       if (reduced) return;
       const target=document.querySelector('.console-bar .nav-wordmark')?.getBoundingClientRect();

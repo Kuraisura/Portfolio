@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ToggleIcon from './ToggleIcon';
-import { Volume, VolumeX } from 'lucide-react';
+import { Play, Volume, VolumeX } from 'lucide-react';
 
 function Speaker({ size }) {
   return <Volume size={size}>
@@ -95,6 +95,9 @@ export default function VolumeControl({ audio, boot=false }) {
     <div className="volume-panel" inert={!open} role="group" aria-label="Interface sounds">
       <button type="button" aria-label={muted?'Enable sounds':'Mute sounds'} onClick={toggleMute}><ToggleIcon {...iconProps} size={18}/></button>
       <VolumeSlider value={value} percent={percent} changeVolume={changeVolume} play={play}/>
+      <button className="replay-intro" type="button" disabled={!value} onClick={audio.replayIntro}>
+        <Play size={14}/> Replay startup chime
+      </button>
     </div>
   </div>;
 }
