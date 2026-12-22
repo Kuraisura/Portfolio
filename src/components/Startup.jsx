@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import KineticGrid from './KineticGrid';
 import Wordmark from './Wordmark';
-import PadGlyph from './PadGlyph';
 import './startup.css';
 
 export default function Startup(props) {
@@ -34,7 +33,7 @@ function Splash({ theme, onFinish, reduced, play }) {
       return ()=>clearTimeout(finish);
     }
     const tones=[
-      [125,'glyphs'],[780,'startup'],[1380,'glint'],[1930,'dock']
+      [125,'startup'],[990,'glint'],[1930,'dock']
     ].map(([ms,cue])=>setTimeout(()=>sound(cue),ms));
     // Measure after the wordmark has settled and the navigation font has loaded.
     const dock=setTimeout(()=>{
@@ -59,10 +58,6 @@ function Splash({ theme, onFinish, reduced, play }) {
         accentColor={theme==='light'?'#087774':'#90ffe9'}/>
       <div className="splash-light"/>
     </div>
-    {!reduced && <div className="splash-glyphs" aria-hidden="true">
-      {['triangle','circle','cross','square'].map((shape,i)=>
-        <span key={shape} style={{'--order':i}}><PadGlyph shape={shape}/></span>)}
-    </div>}
     <div ref={logo} className="splash-logo"><Wordmark dimensional/></div>
   </div>;
 }

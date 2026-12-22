@@ -7,7 +7,7 @@
 }
 .startup, .console-shell { --signal: #a2e7df; }
 [data-theme=light] .console-shell { --signal: #086b65; }
-.startup { background: radial-gradient(ellipse at 50% 60%, #17323c, #090f16 72%); }
+.startup .splash-sky { background: radial-gradient(ellipse at 50% 60%, #17323c, #090f16 72%); }
 .console-bar .brand-mark { width: 1.05em; color: var(--signal); }
 .console-bar .console-brand span { animation: none; }
 .console-bar nav button[aria-current] { text-shadow: none; }

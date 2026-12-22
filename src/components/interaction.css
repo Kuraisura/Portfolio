@@ -226,6 +226,8 @@
 }
 [data-theme=light] .startup {
   --signal:#075e68;color:#142b49;
+}
+[data-theme=light] .startup .splash-sky {
   background:radial-gradient(ellipse at 50% 62%,#d4f2f0,transparent 60%),linear-gradient(135deg,#fcfdff,#dee9fb);
 }
 [data-theme=light] .startup .word-face span {

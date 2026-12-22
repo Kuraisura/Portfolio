@@ -63,30 +63,14 @@
   42% {opacity:1;}
   to {transform:translate3d(46%,-10%,0);opacity:0;}
 }
-.splash-glyphs,.splash-logo {grid-area:1/1;position:relative;}
-.splash-glyphs {display:flex;gap:.76em;font-size:clamp(31px,5.4vmin,70px);}
-.splash-glyphs span {
-  animation:glyph-flash .78s cubic-bezier(.25,.7,.3,1) both;
-  animation-delay:calc(var(--order)*65ms);
-}
-.splash-glyphs .pad-symbol {filter:drop-shadow(0 0 .17em currentColor);}
-[data-theme=light] .splash-glyphs .triangle {color:#007e72;}
-[data-theme=light] .splash-glyphs .circle {color:#cb3e50;}
-[data-theme=light] .splash-glyphs .cross {color:#255cc5;}
-[data-theme=light] .splash-glyphs .square {color:#a73887;}
-@keyframes glyph-flash {
-  0% {opacity:0;transform:translateY(.5em) rotate(-28deg) scale(.5);}
-  36%,60% {opacity:1;transform:none;}
-  76% {opacity:1;filter:brightness(1.65);}
-  100% {opacity:0;transform:translateX(calc((1.5 - var(--order))*1.76em)) rotate(40deg) scale(.16);}
-}
+.splash-logo {grid-area:1/1;position:relative;}
 .splash-logo {--dock-scale:.65;pointer-events:none;}
 .startup .boot-name {
   display:grid;font-size:min(16vw,24svh,180px);line-height:1.1;
   perspective:10em;transform-style:preserve-3d;
-  animation:mark-appear .45s .78s both;
+  animation:mark-appear .52s both;
 }
-.startup .word-solid {animation:cast-logo .93s .74s cubic-bezier(.16,.76,.22,1) both;}
+.startup .word-solid {animation:cast-logo .93s cubic-bezier(.16,.76,.22,1) both;}
 @keyframes mark-appear {from {opacity:0;scale:.7;} to {opacity:1;scale:1;}}
 .startup .boot-name .word-face span,
 .console-bar .console-brand .nav-wordmark .word-solid .word-face span {
@@ -94,7 +78,7 @@
   background-size:260% 100%;
   background-position:100% 0;
 }
-.startup .boot-name .word-face span {animation:metal-pass 1.02s .89s linear both;}
+.startup .boot-name .word-face span {animation:metal-pass 1.35s .36s linear both;}
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   .console-shell:not([inert]) .console-bar .nav-wordmark .word-face span {
     animation:nav-metal-pass 5s .45s linear infinite both;
@@ -105,7 +89,9 @@
   }
 }
 @keyframes metal-pass {from {background-position:100% 0;} to {background-position:0 0;}}
-.startup.powering-on {animation:splash-exit .75s ease both;}
+.startup.powering-on .splash-sky {animation:splash-exit .75s ease both;}
+.startup.powering-on .splash-logo {animation:logo-handoff .75s linear both;}
+@keyframes logo-handoff {0%,79% {opacity:1} 100% {opacity:0}}
 .startup.powering-on .splash-logo {
   transform:translate3d(var(--dock-x,0px),var(--dock-y,0px),0) scale(var(--dock-scale));
   transition:transform .67s cubic-bezier(.6,0,.22,1);
@@ -113,7 +99,7 @@
 @keyframes splash-exit {0%,25% {opacity:1;} 90%,100% {opacity:0;}}
 @media(prefers-reduced-motion:no-preference) {
   .startup.powering-on + .console-shell .nav-wordmark {animation:nav-arrive .72s both;}
-  @keyframes nav-arrive {0%,68% {opacity:0;} 100% {opacity:1;}}
+  @keyframes nav-arrive {0%,79% {opacity:0;} 100% {opacity:1;}}
 }
 
 /* Paint only the front face so the extruded text shadow remains intact. */
@@ -129,7 +115,7 @@
   }
   [data-theme=light] #projects .console-copy h2 i {--tone:var(--ink-tone,#246d86);}
 }
-.startup::before {
+.splash-sky::before {
   content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 40% 52% at 32% 44%,#44e6d622,transparent),
     radial-gradient(ellipse 36% 44% at 68% 56%,#789bff24,transparent);
@@ -149,9 +135,9 @@
 [data-theme=light] .startup .word-glint {color:#4cbabe;}
 @media (prefers-reduced-motion:no-preference) {
   .startup .boot-grid {animation:grid-drift 2.65s ease-in-out both;}
-  .startup::before {animation:light-drift 2.65s ease-in-out both;}
+  .splash-sky::before {animation:light-drift 2.65s ease-in-out both;}
   .startup .word-glint {
-    animation:logo-glint 1.02s .89s linear both;
+    animation:logo-glint 1.35s .36s linear both;
     filter:drop-shadow(0 0 .045em #96fff5);
   }
   @keyframes logo-glint {
