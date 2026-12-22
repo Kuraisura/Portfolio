@@ -56,13 +56,32 @@
 .splash-sky,.splash-light {position:absolute;inset:0;pointer-events:none;}
 .splash-light {
   background:radial-gradient(ellipse 34% 50%,var(--halo),transparent 100%);
-  animation:sky-pass 2.25s ease-in-out both;
+  animation:sky-pass 1.85s ease-in-out both;
 }
 @keyframes sky-pass {
   from {transform:translate3d(-48%,12%,0);opacity:0;}
   42% {opacity:1;}
   to {transform:translate3d(46%,-10%,0);opacity:0;}
 }
+.splash-glyphs {
+  position:absolute;top:calc(50% + min(12vw,17svh,130px));
+  left:50%;transform:translateX(-50%);display:flex;gap:.85em;
+  font-size:clamp(22px,5.4vmin,42px);pointer-events:none;
+}
+.splash-glyphs span {
+  animation:glyph-rise .32s cubic-bezier(.2,.8,.25,1) both;
+  animation-delay:calc(.14s + var(--order)*65ms);
+}
+@keyframes glyph-rise {
+  from {opacity:0;transform:translateY(.5em) scale(.75);}
+  to {opacity:1;transform:none;}
+}
+.splash-glyphs .pad-symbol {filter:drop-shadow(0 0 .14em currentColor);}
+[data-theme=light] .splash-glyphs .triangle {color:#007e72;}
+[data-theme=light] .splash-glyphs .circle {color:#cb3e50;}
+[data-theme=light] .splash-glyphs .cross {color:#255cc5;}
+[data-theme=light] .splash-glyphs .square {color:#a73887;}
+.startup.powering-on .splash-glyphs {animation:splash-exit .35s ease both;}
 .splash-logo {grid-area:1/1;position:relative;}
 .splash-logo {--dock-scale:.65;pointer-events:none;}
 .startup .boot-name {
@@ -78,7 +97,7 @@
   background-size:260% 100%;
   background-position:100% 0;
 }
-.startup .boot-name .word-face span {animation:metal-pass 1.35s .36s linear both;}
+.startup .boot-name .word-face span {animation:metal-pass .98s .21s linear both;}
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   .console-shell:not([inert]) .console-bar .nav-wordmark .word-face span {
     animation:nav-metal-pass 5s .45s linear infinite both;
@@ -89,16 +108,16 @@
   }
 }
 @keyframes metal-pass {from {background-position:100% 0;} to {background-position:0 0;}}
-.startup.powering-on .splash-sky {animation:splash-exit .75s ease both;}
-.startup.powering-on .splash-logo {animation:logo-handoff .75s linear both;}
+.startup.powering-on .splash-sky {animation:splash-exit .6s ease both;}
+.startup.powering-on .splash-logo {animation:logo-handoff .6s linear both;}
 @keyframes logo-handoff {0%,79% {opacity:1} 100% {opacity:0}}
 .startup.powering-on .splash-logo {
   transform:translate3d(var(--dock-x,0px),var(--dock-y,0px),0) scale(var(--dock-scale));
-  transition:transform .67s cubic-bezier(.6,0,.22,1);
+  transition:transform .53s cubic-bezier(.6,0,.22,1);
 }
 @keyframes splash-exit {0%,25% {opacity:1;} 90%,100% {opacity:0;}}
 @media(prefers-reduced-motion:no-preference) {
-  .startup.powering-on + .console-shell .nav-wordmark {animation:nav-arrive .72s both;}
+  .startup.powering-on + .console-shell .nav-wordmark {animation:nav-arrive .58s both;}
   @keyframes nav-arrive {0%,79% {opacity:0;} 100% {opacity:1;}}
 }
 
@@ -134,10 +153,10 @@
 .startup .word-glint .brand-mark {color:inherit;}
 [data-theme=light] .startup .word-glint {color:#4cbabe;}
 @media (prefers-reduced-motion:no-preference) {
-  .startup .boot-grid {animation:grid-drift 2.65s ease-in-out both;}
-  .splash-sky::before {animation:light-drift 2.65s ease-in-out both;}
+  .startup .boot-grid {animation:grid-drift 2s ease-in-out both;}
+  .splash-sky::before {animation:light-drift 2s ease-in-out both;}
   .startup .word-glint {
-    animation:logo-glint 1.35s .36s linear both;
+    animation:logo-glint .98s .21s linear both;
     filter:drop-shadow(0 0 .045em #96fff5);
   }
   @keyframes logo-glint {
