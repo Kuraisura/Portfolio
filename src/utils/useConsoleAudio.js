@@ -18,6 +18,9 @@ const cues = {
   back: [[494, 0, .12, .035], [330, .04, .19, .025]],
 };
 
+const intro = [[50,'startup'],[225,'glyphs'],[720,'glint'],[1400,'dock']];
+export { intro };
+
 export function useConsoleAudio(screen, project) {
   const [muted, setMuted] = useState(() => {
     try { return localStorage.getItem(storageKey) === 'true'; } catch { return false; }
@@ -66,7 +69,7 @@ export function useConsoleAudio(screen, project) {
     audio.current = null;
   }, []);
 
-  const play = useCallback((cue) => {
+  const play = useCallback((cue,offset=0) => {
     if (muted || document.hidden) return;
     if (cue === 'hover') {
       if (performance.now() - lastHover.current < 75) return;
@@ -80,7 +83,7 @@ export function useConsoleAudio(screen, project) {
     for (const [hz, delay, length, peak] of cues[cue]) {
       const oscillator = context.createOscillator();
       const envelope = context.createGain();
-      const t = context.currentTime + delay;
+      const t = context.currentTime + delay + offset;
       oscillator.frequency.setValueAtTime(hz * .985, t);
       oscillator.frequency.exponentialRampToValueAtTime(hz, t + .025);
       envelope.gain.setValueAtTime(0, t);
@@ -118,5 +121,15 @@ export function useConsoleAudio(screen, project) {
     setMuted(!muted);
   }
 
-  return { play, muted, toggleMute, volume, changeVolume };
+  async function replayIntro() {
+    if (muted || !volume) return;
+    const system=unlock();
+    if (!system) return;
+    if (system.context.state !== 'running') {
+      try { await system.context.resume(); } catch { return; }
+    }
+    intro.forEach(([ms,cue])=>play(cue,ms/1000));
+  }
+
+  return { play, replayIntro, muted, toggleMute, volume, changeVolume };
 }

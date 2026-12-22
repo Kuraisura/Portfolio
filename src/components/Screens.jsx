@@ -1,3 +1,4 @@
+import SchoolFan from './SchoolFan';
 import { lazy, Suspense } from 'react';
 import SkillOrb from './SkillOrb';
 import { useMotionPreference } from '../utils/motionPreference';
@@ -138,7 +139,7 @@ export function TimelineScreen({ jobs, schools, onProject }) {
         <button aria-label={'Next '+noun} onClick={()=>select(index+1)}><ChevronRight/></button>
       </div>
     }>{jobs ? 'Work Experience' : 'Education'}</SectionHeading>
-    <TimelineCylinder journey={journey} onIdleSelect={setIndex} preview={setPreview} entries={entries} index={index} select={select} list={list}/>
+    {schools ? <SchoolFan {...{journey,entries,index,select,list}}/> : <TimelineCylinder journey={journey} onIdleSelect={setIndex} preview={setPreview} entries={entries} index={index} select={select} list={list}/>}
     <div className="journey-stage" {...drag}>
       {entries.map((entry,i)=>{
         const half=Math.floor(count/2);
