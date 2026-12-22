@@ -129,6 +129,7 @@
 }
 
 /* Startup controls and shared audio mixer */
+.boot-tools button:focus-visible {outline:2px solid #a2e7df;outline-offset:4px;}
 .boot-tools {position:absolute;right:5vw;top:calc(18px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center;z-index:3;}
 .boot-tools :is(.boot-sound,.motion-toggle) {
   position:static;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;

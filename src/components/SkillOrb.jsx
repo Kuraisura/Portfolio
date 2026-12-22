@@ -16,6 +16,16 @@ function drawGlobe(canvas,yaw,pitch,radius) {
   ctx.save();
   ctx.translate(432,360);
   ctx.scale(8.64,8.64);
+  // Paint the tick ring on the transparent canvas without CSS mask compositing.
+  ctx.strokeStyle='#69bdd6';
+  ctx.lineWidth=.16;
+  ctx.beginPath();
+  for (let i=0;i<90;i++) {
+    const a=i*turn/90;
+    ctx.moveTo(45.5*Math.cos(a),39.7*Math.sin(a));
+    ctx.lineTo(47*Math.cos(a),41*Math.sin(a));
+  }
+  ctx.stroke();
   const cos=Math.cos(pitch),sin=Math.sin(pitch);
   function line(latitude,longitude,accent) {
     ctx.beginPath();

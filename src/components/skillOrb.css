@@ -6,18 +6,13 @@
   background:radial-gradient(ellipse at 44% 32%,#214e74,#0c2242 55%,#051129 78%);
   box-shadow:inset 0 0 4cqw #65cbff73,0 0 0 1px #60afce88,0 2cqw 5cqw #03132a30;
 }
-.orbit-dial::before,.orbit-dial::after {
-  content:'';position:absolute;border-radius:50%;inset:-2.5%;
-}
-.orbit-dial::before {
-  background:repeating-conic-gradient(#69bdd6 0deg .45deg,transparent .45deg 4deg);
-  mask:radial-gradient(closest-side,transparent 96%,black 97%);
-}
 .orbit-dial::after {
+  content:'';position:absolute;border-radius:50%;pointer-events:none;
+  clip-path:ellipse(50% 50%);
   inset:2%;border:1px solid #b8eeff52;
   background:radial-gradient(1px 1px at center,#cbeaff85,transparent) 0 0 / 5cqw 5cqw;
 }
-.orbit-lines {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.orbit-lines {border-radius:50%;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .orb-keys {position:absolute;inset:0;}
 .orb-keys button {
   position:absolute;left:50%;top:50%;width:15.7cqw;aspect-ratio:1;border-radius:50%;
@@ -31,11 +26,8 @@
 }
 .orb-keys button img {width:59%;height:59%;object-fit:contain;}
 .orb-keys button:has(.contrast-logo) span {background:linear-gradient(135deg,#384c67,#101f35);}
-.orb-keys button[aria-pressed=true] {outline:2px solid #88fff1;outline-offset:3px;box-shadow:0 0 5cqw #57ffe978;}
-.orb-keys button[aria-pressed=true]::after {
-  content:'';position:absolute;inset:-13%;border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(from -17deg,#9ffff5 0 34deg,transparent 34deg 90deg);
-  mask:radial-gradient(closest-side,transparent 92%,black 93%);
+.orb-keys button[aria-pressed=true] {
+  box-shadow:0 0 0 3px #112943,0 0 0 5px #88fff1,0 0 5cqw #57ffe978;
 }
 .orb-keys button:active span {translate:0 11%;}
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
