@@ -115,3 +115,48 @@
   .startup.powering-on + .console-shell .nav-wordmark {animation:nav-arrive .72s both;}
   @keyframes nav-arrive {0%,68% {opacity:0;} 100% {opacity:1;}}
 }
+
+/* Paint only the front face so the extruded text shadow remains intact. */
+#projects .console-copy h2 span {position:relative;}
+#projects .console-copy h2 i {display:none;}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .console-shell:not([inert]) #projects .console-copy h2 i {
+    display:block;position:absolute;inset:0;pointer-events:none;
+    font:inherit;letter-spacing:inherit;text-shadow:none;
+    background:linear-gradient(110deg,transparent 39%,var(--tone) 47%,white 50%,var(--tone) 53%,transparent 61%) 100% 0 / 300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:nav-metal-pass 5s .45s linear infinite both;
+  }
+  [data-theme=light] #projects .console-copy h2 i {--tone:var(--ink-tone,#246d86);}
+}
+.startup::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 40% 52% at 32% 44%,#44e6d622,transparent),
+    radial-gradient(ellipse 36% 44% at 68% 56%,#789bff24,transparent);
+}
+@keyframes grid-drift {
+  from {transform:translate3d(-2%,-2%,0) scale(1.09);}
+  55% {transform:translate3d(1.5%,1%,0) scale(1.13);}
+  to {transform:translate3d(3%,-1%,0) scale(1.1);}
+}
+@keyframes light-drift {
+  from {transform:translate3d(-15%,10%,0);}
+  to {transform:translate3d(15%,-10%,0);}
+}
+
+.startup .word-glint {opacity:0;transform:translateZ(.004em);color:#fff;}
+.startup .word-glint .brand-mark {color:inherit;}
+[data-theme=light] .startup .word-glint {color:#4cbabe;}
+@media (prefers-reduced-motion:no-preference) {
+  .startup .boot-grid {animation:grid-drift 2.65s ease-in-out both;}
+  .startup::before {animation:light-drift 2.65s ease-in-out both;}
+  .startup .word-glint {
+    animation:logo-glint 1.02s .89s linear both;
+    filter:drop-shadow(0 0 .045em #96fff5);
+  }
+  @keyframes logo-glint {
+    from {clip-path:polygon(-14% 0,-8% 0,-14% 100%,-20% 100%);opacity:0;}
+    15%,85% {opacity:.6;}
+    to {clip-path:polygon(115% 0,121% 0,115% 100%,109% 100%);opacity:0;}
+  }
+}

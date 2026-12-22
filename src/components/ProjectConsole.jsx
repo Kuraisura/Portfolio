@@ -130,7 +130,7 @@ function ProjectTitle({title}) {
     };
   },[title]);
   return <h2 ref={heading} className={title.length>18?'long-title':''}>
-    {title.split(' ').flatMap((word,i)=>[i?' ':'',<span key={i}>{word}</span>])}
+    {title.split(' ').flatMap((word,i)=>[i?' ':'',<span key={i}>{word}<i aria-hidden="true">{word}</i></span>])}
   </h2>;
 }
 

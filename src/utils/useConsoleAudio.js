@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const storageKey = 'kuraisler-muted';
 // Frequency, start offset, decay and peak gain. All cues are synthesized locally.
 const cues = {
+  glyphs: [440,554.37,659.25,880].map((hz,i)=>[hz,i*.065,.29,.022]),
+  glint: [[1108.73,0,.48,.013],[1320,.05,.38,.009]],
+  dock: [[440,0,.48,.024],[293.66,.075,.60,.033],[146.83,.14,.5,.024]],
   startup: [
     [146.83, 0, 1.6, .056], [220, .055, 1.45, .038],
     [369.99, .13, 1.25, .033], [554.37, .21, 1.1, .024],
@@ -69,10 +72,10 @@ export function useConsoleAudio(screen, project) {
       if (performance.now() - lastHover.current < 75) return;
       lastHover.current = performance.now();
     }
-    // Schedule the opening chord on the first gesture, even while audio resumes.
-    const startup = cue === 'startup';
+    // Skip blocked beats instead of queuing a late chord after the splash exits.
+    const startup = ['glyphs','startup','glint','dock'].includes(cue);
     const system = startup ? unlock() : audio.current;
-    if (!system || (!startup && system.context.state !== 'running')) return;
+    if (system?.context.state !== 'running') return;
     const {context, master} = system;
     for (const [hz, delay, length, peak] of cues[cue]) {
       const oscillator = context.createOscillator();

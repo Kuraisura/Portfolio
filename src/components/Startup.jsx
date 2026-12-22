@@ -1,18 +1,41 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import KineticGrid from './KineticGrid';
 import Wordmark from './Wordmark';
 import PadGlyph from './PadGlyph';
 import './startup.css';
 
-export default function Startup({ theme, onFinish, reduced }) {
+export default function Startup(props) {
+  const [visible,setVisible]=useState(false);
+  useEffect(()=>{
+    let frame;
+    function update(){
+      cancelAnimationFrame(frame);
+      if (document.hidden) setVisible(false);
+      else frame=requestAnimationFrame(()=>setVisible(true));
+    }
+    update();
+    document.addEventListener('visibilitychange',update);
+    return ()=>{
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange',update);
+    };
+  },[]);
+  return visible ? <Splash {...props}/> : <div className="startup" aria-hidden="true"/>;
+}
+
+function Splash({ theme, onFinish, reduced, play }) {
+  const sound=useEffectEvent(cue=>play(cue));
   const splash=useRef(null);
   const logo=useRef(null);
 
   useEffect(()=>{
     if (reduced) {
-      onFinish(true);
-      return;
+      const finish=setTimeout(()=>onFinish(true),950);
+      return ()=>clearTimeout(finish);
     }
+    const tones=[
+      [125,'glyphs'],[780,'startup'],[1380,'glint'],[1930,'dock']
+    ].map(([ms,cue])=>setTimeout(()=>sound(cue),ms));
     // Measure after the wordmark has settled and the navigation font has loaded.
     const dock=setTimeout(()=>{
       const target=document.querySelector('.console-bar .nav-wordmark')?.getBoundingClientRect();
@@ -27,7 +50,7 @@ export default function Startup({ theme, onFinish, reduced }) {
       splash.current.classList.add('powering-on');
     },1900);
     const finish=setTimeout(()=>onFinish(true),2650);
-    return ()=>{clearTimeout(dock);clearTimeout(finish);};
+    return ()=>{tones.forEach(clearTimeout);clearTimeout(dock);clearTimeout(finish);};
   },[onFinish,reduced]);
 
   return <div ref={splash} className="startup" role="status" aria-label="Kuraisler">
@@ -36,10 +59,10 @@ export default function Startup({ theme, onFinish, reduced }) {
         accentColor={theme==='light'?'#087774':'#90ffe9'}/>
       <div className="splash-light"/>
     </div>
-    <div className="splash-glyphs" aria-hidden="true">
+    {!reduced && <div className="splash-glyphs" aria-hidden="true">
       {['triangle','circle','cross','square'].map((shape,i)=>
         <span key={shape} style={{'--order':i}}><PadGlyph shape={shape}/></span>)}
-    </div>
+    </div>}
     <div ref={logo} className="splash-logo"><Wordmark dimensional/></div>
   </div>;
 }

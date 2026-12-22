@@ -9,6 +9,7 @@ export default function Wordmark({ dimensional = false, compact = false }) {
       {Array.from({length:layers},(_,i)=>
         <span className="signature word-edge" key={i} style={{'--depth':layers-i}}>{face}</span>)}
       <span className="signature word-face">{face}</span>
+      {!compact && <span className="signature word-glint">{face}</span>}
     </span>
   </span>;
 }

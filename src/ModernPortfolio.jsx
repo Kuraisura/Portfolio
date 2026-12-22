@@ -937,7 +937,7 @@ const ModernPortfolio = () => {
 
   return (
     <>
-    {!started && <Startup theme={theme} reduced={reducedMotion} onFinish={setStarted} />}
+    {!started && <Startup play={play} theme={theme} reduced={reducedMotion} onFinish={setStarted} />}
     <div
       inert={!started}
       data-theme={theme}
