@@ -1,10 +1,9 @@
 import usePairSwipe from './usePairSwipe';
-import useIdleRotation from './useIdleRotation';
 import Technology from './Technology';
 import usePhoneOrbit from './usePhoneOrbit';
 import Hardware from './Hardware';
 import { defaultDevice, captureKey } from '../utils/deviceModel';
-import { motionReduced, useMotionPreference } from '../utils/motionPreference';
+import { motionReduced } from '../utils/motionPreference';
 import useWindowMotion from './useWindowMotion';
 import { motion as M } from 'motion/react';
 import { lazy, Suspense, useLayoutEffect, useEffect, useRef, useState } from 'react';
@@ -17,8 +16,7 @@ import { findProjectMedia, moduleImage } from '../utils/projectMedia';
 import { themes } from '../data/projectThemes';
 import './viewer.css';
 
-// The two full HTML previews are only needed when a visitor opens Funnels.
-const FunnelPage = lazy(() => import('./FunnelPage'));
+const FunnelPage=lazy(()=>import('./FunnelPage'));
 
 export default function ProjectViewer({ project, artwork, index, setIndex, full, expand, close, themeToggle, player, play }) {
   const [tab, setTab] = useState('screenshots');
@@ -30,20 +28,15 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   // Keep full turns so crossing the last preview never reverses the animation.
   const turn=front ?? 0;
   const selected=count ? ((turn%count)+count)%count : 0;
-  const art=useRef(null);
-  const reduced=useMotionPreference();
-  function rotate(direction,automatic=false) {
+  function rotate(direction) {
     setFront(previous=>(previous ?? 0)+direction);
-    if (!automatic) play('select');
+    play('select');
   }
   // Slide gestures report navigation steps, opposite to the finger's travel.
   const followSwipe=step=>rotate(-step);
   const swipe=usePhoneOrbit(step=>rotate(step));
   const pairSwipe=usePairSwipe(followSwipe);
-  useIdleRotation(art,reduced || tab!=='details' || !(phones || paired),
-    ()=>rotate(1,true),{interval:6000,resetKey:project.id});
   const stack = useRef(null);
-  const carousel = useRef(null);
   const viewer = useRef(null);
   const windowMotion = useWindowMotion('.game-rail button[aria-pressed=true]',viewer);
   useEffect(()=>{
@@ -60,7 +53,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   const study = project.captures && tab === 'screenshots' && project.modules[index];
   const savedDevice = useRef(device);
   const tabs = [['screenshots',project.captures?'Cases':'Modules',<Images size={16}/>],['details','Details',<Code2 size={16}/>]];
-  if (project.slug==='ghl') tabs.splice(1,0,['funnels','Funnels',null]);
+  if (project.workOnly) tabs.splice(1,0,['funnels','Funnels',null]);
   if (project.showcase?.length) tabs.push(project.captures
     ? ['showcase','Examples',<Images size={16}/>]
     : ['showcase','Showcase',<Film size={16}/>]);
@@ -126,7 +119,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
         <button className="hub-round" data-back aria-label={full?'Exit fullscreen':'Back'} onClick={back}><ArrowLeft/></button>
         <img className="hub-icon" src={artwork} alt=""/>
         <div className="hub-title">
-          <span>{project.type} · {project.stats.year}</span>
+          <span>{project.workOnly?'Work Experience':project.type} · {project.stats.year}</span>
           <h2 id="project-modal-title">{project.title}</h2>
         </div>
         {themeToggle}
@@ -161,7 +154,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
                 <Images size={18}/> Browse {project.screenshots.length} modules <ArrowUpRight size={17}/>
               </button>
             </div>
-            <div ref={art} className={'case-art '+(project.type==='Mobile'?'handheld':'wide')}
+            <div className={'case-art '+(project.type==='Mobile'?'handheld':'wide')}
               data-orbit={phones} data-animate={phones && !motionReduced()} {...(phones ? swipe : paired && pairSwipe)}>
               {Array.from({length:count},(_,offset)=>{
                 const i=(index+offset)%project.screenshots.length;
@@ -199,9 +192,9 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
           <ProjectDetails project={project}/>
         </div>
       ) : (
-        <div ref={carousel} className="hub-content" key={tab}>
+        <div className="hub-content" key={tab}>
           <div className="hub-preview">
-            <ModuleStack carousel={carousel} artwork={artwork} ref={stack} device={device} setDevice={setDevice} key={tab+String(full)} project={project} assets={assets} initial={index}
+            <ModuleStack artwork={artwork} ref={stack} device={device} setDevice={setDevice} key={tab+String(full)} project={project} assets={assets} initial={index}
               onChange={setIndex} videoPlayer={player} onExpand={full?undefined:()=>expand(true)}/>
           </div>
           {!full && <aside className="hub-info">

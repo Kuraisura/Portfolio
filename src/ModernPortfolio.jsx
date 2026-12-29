@@ -430,7 +430,7 @@ const ModernPortfolio = () => {
   // Keep the address bar shareable and canonical: opening a project writes
   // /projects/<slug> (+ /fullscreen); closing it restores the originating screen.
   useEffect(() => {
-    if (selectedProject) {
+    if (selectedProject && !selectedProject.workOnly) {
       const next = projectSharePath(selectedProject, fullscreenMode);
       if (window.location.pathname !== next) window.history.replaceState(null, '', next);
     } else if (PROJECT_PATH_ROUTE.test(window.location.pathname)) {
@@ -486,7 +486,7 @@ const ModernPortfolio = () => {
       apply('og:image:height', height);
     };
 
-    if (selectedProject) {
+    if (selectedProject && !selectedProject.workOnly) {
       const description = String(selectedProject.desc || selectedProject.subtitle || DEFAULT_DESCRIPTION).replace(/\s+/g, ' ').trim().slice(0, 300);
       const image = absoluteSiteUrl(selectedProject.screenshots?.[0]) || DEFAULT_IMAGE;
       // Fullscreen is the same document as the project page, so it always
@@ -788,7 +788,7 @@ const ModernPortfolio = () => {
       mark: 'grow',
       period: 'Sept – Dec 2026',
       metrics: [['12','Sales workflows'],['6','Outreach workflows']],
-      builds: ['Grow My Cleaning Company'],
+      builds: [],
       bullets: [
         'Built 12 residential sales workflows and six commercial outreach workflows in reusable GoHighLevel snapshots. Added checks for duplicate reminders and renewals.',
         'Built a five-step application survey and a hiring pipeline. Set up interview reminders, no-show follow-up and reference checks.',

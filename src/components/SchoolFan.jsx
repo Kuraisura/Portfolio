@@ -1,7 +1,6 @@
 import { Binary, Atom, Sprout, BookOpen, PencilRuler } from 'lucide-react';
 import { motion as M, useMotionValue, useTransform, animate } from 'motion/react';
 import { useEffect, useRef } from 'react';
-import useIdleRotation from './useIdleRotation';
 import useSlideDrag from './useSlideDrag';
 import { useMotionPreference } from '../utils/motionPreference';
 import './schoolFan.css';
@@ -35,7 +34,7 @@ function SchoolCard({entry,i,count,phase,index,select}) {
   </M.button>;
 }
 
-export default function SchoolFan({entries,index,select,list,journey}) {
+export default function SchoolFan({entries,index,select,list}) {
   const reduce=useMotionPreference();
   const phase=useMotionValue(index);
   const count=entries.length;
@@ -52,7 +51,6 @@ export default function SchoolFan({entries,index,select,list,journey}) {
     if(reduce) phase.jump(next);
     else animate(phase,next,spring);
   },[index,count,reduce,phase]);
-  useIdleRotation(journey,reduce,()=>select(index+1),{interval:8500,resetKey:index});
   const drag=useSlideDrag(
     ()=>{phase.stop();return phase.get();},
     (node,start,dx)=>{if(!reduce) phase.set(start-Math.max(-1,Math.min(1,dx/(node.clientWidth*.32))));},

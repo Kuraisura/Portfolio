@@ -13,6 +13,7 @@ import './destinations.css';
 
 import { destinations } from '../data/destinations';
 
+const WorkGallery=lazy(()=>import('./WorkGallery'));
 const LabGallery=lazy(()=>import('./LabGallery'));
 const glide = { duration: .18, ease: [.2,.75,.22,1] };
 
@@ -107,7 +108,6 @@ export function SkillsScreen({ categories, skills, onProject }) {
 
 export function TimelineScreen({ jobs, schools, onProject }) {
   const entries=jobs || schools;
-  const journey=useRef(null);
   const [preview,setPreview]=useState(null);
   const [index,setIndex]=useState(0);
   const list=useRef(null);
@@ -132,7 +132,7 @@ export function TimelineScreen({ jobs, schools, onProject }) {
     {carousel:true}
   );
   const noun=jobs?'role':'school';
-  return <section ref={journey} id={jobs?'work-experience':'education'} className="screen-body journey">
+  return <section id={jobs?'work-experience':'education'} className="screen-body journey">
     <SectionHeading actions={
       <div className="journey-controls">
         <button aria-label={'Previous '+noun} onClick={()=>select(index-1)}><ChevronLeft/></button>
@@ -140,7 +140,7 @@ export function TimelineScreen({ jobs, schools, onProject }) {
         <button aria-label={'Next '+noun} onClick={()=>select(index+1)}><ChevronRight/></button>
       </div>
     }>{jobs ? 'Work Experience' : 'Education'}</SectionHeading>
-    {schools ? <SchoolFan {...{journey,entries,index,select,list}}/> : <TimelineCylinder journey={journey} onIdleSelect={setIndex} preview={setPreview} entries={entries} index={index} select={select} list={list}/>}
+    {schools ? <SchoolFan {...{entries,index,select,list}}/> : <TimelineCylinder preview={setPreview} entries={entries} index={index} select={select} list={list}/>}
     <div className="journey-stage" {...drag}>
       {entries.map((entry,i)=>{
         const half=Math.floor(count/2);
@@ -154,6 +154,7 @@ export function TimelineScreen({ jobs, schools, onProject }) {
           {jobs ? <>
             <div className="impact">{entry.metrics.map(([number,label])=><span key={label}><b>{number}</b>{label}</span>)}</div>
             <ul>{entry.bullets.map(text=><li key={text}>{text}</li>)}</ul>
+            {entry.mark==='grow' && <Suspense fallback={null}><WorkGallery open={onProject}/></Suspense>}
             {entry.mark==='sti' && <Suspense fallback={null}><LabGallery/></Suspense>}
             <div className="project-links">{projects.filter(p=>entry.builds.includes(p.title)).map(p=>
               <button key={p.id} onClick={()=>onProject(p)}>{p.title}<ArrowUpRight size={16}/></button>)}</div>

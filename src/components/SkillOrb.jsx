@@ -1,4 +1,3 @@
-import useIdleRotation from './useIdleRotation';
 import { useLayoutEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMotionPreference } from '../utils/motionPreference';
@@ -62,7 +61,6 @@ function positions(count) {
 }
 
 export default function SkillOrb({items,current,select,renderIcon}) {
-  const shell=useRef(null);
   const root=useRef(null);
   const canvas=useRef(null);
   const rotation=useRef({yaw:0,pitch:0,frame:0});
@@ -121,11 +119,6 @@ export default function SkillOrb({items,current,select,renderIcon}) {
     // The category and filter form the component key. Subsequent picks animate.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
-  useIdleRotation(shell,reduce,delta=>{
-    const state=rotation.current;
-    if (!state.frame) paint(state.yaw+turn*delta,state.pitch);
-  });
-
   const advance=step=>choose((items.indexOf(current)+step+items.length)%items.length,false);
   const gesture=useSlideDrag(
     node=>{
@@ -159,7 +152,7 @@ export default function SkillOrb({items,current,select,renderIcon}) {
     },
     {twoAxes:true,carousel:true}
   );
-  return <div ref={shell} className="orb-shell">
+  return <div className="orb-shell">
     <div className="orb-space" {...gesture} role="group" aria-label="Technology globe. Drag an icon in any direction to rotate">
       <div className="orbit-dial" aria-hidden="true"/>
       <canvas ref={canvas} width="864" height="720" className="orbit-lines" aria-hidden="true"/>

@@ -1,4 +1,3 @@
-import useIdleRotation from './useIdleRotation';
 import { useMotionPreference } from '../utils/motionPreference';
 import useWindowMotion from './useWindowMotion';
 import { useEffect, useRef, useState } from 'react';
@@ -29,22 +28,18 @@ export default function CertificateViewer({ award, awards, change, close, themeT
   const [direction,setDirection]=useState(1);
   const index=awards.findIndex(item=>item.id===award.id);
   const many=awards.length>1;
-  const shell=useRef(null);
   const strip=useRef(null);
   const viewport=useRef(null);
   const [full,setFull]=useState(false);
   const [zoom,setZoom]=useState(false);
   const {layer}=useModuleZoom(viewport,setZoom,award.id);
-  function go(delta,automatic=false) {
+  function go(delta) {
     if (!many || !delta) return;
     setZoom(false);
     setDirection(Math.sign(delta));
     change(delta);
-    if (!automatic) play('select');
+    play('select');
   }
-  useIdleRotation(shell,reduce || zoom || !many,()=>go(1,true),{
-    interval:6000,resetKey:award.id,visibilityTarget:viewport
-  });
   const drag=useSlideDrag(
     node=>node.clientWidth,
     (node,width,dx)=>{
@@ -71,7 +66,7 @@ export default function CertificateViewer({ award, awards, change, close, themeT
 
   const windowMotion=useWindowMotion('.credential:nth-child('+(index+1)+') .issuer-mark');
   return <M.div {...windowMotion} className="certificate-viewer" role="dialog" aria-modal="true" aria-labelledby="certificate-modal-title">
-    <div ref={shell} className="award-shell" data-full={full}>
+    <div className="award-shell" data-full={full}>
       <header className="award-header">
         <span className="award-emblem" aria-hidden="true">
           <IssuerMark issuer={award.issuer}/>

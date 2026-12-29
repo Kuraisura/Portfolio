@@ -5,8 +5,7 @@ import usePhoneOrbit from './usePhoneOrbit';
 import Wordmark from './Wordmark';
 import Hardware from './Hardware';
 import { defaultDevice } from '../utils/deviceModel';
-import useIdleRotation from './useIdleRotation';
-import { motionReduced, useMotionPreference } from '../utils/motionPreference';
+import { motionReduced } from '../utils/motionPreference';
 import { tiltProps } from '../utils/tilt';
 import VolumeControl from './VolumeControl';
 import MotionToggle from './MotionToggle';
@@ -153,9 +152,9 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
 
   const index = Math.max(0, projects.findIndex(p => p.id === id));
   const project = projects[index];
-  const [accent, glow, start] = themes[project.title] || ['#67a9ff','#4956e2',0];
+  const [accent, glow] = themes[project.title] || ['#67a9ff','#4956e2'];
   const assets = project.screenshots;
-  const position = moduleIndex?.project === project.id ? moduleIndex.index : start;
+  const position = moduleIndex?.project === project.id ? moduleIndex.index : 0;
   // Warm only adjacent captures after selection settles, never during a fast scrub.
   useEffect(()=>{
     if (grid || navigator.connection?.saveData) return;
@@ -163,8 +162,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
       const adjacent = [-1,1].map(step=>assets[(position+step+assets.length)%assets.length]);
       for (const step of [-1,1]) {
         const neighbor=projects[(index+step+projects.length)%projects.length];
-        const first=themes[neighbor.title]?.[2] ?? 0;
-        adjacent.push(neighbor.screenshots[first]);
+        adjacent.push(neighbor.screenshots[0]);
       }
       for (const src of new Set(adjacent)) {
         if(!src || src===assets[position]) continue;
@@ -181,9 +179,9 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
   const selection=moduleIndex?.project===project.id ? moduleIndex : null;
   const turn=selection?.turn ?? 0;
   const direction = useRef(1);
-  const preview = (index,delta,automatic=false) => {
+  const preview = (index,delta) => {
     direction.current=delta;
-    if (!automatic) play('select');
+    play('select');
     setModule({ project: project.id, index, turn:turn+delta, previous:position });
   };
   const hover = e => { if (e.pointerType === 'mouse') play('hover'); };
@@ -214,11 +212,6 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
   function step(delta) { choose(projects[(index + delta + projects.length) % projects.length],delta); }
   const wheelStep = useEffectEvent(delta => step(delta));
   const feature = useRef(null);
-  const previewArea=useRef(null);
-  const reduced=useMotionPreference();
-  useIdleRotation(previewArea,reduced || grid || assets.length<2,()=>{
-    preview(wrap(position+1),1,true);
-  },{interval:6000,resetKey:project.id});
   // Keep buttons mounted so focus and pointer capture survive every change.
   useLayoutEffect(()=>{
     const root=feature.current;
@@ -306,7 +299,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
         }
       }}>
         {projects.map((p,i) => <button {...tiltProps(7)} key={p.id} aria-label={p.title} title={p.title} onPointerEnter={hover}
-          aria-pressed={index===i} onClick={() => !grid && index===i ? open(project,position) : choose(p)}>
+          aria-pressed={index===i} onClick={() => !grid && index===i ? open(project) : choose(p)}>
           <span className="project-key">
             <img draggable="false" decoding="async" src={artwork(p)} alt="" />
             <small className="project-year">{p.stats.year}</small>
@@ -325,9 +318,9 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
         <h3>{project.subtitle}</h3>
         <p>{project.desc}</p>
         <div className="build-stack">{project.tech.slice(0,3).map(name=><Technology key={name} name={name}/>)}</div>
-        <button className="launch" onPointerEnter={hover} onClick={()=>open(project,position)}>View project <ArrowRight size={20}/></button>
+        <button className="launch" onPointerEnter={hover} onClick={()=>open(project)}>View project <ArrowRight size={20}/></button>
       </div>
-      <div ref={previewArea} className="console-preview">
+      <div className="console-preview">
         <div key={project.id} className={phones?'device-stage phones':paired?'device-stage paired':'device-stage monitor'}
           data-orbit={phones || paired} data-animate={phones && !motionReduced()} {...(phones ? phoneSwipe : paired && pairSwipe)}>
           {(phones?[-1,0,1]:paired?[0,1]:[0]).map(slot=>{
