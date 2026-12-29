@@ -62,7 +62,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   const tabs = [['screenshots',project.captures?'Cases':'Modules',<Images size={16}/>],['details','Details',<Code2 size={16}/>]];
   if (project.slug==='ghl') tabs.splice(1,0,['funnels','Funnels',null]);
   if (project.showcase?.length) tabs.push(project.captures
-    ? ['showcase','Screenshots',<Images size={16}/>]
+    ? ['showcase','Examples',<Images size={16}/>]
     : ['showcase','Showcase',<Film size={16}/>]);
 
   function changeTab(next, start = 0) {
@@ -189,12 +189,12 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
             </div>
           </div>
           <nav className="case-nav" aria-label="Project chapters">
-            {['Overview','Features','Implementation','Technology','Scope'].map((title,i)=>
+            {['Overview',...(project.contributions ? ['My Contributions'] : []),'Features','Implementation','Technology','Scope'].map((title,i)=>
               <button key={title} onClick={()=>{
-                const section=viewer.current.querySelector('[data-chapter="'+i+'"]');
+                const section=viewer.current.querySelectorAll('[data-chapter]')[i];
                 section.focus({preventScroll:true});
                 section.scrollIntoView({block:'start',behavior:motionReduced()?'instant':'smooth'});
-              }}><span>0{i+1}</span>{title}</button>)}
+              }}><span aria-hidden="true">0{i+1}</span>{title}</button>)}
           </nav>
           <ProjectDetails project={project}/>
         </div>
@@ -207,12 +207,12 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
           {!full && <aside className="hub-info">
             <div className="hub-caption" key={assets[index]} aria-live="polite">
               <div className="module-progress" aria-hidden="true"><i style={{width:((index+1)/assets.length*100)+'%'}}/></div>
-              <small>{archive?'Archived GHL screenshot':tab==='showcase'?'Showcase':study?'Case study':'Module'} {String(index+1).padStart(2,'0')} / {String(assets.length).padStart(2,'0')}</small>
+              <small>{archive?'Reconstructed example':tab==='showcase'?'Showcase':study?'Case study':'Module'} {String(index+1).padStart(2,'0')} / {String(assets.length).padStart(2,'0')}</small>
               {study && ['registration','inquiry'].includes(study.demo) &&
                 <button className="launch-funnel" onClick={()=>changeTab('funnels')}>Explore {study.title} <ArrowUpRight size={17}/></button>}
               <ProjectMediaCaption project={project} asset={assets[index]} />
-              {study && <section className="case-evidence" aria-label="Related screenshots">
-                <small>From the archive · {study.evidence.length}</small>
+              {study && <section className="case-evidence" aria-label="Related examples">
+                <small>Related examples · {study.evidence.length}</small>
                 <div>{study.evidence.map(item=><button key={item.asset}
                   onClick={()=>changeTab('showcase',project.showcase.indexOf(item.asset))}>
                   <img src={item.asset} alt="" loading="lazy"/>
@@ -226,8 +226,8 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
             </div> : <div className="module-context">
               <div className="hub-kicker"><i/>{project.status}</div>
               <div className="hub-tech">{project.tech.slice(0,5).map(t=><Technology key={t} name={t}/>)}</div>
-              <h3>{archive?'Workflow guide archive':project.subtitle}</h3>
-              <p>{archive?'Archived builder views and setup guides. Some views show only the relevant panel to protect client privacy. Expand the screenshot to inspect it.':project.desc}</p>
+              <h3>{archive?'Workflow examples':project.subtitle}</h3>
+              <p>{archive?'These diagrams illustrate the workflow guides without exposing original account screens.':project.desc}</p>
               <time>{project.date}</time>
             </div>}
           </aside>}

@@ -21,6 +21,17 @@ export default function ProjectDetails({ project, dark = false }) {
         </section>
       </div>
 
+      {project.contributions && <section data-chapter="contributions" tabIndex={-1}>
+        <h3>My Contributions</h3>
+        <p>I handled assigned GoHighLevel builds, testing and documentation for cleaning businesses. These examples use sample data and reconstructed diagrams.</p>
+        <ol className="project-details-build">
+          {project.contributions.map(({title,detail},i)=><li key={title}>
+            <span className="project-details-step" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+            <div><h4>{title}</h4><p>{detail}</p></div>
+          </li>)}
+        </ol>
+      </section>}
+
       <ProjectVideos project={project} />
 
       <section data-chapter="1" tabIndex={-1}>

@@ -1,3 +1,4 @@
+import { exampleDiagram } from './exampleDiagram';
 import { caseCover } from './caseCover.js';
 // Public reconstructions only. No account exports, links or original screenshots.
 const stories = [
@@ -43,7 +44,7 @@ const stories = [
   ['Voice & messaging','3 link fixes','Targeted fixes','#ff9da7',
     'I reviewed phone menus, updated a voice assistant prompt and investigated appointment messaging.',
     [
-      ['Inbound call','Review IVR menu','Check routing','I traced phone menu choices to see where an inbound caller would be directed.'],
+      ['Inbound call','Review IVR menu','Check routing','I traced a dead end in the phone menu, changed one branch to collect the caller’s keypad choice and placed a test call.'],
       ['Voice AI','Revise prompt','Phone screening','I updated a voice assistant prompt and separately drafted phone-screening instructions.'],
       ['Appointments','24 hours before','1 hour before','I removed three unrelated hiring actions from an estimate reminder workflow and corrected three interview links in a separate workflow.'],
       ['Cancellation','Cancel test slot','Check queue','An isolated test reproduced reminders remaining scheduled after cancellation. I documented the issue for support. Resolution was unconfirmed.']
@@ -68,7 +69,7 @@ const stories = [
 const cases = [
   {
     question:'How can applicants reach the right interview without duplicate reminders?',
-    result:'I repaired a stage handoff and drafted location-specific routing. The archive shows the first four drafts, including the attendance review.',
+    result:'I repaired a stage handoff and drafted location-specific routing. The diagrams show the first four drafts, including the attendance review.',
     flow:['Application','Check consent','Interview booked','Attended?','Evaluate','Rebook'],
     proof:['intake','funnel']
   },
@@ -118,15 +119,15 @@ const cases = [
 
 // Individually reviewed excerpts from the archived workflow guides.
 const captures = [
-  ['next-level','Next Level · Event page','The hero links to both the schedule and registration.'],
-  ['next-phone','Next Level · Mobile','The stacked navigation keeps the registration action above the event introduction.'],
-  ['next-schedule','Next Level · Schedule','Eight dates were listed with group limits and a registration link.'],
-  ['next-registration','Next Level · Typeform','The embedded event form opens from this welcome screen.'],
-  ['d5','D5 · Service page','The opening section introduces the brand and links to the inquiry section.'],
-  ['d5-phone','D5 · Mobile','The service introduction and numbered benefits stack into a single column.'],
-  ['discovery','Discovery call · 35% zoom','A pipeline change starts the call task and first email. The two decision points check the stage before another follow-up.'],
-  ['estimate','Estimate reminders · 42% zoom','Follow the chain from the appointment trigger through two waits. The first pair sends email then SMS. The final pair reverses that order.'],
-  ['recovery','Lost opportunity recovery · 20% zoom','The wide view shows how several entry paths narrow into a longer follow-up sequence. Exit branches keep ineligible opportunities out of later messages.'],
+  ['next-level','Training series · Event page','The hero links to both the schedule and registration.'],
+  ['next-phone','Training series · Mobile','The stacked navigation keeps the registration action above the event introduction.'],
+  ['next-schedule','Training series · Schedule','Eight dates were listed with group limits and a registration link.'],
+  ['next-registration','Training series · Typeform','The embedded event form opens from this welcome screen.'],
+  ['d5','Service · Service page','The opening section introduces the brand and links to the inquiry section.'],
+  ['d5-phone','Service · Mobile','The service introduction and numbered benefits stack into a single column.'],
+  ['discovery','Discovery call','A pipeline change starts the call task and first email. The two decision points check the stage before another follow-up.'],
+  ['estimate','Estimate reminders','Follow the chain from the appointment trigger through two waits. The first pair sends email then SMS. The final pair reverses that order.'],
+  ['recovery','Lost opportunity recovery','The wide view shows how several entry paths narrow into a longer follow-up sequence. Exit branches keep ineligible opportunities out of later messages.'],
   ['intake','Hiring workflow drafts','Four separate drafts handle intake, scheduling, reminders and evaluation. Enrollment counts were zero at capture time.'],
   ['funnel','Application funnel','The steps panel separates the application and scheduling pages from the thank-you page and policy links.'],
   ['com-pipeline','Dream 100 pipeline','The empty documentation view shows how a commercial lead progresses from prospect to discovery call and walkthrough.'],
@@ -148,21 +149,21 @@ const captures = [
   ['res-wf12-panel','12 · Stage exit','The exit branch checks whether the opportunity has moved outside the nurture stages.'],
   ['res-custom-values','CRM configuration','The guide shows placeholder business details and booking values used to prepare the snapshot for setup.'],
   ['res-workflow-settings','Enrollment settings','This example allows re-entry, disables multiple opportunities and enables stop on response.']
-].map(([name,title,description])=>{
-  const asset = '/ghl/'+name+'.png';
+].map(([name,title,description],index)=>{
+  const asset = exampleDiagram(title,description,index);
   return {name,asset,poster:asset,title,description};
 });
 
 const examples = [
   {
-    title:'Next Level 2027', demo:'registration', status:'GoHighLevel · Event funnel draft',
+    title:'Training events', demo:'registration', status:'GoHighLevel · Event funnel draft',
     question:'How do attendees choose a training date?',
     description:'I built the event funnel around two choices. Visitors can compare the small-group dates or jump straight to the embedded Typeform registration.',
-    result:'I separated the schedule, event formats and registration into editable sections. The original registration screen is in the archive. The example uses sample choices.',
+    result:'I separated the schedule, event formats and registration into editable sections. The example uses sample choices.',
     proof:['next-level','next-phone','next-schedule','next-registration']
   },
   {
-    title:'D5 Cleaning Solutions', demo:'inquiry', status:'GoHighLevel · Service funnel draft',
+    title:'Cleaning service', demo:'inquiry', status:'GoHighLevel · Service funnel draft',
     question:'How does a visitor go from browsing services to requesting a quote?',
     description:'I built nine editable HTML and JavaScript sections, from the service introduction to the FAQ and inquiry area.',
     result:'The GHL draft reserved space for a future inquiry form. I built the interactive example here to demonstrate how service requests could be routed.',
@@ -172,7 +173,7 @@ const examples = [
     title:'Forms & surveys', demo:'survey', status:'Interactive example · Sample data',
     question:'Which question should a lead see next?',
     description:'Try the service survey below. The first answer changes the next question and the suggested follow-up.',
-    result:'This example illustrates conditional logic. The archive shows separate examples of an event registration form, an application funnel and an SMS consent check.',
+    result:'This example illustrates conditional logic. The diagrams show separate examples of an event registration form, an application funnel and an SMS consent check.',
     proof:['next-registration','funnel','res-wf03-panel']
   }
 ].map((study,i)=>{
@@ -182,7 +183,7 @@ const examples = [
     const map=portrait=>caseCover('Forms & surveys','2 paths','#90e3c7',graph,i,portrait);
     return {...study,evidence,flow:graph.flow,asset:map(false),phone:map(true),ipad:map(true)};
   }
-  return {...study,evidence,asset:evidence[0].asset+'?case',phone:evidence[1].asset};
+  return {...study,evidence,asset:exampleDiagram(study.title,study.description,i,true),phone:evidence[1].asset};
 });
 
 export const ghl = {
@@ -190,16 +191,26 @@ export const ghl = {
   id:23, title:'Grow My Cleaning Company', slug:'ghl', subtitle:'Junior GHL Tech Specialist', type:'Websites',
   date:'Sept – Dec 2026', status:'Case study', stats:{platform:'Web',year:'2026',status:'Case study'},
   logo:'/grow-my-cleaning-company.png',
-  desc:'I built and audited GoHighLevel workflows for hiring and sales. Explore the Next Level and D5 funnels, try sample forms and trace eight workflow maps.',
+  desc:'I configured GoHighLevel for cleaning teams, from a cleaner’s first application to interview reminders, sales follow-ups and incoming calls.',
   purpose:'Help teams track the next action for each inquiry or application and stop unnecessary reminders.',
   audience:'Hiring coordinators, sales staff and CRM administrators.',
   features:['Try an event form, a cleaning inquiry and a branching survey.','Explore eight workflow maps and select a scenario for details.','Trace handoffs, consent checks and follow-up timing.','Compare draft rules with tested behavior.'],
+  contributions:[
+    {title:'Hiring and onboarding',detail:'I built a five-step survey and an 18-stage hiring pipeline. I configured the first seven workflows through reference checks and mapped later steps for offers, orientation and training. The later steps include drafts.'},
+    {title:'Residential and commercial sales',detail:'I packaged 12 residential and six commercial workflows into reusable snapshots, plus two long-term follow-up workflows. I tested selected branches with shortened delays to check when reminders stopped.'},
+    {title:'CRM records and consent',detail:'I catalogued 106 fields across 20 folders. I separated applicant answers from internal evaluations and fixed field mappings for messaging permissions, proposal links, service frequency and walkthroughs.'},
+    {title:'Funnel development',detail:'I built hiring pages, an event schedule with registration and a nine-section service page. The quote form here demonstrates proposed routing using sample answers.'},
+    {title:'Calls and appointment reminders',detail:'I updated a Voice AI prompt and traced a dead end in a phone menu. I tested one revised branch, corrected three interview links and reproduced a cancellation that left reminders queued.'},
+    {title:'Testing and team handoff',detail:'I wrote 20 workflow guides and an illustrated manual. I recorded expected and observed behavior, flagged unresolved issues and documented how to prepare a sub-account transfer.'}
+  ],
   implementation:[
     {title:'Process mapping',detail:'I mapped sales stages, consent checks and exit conditions before packaging reusable workflows into snapshots.'},
+    {title:'Data structure',detail:'Applicant information belongs on the contact. Screening decisions stay on the hiring opportunity so the public survey never asks for an internal assessment.'},
+    {title:'Scheduling',detail:'I configured separate calendars for interviews and onboarding and checked that confirmation emails pulled the appointment time and location from the calendar.'},
     {title:'Verification',detail:'I checked transferred fields, tested selected branches with isolated records and documented issues for handoff.'}
   ],
-  stackGroups:[{label:'Automation',items:['GoHighLevel','Workflows','CRM','Snapshots','Voice AI']},{label:'Web',items:['HTML','CSS','JavaScript']}],
-  scope:'Includes audits, drafts, implemented fixes and selected QA results. The interactive examples run locally without live accounts, messages or customer records.',
+  stackGroups:[{label:'Hiring',items:['Surveys','Custom fields','Pipelines','Calendars','Documents']},{label:'Automation',items:['GoHighLevel','Workflows','CRM','Snapshots','Voice AI']},{label:'Web',items:['HTML','CSS','JavaScript']}],
+  scope:'I handled assigned GoHighLevel implementation and support tasks on an overnight shift in the Philippines. This case study includes audits, drafts, implemented fixes and selected QA results. The interactive examples run locally without live accounts, messages or customer records.',
   modules:[...examples,...stories.map(([title,metric,status,color,description,steps],i)=>{
     const study=cases[i];
     const portrait=caseCover(title,metric,color,study,i+examples.length,true);

@@ -783,16 +783,16 @@ const ModernPortfolio = () => {
   const workExperience = [
     {
       role: 'Junior GHL Tech Specialist',
-      type: 'Full-time',
+      type: 'Remote overnight shift',
       company: 'Grow My Cleaning Company',
       mark: 'grow',
       period: 'Sept – Dec 2026',
       metrics: [['12','Sales workflows'],['6','Outreach workflows']],
-      builds: [],
+      builds: ['Grow My Cleaning Company'],
       bullets: [
         'Built 12 residential sales workflows and six commercial outreach workflows in reusable GoHighLevel snapshots. Added checks for duplicate reminders and renewals.',
-        'Built hiring pipelines and tested candidate routing, interview calendars and follow-ups.',
-        'Built landing pages and event funnels and updated a live Voice AI prompt for incoming calls.',
+        'Built a five-step application survey and a hiring pipeline. Set up interview reminders, no-show follow-up and reference checks.',
+        'Built hiring and event pages, updated a Voice AI prompt and tested an inbound phone menu that left callers stuck.',
         'Traced failed texts, missed bookings and stalled workflows through execution logs. Documented test results and rollout steps.'
       ]
     },

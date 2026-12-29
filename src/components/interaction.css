@@ -243,7 +243,7 @@
 /* The control rim stays fixed while the glyph responds to direction. */
 .console-shell[data-section] :where(.hub-round,.module-controls button,.certificate-stage>button,.rail-frame>button,
   .preview-steps>button:not(:nth-child(2)),.zoom-stage>button,.award-header button,
-  .viewer-theme-toggle,button[aria-label^="Previous "],button[aria-label^="Next "]):not(.device) {
+  .viewer-theme-toggle,button[aria-label^="Previous "]:not(:where(.filmstrip button)),button[aria-label^="Next "]:not(:where(.filmstrip button))):not(.device) {
   --rim:var(--signal);
   color:var(--page-text);
   background:linear-gradient(155deg,color-mix(in srgb,var(--rim) 12%,var(--surface)),var(--surface));
@@ -265,13 +265,13 @@
   .console-shell .console-tools {gap:0;}
 }
 @media (prefers-reduced-motion:no-preference) {
-  :is(.console-shell,.boot-tools) :is(.hub-round,.award-header button,button[aria-label^="Previous "],button[aria-label^="Next "]) svg {transition:transform .23s ease-out;}
+  :is(.console-shell,.boot-tools) :is(.hub-round,.award-header button,button[aria-label^="Previous "]:not(:where(.filmstrip button)),button[aria-label^="Next "]:not(:where(.filmstrip button))) svg {transition:transform .23s ease-out;}
   @media (hover:hover) {
-    .console-shell :is([data-back],button[aria-label^="Previous "]):hover svg {transform:translateX(-3px);}
-    .console-shell button[aria-label^="Next "]:hover svg {transform:translateX(3px);}
+    .console-shell :is([data-back],button[aria-label^="Previous "]:not(:where(.filmstrip button))):hover svg {transform:translateX(-3px);}
+    .console-shell button[aria-label^="Next "]:not(:where(.filmstrip button)):hover svg {transform:translateX(3px);}
     .console-shell :is(.hub-header,.award-header) button[aria-label^="Close"]:hover svg {transform:rotate(90deg);}
   }
-  .console-shell :is(.hub-round,.module-controls button,.viewer-theme-toggle,button[aria-label^="Previous "],button[aria-label^="Next "]):active {translate:0 2px;}
+  .console-shell :is(.hub-round,.module-controls button,.viewer-theme-toggle,button[aria-label^="Previous "]:not(:where(.filmstrip button)),button[aria-label^="Next "]:not(:where(.filmstrip button))):active {translate:0 2px;}
 }
 
 /* Share the theme switch easing without snapshotting the rest of the screen. */

@@ -82,13 +82,13 @@ export default function FunnelPage({initial}) {
   }
   return <section className="funnel-browser" aria-label="Interactive funnel previews">
     <div className="funnel-tools">
-      <button aria-pressed={event} onClick={()=>change(true)}>Next Level</button>
-      <button aria-pressed={!event} onClick={()=>change(false)}>D5 Cleaning Solutions</button>
+      <button aria-pressed={event} onClick={()=>change(true)}>Training series</button>
+      <button aria-pressed={!event} onClick={()=>change(false)}>Cleaning service</button>
       <button aria-pressed={phone} className="phone-width" onClick={()=>setPhone(!phone)}>Phone width</button>
       <button onClick={()=>jump()}>{event?'Try registration':'Try survey'} ↓</button>
       <button onClick={()=>frame.current.contentWindow.scrollTo(0,0)}>Top ↑</button>
     </div>
-    <iframe key={String(event)} ref={frame} title={event?'Next Level 2027 event page':'D5 Cleaning Solutions service page'}
+    <iframe key={String(event)} ref={frame} title={event?'Training events event page':'Cleaning service service page'}
       sandbox="allow-same-origin" data-phone={phone} srcDoc={event?nextPage:d5Page} onLoad={load}/>
     {mount?.node && createPortal(<PreviewForm key={choice.id} event={event} dates={mount.dates} initial={choice.value}/>,mount.node)}
   </section>;
