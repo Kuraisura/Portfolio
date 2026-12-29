@@ -177,7 +177,8 @@
   transition:transform .38s cubic-bezier(.2,.77,.2,1),rotate .38s,opacity .26s;
   rotate:y 0deg;
 }
-.screen .journey .journey-stage .record[inert] {rotate:y -24deg;opacity:0;}
+.screen .journey .journey-stage .record[inert] {rotate:y var(--entry-tilt);opacity:0;}
+.screen .journey .journey-stage[data-dragging] .record {transition:none;}
 @media(prefers-reduced-motion:reduce) {
   html:not([data-motion-on]) .screen .journey .journey-stage .record {transition:none;}
 }

@@ -128,7 +128,8 @@ export function TimelineScreen({ jobs, schools, onProject }) {
     (node,origin,dx)=>{
       if (!reduce) node.style.setProperty('--pull',Math.max(-1,Math.min(1,dx/node.clientWidth))*100+'%');
     },
-    (node,origin,step)=>{node.style.removeProperty('--pull');select(origin+step);}
+    (node,origin,step)=>{node.style.removeProperty('--pull');select(origin+step);},
+    {carousel:true}
   );
   const noun=jobs?'role':'school';
   return <section ref={journey} id={jobs?'work-experience':'education'} className="screen-body journey">
@@ -146,7 +147,7 @@ export function TimelineScreen({ jobs, schools, onProject }) {
         const relative=((i-visible+count+half)%count)-half;
         const transform='translateX(calc('+relative*100+'% + var(--pull, 0%)))';
         return <article key={entry.period || entry.year} className="glass-panel record" inert={i!==visible}
-          style={{transform,zIndex:i===visible?2:1}}>
+          style={{transform,'--entry-tilt':(-Math.sign(relative)*24)+'deg',zIndex:i===visible?2:1}}>
           <small>{entry.period || entry.year}{jobs && ' · '+entry.type}</small>
           <h3>{entry.role || entry.degree}</h3>
           <h4>{entry.company || entry.school}</h4>

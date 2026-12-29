@@ -28,7 +28,7 @@ function Face({ item, i, count, phase, selected, flipped, onSelect, preview }) {
   const zIndex=useTransform(angle,a=>Math.round(100+Math.cos(a)*90));
   return <M.button type="button" style={{transform,opacity,zIndex}} aria-pressed={selected} data-flipped={flipped}
     aria-label={title+', '+(item.period || item.year)} onClick={onSelect}
-    onPointerEnter={e=>{if(e.pointerType==='mouse' && !e.buttons) preview(i);}}
+    onPointerMove={e=>{if(e.pointerType==='mouse' && !e.buttons && !phase.isAnimating()) preview(i);}}
     onPointerLeave={()=>preview(null)}
     onFocus={e=>{if(e.target.matches(':focus-visible')) preview(i);}}
     onBlur={()=>preview(null)}>
@@ -74,21 +74,17 @@ export default function TimelineCylinder({entries,index,select,list,preview,jour
       return {base:phase.get(),width:node.clientWidth*.50};
     },
     (_,origin,dx)=>{
-      if (!reduce) phase.set(origin.base-dx/origin.width);
+      if (!reduce) phase.set(origin.base-Math.max(-1,Math.min(1,dx/origin.width)));
     },
     (_,origin,step)=>{
-      const current=phase.get();
-      const velocity=Math.max(-3,Math.min(3,phase.getVelocity()));
-      let target=destination.current;
-      if(step){
-        target=reduce ? target+step : Math.round(current+velocity*.065);
-        if((target-destination.current)*step<=0) target=destination.current+step;
-      }
+      // One swipe selects one neighbor, even on narrow screens.
+      const target=destination.current+step;
       destination.current=target;
       if(reduce) phase.jump(target);
       else animate(phase,target,spring);
       select(((target%count)+count)%count);
-    }
+    },
+    {carousel:true}
   );
   useEffect(()=>{
     const previous=destination.current;

@@ -22,7 +22,7 @@ function entry() {
   const root = scope();
   return root.querySelector('.pad-editor button,.module-scroll,.detail-reader,[aria-label="Next certificate"]:not([hidden])')
     || root.querySelector('[aria-label="Close certificate preview"]')
-    || activeScreen()?.querySelector('.game-rail button[aria-pressed=true],.skill-tabs button[aria-pressed=true],.timeline-list button[aria-pressed=true],.player-stats button,.certificate-grid button,#name')
+    || activeScreen()?.querySelector('.game-rail button[aria-pressed=true],.skill-tabs button[aria-pressed=true],.timeline-list button[aria-pressed=true],.school-fan button[aria-pressed=true],.player-stats button,.certificate-grid button,#name')
     || root.querySelector('nav [aria-current]');
 }
 
@@ -187,7 +187,15 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
       if(!dialog && !field && key==='ArrowUp' && (!valid || current.closest('.library-head,.featured-builds'))) {
         move(get('.console-bar nav [aria-current]'));return;
       }
-      if(!valid && !(horizontal && current.closest('.rail-frame,.timeline-list'))) { move(current);return; }
+      if(horizontal && current.closest('.journey-controls,.journey .timeline-list,.school-fan')){
+        const controls=current.closest('.journey').querySelector('.journey-controls');
+        const button=controls.querySelector(delta<0?'button:first-child':'button:last-child');
+        button.click();
+        if(current.closest('.journey-controls')) focus(button);
+        play('hover');
+        return;
+      }
+      if(!valid && !(horizontal && current.closest('.rail-frame'))) { move(current);return; }
       if(get('.module-zoom')) {
         get('.module-zoom').scrollBy(horizontal?delta*120:0,horizontal?0:delta*120);
         return;
@@ -214,12 +222,6 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
         const list=[...current.parentElement.children];
         const next=list[(list.indexOf(current)+delta+list.length)%list.length];
         if(next!==current){next.click();next.focus({preventScroll:true});}
-        return;
-      }
-      if(current.closest('.journey .timeline-list') && horizontal){
-        const list=[...current.parentElement.children];
-        const next=list[(list.indexOf(current)+delta+list.length)%list.length];
-        if(next){next.focus({preventScroll:true});next.click();play('hover');}
         return;
       }
       if(current.closest('.filmstrip') && horizontal){
