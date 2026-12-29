@@ -14,10 +14,10 @@ import { findProjectMedia } from '../utils/projectMedia';
 const wrap = (n, count) => ((n % count) + count) % count;
 
 // Keep a small moving window around an unbounded position, including across the seam.
-function CylinderFace({position,phase,active,flat,portrait,children}) {
+function CylinderFace({position,phase,active,flat,fullscreen,portrait,children}) {
   const distance = useTransform(phase, value => position-value);
   const transform = useTransform(distance, d => {
-    if (flat) return 'translate3d('+d*100+'%,0,0)';
+    if (flat) return 'translate3d('+(fullscreen ? -d : d)*100+'%,0,0)';
     const a = Math.max(-2,Math.min(2,d))*Math.PI/3;
     const x = Math.sin(a)*(portrait ? 49 : 82);
     return 'perspective(950px) translateX('+x+'%) rotateY('+(-a*.78)+'rad) scale('+
@@ -67,12 +67,12 @@ export default function ModuleStack({ ref, carousel, artwork, project, assets, i
       return {start:phase.get(),width:Math.min(420,node.clientWidth*(onExpand ? .50 : .72))};
     },
     (_,origin,dx) => {
-      if (!reduced && count>1) phase.set(origin.start-Math.max(-1.35,Math.min(1.35,dx/origin.width)));
+      if (!reduced && count>1) phase.set(origin.start+(onExpand ? -1 : 1)*Math.max(-1.35,Math.min(1.35,dx/origin.width)));
     },
     (_,origin,step) => {
       const coast = Math.max(-.34,Math.min(.34,phase.getVelocity()*.06));
       const travel = Math.round(Math.abs(phase.get()-origin.start+coast));
-      go(current.current+step*(count>3 ? Math.max(1,travel) : 1));
+      go(current.current+(onExpand ? step : -step)*(count>3 ? Math.max(1,travel) : 1));
     },
     {touchTaps:true,carousel:true,onTouchTap}
   );
@@ -138,7 +138,7 @@ export default function ModuleStack({ ref, carousel, artwork, project, assets, i
             const i = wrap(at,count);
             const src = assets[i];
             const active = delta===0;
-            return <CylinderFace key={at} position={at} phase={phase} active={active} flat={flat} portrait={portrait}>
+            return <CylinderFace key={at} position={at} phase={phase} active={active} flat={flat} fullscreen={!onExpand} portrait={portrait}>
               <div className="module-card" data-device="original">
                 {video(src) ? active && <Video src={src}/> :
                   <button {...(active ? tiltProps(12) : {})} type="button" tabIndex={active?0:-1}

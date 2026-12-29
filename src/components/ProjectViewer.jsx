@@ -38,7 +38,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
   }
   // Slide gestures report navigation steps, opposite to the finger's travel.
   const followSwipe=step=>rotate(-step);
-  const swipe=usePhoneOrbit(followSwipe);
+  const swipe=usePhoneOrbit(step=>rotate(step));
   const pairSwipe=usePairSwipe(followSwipe);
   useIdleRotation(art,reduced || tab!=='details' || !(phones || paired),
     ()=>rotate(1,true),{interval:6000,resetKey:project.id});
@@ -170,7 +170,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
                 const active=offset===selected;
                 const previousPhone=phones && (offset-selected+3)%3===2;
                 return <button key={src} {...tiltProps(12)}
-                  style={phones ? {'--angle':(turn-offset)*120+'deg'} :
+                  style={phones ? {'--angle':(offset-turn)*120+'deg'} :
                     paired ? {'--pair-turn':(turn+offset)*180+'deg'} : undefined}
                   data-front={active} data-swap={paired && front!==null && !motionReduced() ? (active?'in':'out'):undefined}
                   aria-label={phones ? (active?'Next preview, currently '+label:'Bring '+label+' to front') :
