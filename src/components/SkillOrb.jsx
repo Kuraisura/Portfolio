@@ -54,7 +54,10 @@ function positions(count) {
     lon:turn*(i+(row%2)*.5)/size,
     lat:(row-(bands.length-1)/2)*(bands.length===5 ? .54 : .77)
   })));
-  points.sort((a,b)=>Math.cos(b.lat)*Math.cos(b.lon)-Math.cos(a.lat)*Math.cos(a.lon));
+  // Traverse each band from left to right, starting at the equator.
+  // Sorting by depth instead alternated the next icon between opposite sides.
+  const start=points.findIndex(point=>point.lat>=0);
+  points.push(...points.splice(0,start));
   return points;
 }
 
@@ -106,8 +109,8 @@ export default function SkillOrb({items,current,select,renderIcon}) {
   function focusItem(i) {
     spin(-points[i].lon,points[i].lat);
   }
-  function choose(i) {
-    select(items[i].name);
+  function choose(i, reveal=true) {
+    select(items[i].name,reveal);
     focusItem(i);
   }
   useLayoutEffect(()=>{
@@ -123,6 +126,7 @@ export default function SkillOrb({items,current,select,renderIcon}) {
     if (!state.frame) paint(state.yaw+turn*delta,state.pitch);
   });
 
+  const advance=step=>choose((items.indexOf(current)+step+items.length)%items.length,false);
   const gesture=useSlideDrag(
     node=>{
       const state=rotation.current;
@@ -130,14 +134,31 @@ export default function SkillOrb({items,current,select,renderIcon}) {
       state.frame=0;
       return {...state,width:node.clientWidth};
     },
-    (_,origin,dx,dy)=>paint(origin.yaw+dx/origin.width*4,clamp(origin.pitch-dy/origin.width*4,1.57)),
-    (_,origin,step)=>{
-      const {yaw,pitch}=rotation.current;
-      if(!reduce && (step || pitch!==origin.pitch)) spin(yaw+clamp((yaw-origin.yaw)*.24,.58),clamp(pitch+(pitch-origin.pitch)*.22,1.57));
+    (_,origin,dx,dy)=>{
+      origin.horizontal=Math.abs(dx)>=Math.abs(dy);
+      if(origin.horizontal){
+        const step=dx<0?1:-1;
+        const next=points[(items.indexOf(current)+step+items.length)%items.length];
+        const arc=Math.atan2(Math.sin(next.lon+origin.yaw),Math.cos(next.lon+origin.yaw));
+        const distance=Math.abs(dx)/origin.width*3;
+        // Keep the card under the finger from overshooting the next stop.
+        const limit=arc*step>0?Math.abs(arc):turn/items.length;
+        paint(origin.yaw-step*Math.min(distance,limit),origin.pitch);
+      }else{
+        paint(origin.yaw,clamp(origin.pitch-dy/origin.width*4,1.57));
+      }
     },
-    {twoAxes:true}
+    (_,origin,step)=>{
+      if(origin.horizontal){
+        if(step) advance(step);
+        else spin(origin.yaw,origin.pitch);
+        return;
+      }
+      const {yaw,pitch}=rotation.current;
+      if(!reduce) spin(yaw,clamp(pitch+(pitch-origin.pitch)*.22,1.57));
+    },
+    {twoAxes:true,carousel:true}
   );
-  const advance=step=>choose((items.indexOf(current)+step+items.length)%items.length);
   return <div ref={shell} className="orb-shell">
     <div className="orb-space" {...gesture} role="group" aria-label="Technology globe. Drag an icon in any direction to rotate">
       <div className="orbit-dial" aria-hidden="true"/>

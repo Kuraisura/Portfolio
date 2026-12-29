@@ -60,9 +60,9 @@ export function SkillsScreen({ categories, skills, onProject }) {
   const groupSkills = usedOnly && used.length ? used : allSkills;
   const [selection,select] = useState('');
   const panel=useRef(null);
-  function pickSkill(name) {
+  function pickSkill(name,reveal=true) {
     select(name);
-    if (matchMedia('(max-width:800px)').matches) requestAnimationFrame(()=>{
+    if (reveal && matchMedia('(max-width:800px)').matches) requestAnimationFrame(()=>{
       panel.current?.scrollIntoView({behavior:reduce?'instant':'smooth',block:'nearest'});
     });
   }

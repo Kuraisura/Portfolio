@@ -187,6 +187,12 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
       if(!dialog && !field && key==='ArrowUp' && (!valid || current.closest('.library-head,.featured-builds'))) {
         move(get('.console-bar nav [aria-current]'));return;
       }
+      if(horizontal && current.closest('.orb-shell')){
+        const globe=current.closest('.orb-shell');
+        globe.querySelector(delta<0?'.orb-controls button:first-child':'.orb-controls button:last-child').click();
+        play('hover');
+        return;
+      }
       if(horizontal && current.closest('.journey-controls,.journey .timeline-list,.school-fan')){
         const controls=current.closest('.journey').querySelector('.journey-controls');
         const button=controls.querySelector(delta<0?'button:first-child':'button:last-child');
