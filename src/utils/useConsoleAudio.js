@@ -19,7 +19,7 @@ const cues = {
 };
 
 const intro = [[50,'startup'],[225,'glyphs'],[720,'glint'],[1400,'dock']];
-export { intro };
+
 
 export function useConsoleAudio(screen, project) {
   const [muted, setMuted] = useState(() => {
@@ -121,14 +121,20 @@ export function useConsoleAudio(screen, project) {
     setMuted(!muted);
   }
 
-  async function replayIntro() {
-    if (muted || !volume) return;
+  // Autoplay may leave resume() pending until a later user gesture.
+  // Check the caller is still active before scheduling anything.
+  async function replayIntro(allowed = () => true) {
+    if (muted || !volume || document.hidden) return false;
     const system=unlock();
-    if (!system) return;
-    if (system.context.state !== 'running') {
-      try { await system.context.resume(); } catch { return; }
+    if (!system) return false;
+    const {context}=system;
+    if (context.state !== 'running') {
+      try { await context.resume(); } catch { return false; }
     }
+    if (context.state !== 'running' || document.hidden || system!==audio.current ||
+        (typeof allowed==='function' && !allowed())) return false;
     intro.forEach(([ms,cue])=>play(cue,ms/1000));
+    return true;
   }
 
   return { play, replayIntro, muted, toggleMute, volume, changeVolume };

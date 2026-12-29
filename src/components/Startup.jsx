@@ -1,4 +1,3 @@
-import { intro } from '../utils/useConsoleAudio';
 import { useEffect, useRef, useState, useEffectEvent } from 'react';
 import KineticGrid from './KineticGrid';
 import PadGlyph from './PadGlyph';
@@ -21,17 +20,38 @@ export default function Startup(props) {
       document.removeEventListener('visibilitychange',update);
     };
   },[]);
-  return visible ? <Splash {...props}/> : <div className="startup" aria-hidden="true">Kuraisler</div>;
+  return visible ? <Splash {...props}/> : null;
 }
 
-function Splash({ theme, onFinish, reduced, play }) {
-  const sound=useEffectEvent(cue=>play(cue));
+function Splash({ theme, onFinish, reduced, audio }) {
+  const enabled=!audio.muted && audio.volume>0;
+  const startAudio=useEffectEvent(allowed=>audio.replayIntro(allowed));
+  useEffect(()=>{
+    if(!enabled) return;
+    let live=true, started=false;
+    const request=()=>{
+      if(!live || started) return;
+      startAudio(()=>{
+        if(!live || started) return false;
+        started=true;
+        return true;
+      });
+    };
+    const autoplay=setTimeout(request,0);
+    window.addEventListener('pointerup',request);
+    window.addEventListener('keydown',request);
+    return ()=>{
+      live=false;
+      clearTimeout(autoplay);
+      window.removeEventListener('pointerup',request);
+      window.removeEventListener('keydown',request);
+    };
+  },[enabled]);
   const splash=useRef(null);
   const logo=useRef(null);
 
   useEffect(()=>{
     const finish=setTimeout(()=>onFinish(true),2000);
-    const tones=intro.map(([ms,cue])=>setTimeout(()=>sound(cue),ms));
     const dock=setTimeout(()=>{
       if (reduced) return;
       const target=document.querySelector('.console-bar .nav-wordmark')?.getBoundingClientRect();
@@ -45,7 +65,7 @@ function Splash({ theme, onFinish, reduced, play }) {
       }
       splash.current.classList.add('powering-on');
     },1400);
-    return ()=>{tones.forEach(clearTimeout);clearTimeout(dock);clearTimeout(finish);};
+    return ()=>{clearTimeout(dock);clearTimeout(finish);};
   },[onFinish,reduced]);
 
   return <div ref={splash} className="startup" role="status" aria-label="Kuraisler">

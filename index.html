@@ -104,15 +104,21 @@
     <style>
       html, body { margin: 0; min-height: 100%; background-color: #f7f8fa; }
       html[data-theme='dark'], body[data-theme='dark'] { background-color: #0b1220; }
-      .boot-placeholder {height:100svh;display:grid;place-content:center;text-align:center;font:700 12vw system-ui;color:#15334d}
+      .boot-placeholder {position:fixed;inset:0;display:grid;place-items:center;color:#087774;background:radial-gradient(ellipse,#52dacf22,transparent 65%)}
       [data-theme=dark] .boot-placeholder {color:#dbfaff}
-      .boot-placeholder a {font:500 16px system-ui;color:inherit;animation:offer-reload 6s step-end both}
+      .boot-placeholder svg {width:clamp(44px,10vw,92px);fill:currentColor}
+      @media(prefers-reduced-motion:no-preference){
+        .boot-placeholder svg {animation:boot-pulse 1s ease-in-out infinite alternate}
+        @keyframes boot-pulse {from {opacity:.55;transform:scale(.94)} to {opacity:1;transform:scale(1)}}
+      }
+      .boot-placeholder a {position:absolute;top:70%;font:500 16px system-ui;color:inherit;animation:offer-reload 6s step-end both}
       @keyframes offer-reload {from {visibility:hidden} to {visibility:visible}}
     </style>
     <script src="/theme-boot.js"></script>
   </head>
   <body>
-    <div id="root"><div class="boot-placeholder">Kuraisler<a href="">Reload portfolio</a></div></div>
+    <div id="root"><div class="boot-placeholder" role="status" aria-label="Loading Kuraisler">
+      <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M4 1h6L6 23H0zm8 11L22 1h6L17 13l7 10h-7l-6-9z"/></svg><a href="">Reload portfolio</a></div></div>
     <!--
       Crawlers and no-JS visitors get this shell; browsers with JavaScript never
       render it, so it can no longer flash on screen while the app loads.
