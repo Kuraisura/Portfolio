@@ -26,6 +26,12 @@
   display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;
   padding:max(14px,env(safe-area-inset-top)) 0 18px;gap:clamp(10px,2vh,20px);
 }
+.certificate-viewer .award-shell[data-full=true] {
+  width:96%;min-height:0;grid-template-rows:auto minmax(0,1fr);gap:6px;
+}
+.award-shell[data-full=true] :is(.award-actions,.award-selector,.award-emblem,.award-header small) {display:none}
+.award-shell[data-full=true] .award-header {min-height:0;padding-bottom:6px}
+.award-shell[data-full=true] .award-header h2 {font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .award-header,.award-actions,.award-selector,.award-strip,.award-strip button,.award-actions a {
   display:flex;align-items:center;gap:12px;min-width:0;
 }

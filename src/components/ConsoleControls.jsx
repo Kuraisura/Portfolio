@@ -143,7 +143,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
         else if(edit) { el.blur(); focus(document.querySelector('.console-bar nav [aria-current]')); }
         else if(get('.module-zoom')) get('.zoom-stage > button').click();
         else if(project) get('[data-back]').click();
-        else if(certificate) get('[aria-label="Close certificate preview"]').click();
+        else if(certificate) (get('[aria-label="Exit fullscreen"]') || get('[aria-label="Close certificate preview"]')).click();
         else if(get('.game-grid')) get('[aria-label="Project grid"]').click();
         else if(screen!=='projects') navigate('projects');
         else move(entry());

@@ -3,16 +3,16 @@ import { useMotionPreference } from '../utils/motionPreference';
 import useWindowMotion from './useWindowMotion';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion as M } from 'motion/react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Trophy, X, ZoomOut } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, Maximize, Minimize, Trophy, X, ZoomOut } from 'lucide-react';
 import IssuerMark from './IssuerMark';
 import useModuleZoom from './useModuleZoom';
 import useSlideDrag from './useSlideDrag';
 
 const localFile = file => '/Certificates/'+encodeURIComponent(file);
 const slides = {
-  enter: dir => ({ x: -dir*65+'%', rotateY:dir*28, scale:.88, opacity:0 }),
+  enter: dir => ({ x: dir*65+'%', rotateY:-dir*28, scale:.88, opacity:0 }),
   center: {x:'0%',rotateY:0,scale:1,opacity:1},
-  exit: dir => ({ x: dir*65+'%', rotateY:-dir*28, scale:.88, opacity:0 })
+  exit: dir => ({ x: -dir*65+'%', rotateY:dir*28, scale:.88, opacity:0 })
 };
 
 function Document({ award }) {
@@ -32,6 +32,7 @@ export default function CertificateViewer({ award, awards, change, close, themeT
   const shell=useRef(null);
   const strip=useRef(null);
   const viewport=useRef(null);
+  const [full,setFull]=useState(false);
   const [zoom,setZoom]=useState(false);
   const {layer}=useModuleZoom(viewport,setZoom,award.id);
   function go(delta,automatic=false) {
@@ -50,7 +51,7 @@ export default function CertificateViewer({ award, awards, change, close, themeT
       if (!reduce && many) node.style.setProperty('--drag', Math.max(-width*.4,Math.min(width*.4,dx))+'px');
     },
     // The drag helper reports a navigation step opposite to finger travel.
-    (node,_,step)=>{node.style.removeProperty('--drag');go(-step);},
+    (node,_,step)=>{node.style.removeProperty('--drag');go(step);},
     {carousel:true}
   );
   useEffect(()=>{
@@ -70,7 +71,7 @@ export default function CertificateViewer({ award, awards, change, close, themeT
 
   const windowMotion=useWindowMotion('.credential:nth-child('+(index+1)+') .issuer-mark');
   return <M.div {...windowMotion} className="certificate-viewer" role="dialog" aria-modal="true" aria-labelledby="certificate-modal-title">
-    <div ref={shell} className="award-shell">
+    <div ref={shell} className="award-shell" data-full={full}>
       <header className="award-header">
         <span className="award-emblem" aria-hidden="true">
           <IssuerMark issuer={award.issuer}/>
@@ -81,6 +82,9 @@ export default function CertificateViewer({ award, awards, change, close, themeT
           <h2 id="certificate-modal-title">{award.name}</h2>
         </div>
         {themeToggle}
+        <button aria-label={full?'Exit fullscreen':'Fullscreen'} onClick={()=>{setZoom(false);setFull(!full);}}>
+          {full?<Minimize/>:<Maximize/>}
+        </button>
         <button aria-label="Close certificate preview" onClick={close}><X/></button>
       </header>
       <div className="certificate-stage">
