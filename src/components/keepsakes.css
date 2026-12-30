@@ -13,25 +13,16 @@
 #certificates .credential:focus-within {border-color:var(--signal);}
 #certificates .credential .seal-button {
   display:flex;align-items:center;justify-content:flex-start;position:relative;isolation:isolate;
-  perspective:540px;width:156px;height:74px;align-self:center;padding:0;margin:0 0 6px;
-  color:inherit;background:none;border:0;box-shadow:none;overflow:visible;
+  width:130px;height:100px;max-width:100%;padding:0;background:none;border:0;box-shadow:none;
 }
-.seal {display:block;position:relative;width:66px;height:66px;transform-style:preserve-3d;transform:rotateY(-19deg) rotateX(10deg);}
-.seal-face,.seal-back {
-  position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;
-  background:conic-gradient(from 32deg,#e7f6ff,#8292ae,#f0ffff,#7bd4d3,#7e98b3,#f4ffff,#91a5ce,#e7f6ff);
-  border:1px solid #f4ffff;box-shadow:0 2px 0 #526b86,0 4px 0 #364766,0 9px 14px #01091659;
+.certificate-trophy {display:block;position:relative;width:98px;height:100px;flex:none;pointer-events:none;}
+.certificate-trophy .school-model {font-size:1px;height:100%;}
+.rack-lights {width:80%;height:34%;background:linear-gradient(90deg,#68ffda 12%,transparent 12% 20%,#ffbe54 20% 32%,transparent 32% 45%,#637b9c 45%);}
+#certificates .credential .seal-button .issuer-mark {
+  position:absolute;bottom:4px;left:81px;width:30px;height:30px;border-radius:9px;
+  font-size:22px;box-shadow:0 2px 4px #0003;
 }
-.seal-face {transform:translateZ(3px);}
-.seal-back {transform:rotateY(180deg) translateZ(3px);color:#193451;}
-.seal-back::after {content:'';position:absolute;inset:6px;border-radius:50%;border:1px solid #465a7a99;}
-#certificates .seal .issuer-mark {width:51px;height:51px;border-radius:50%;animation:none;box-shadow:0 0 0 2px #354563;scale:1;rotate:none;}
-#certificates .seal .issuer-mark img {object-fit:contain;width:80%;height:80%;}
-.award-copy {
-  position:absolute;left:46px;z-index:-1;width:90px;height:62px;object-fit:contain;pointer-events:none;
-  padding:2px;background:#fff;border-radius:3px;transform:rotateY(-24deg) rotateZ(7deg);
-  box-shadow:0 3px 0 #97a4b9,0 7px 12px #0003;
-}
+#certificates .seal-button .issuer-mark img {width:100%;height:100%;}
 #contact .letter-control {
   width:166px;height:132px;display:grid;place-items:end center;perspective:600px;
   background:transparent;color:#113049;border:0;margin:0 0 24px;padding:0 0 12px;
@@ -59,12 +50,10 @@
 .letter-control[data-status=success] .stationery {transform:translate3d(0,0,2px);}
 .letter-control[data-status=success] .letter-lid {transform:translateZ(7px);}
 @media(prefers-reduced-motion:no-preference) {
-  .seal,.award-copy,.letter-lid,.stationery {transition:transform .55s cubic-bezier(.17,.74,.21,1);}
+  .letter-lid,.stationery {transition:transform .55s cubic-bezier(.17,.74,.21,1);}
   .letter {transition:transform .22s ease-out;animation:letter-hover 4s ease-in-out infinite;}
   .stationery i {transition:width .24s;}
-  .seal-button:is(:hover,:focus-visible) .seal {transform:rotateY(166deg) rotateX(-6deg);}
-  .seal-button:is(:hover,:focus-visible) .award-copy {transform:translateX(16px) rotateZ(1deg) scale(1.08);}
-  .seal-button:active .seal,.letter-control:active .letter {scale:.93;}
+  .letter-control:active .letter {scale:.93;}
   @keyframes letter-hover {50%{translate:0 -5px;}}
   @media(hover:hover) and (pointer:fine) {
     #certificates .certificate-grid .credential:hover {
@@ -77,7 +66,7 @@
 @media(max-width:800px),(max-height:620px) {
   #contact .letter-control {height:95px;width:130px;margin:10px 0 8px;}
   .letter {scale:.74;}
-  #certificates .credential .seal-button {height:60px;transform-origin:left center;scale:.86;}
+
 }
 #contact .contact-layout h2 .flight-path svg {background:none;box-shadow:none;padding:0;height:auto;border-radius:0;color:var(--signal);}
 @media(prefers-reduced-motion:no-preference) {
@@ -85,8 +74,7 @@
   @keyframes letter-dispatch {to{translate:14px -8px;rotate:6deg;}}
 }
 
-/* The seal flips inside the tilt layer, leaving its preview button stationary. */
-.seal-axis,.award-emblem {
+.award-emblem {
   display:block;position:relative;flex:none;transform-style:preserve-3d;pointer-events:none;
 }
 .certificate-viewer .issuer-mark {
@@ -102,10 +90,9 @@
   transform:translateZ(5px);
 }
 @media (prefers-reduced-motion:no-preference) {
-  .seal-axis,.award-emblem,.award-strip .issuer-mark {
+  .award-emblem,.award-strip .issuer-mark {
     transition:transform .18s cubic-bezier(.2,.65,.35,1),scale .18s;
   }
-  .seal-axis {transform:var(--icon-tilt,rotateX(0deg) rotateY(0deg));}
   .award-emblem,.award-strip .issuer-mark {
     transform:perspective(200px) var(--icon-tilt,rotateX(0deg) rotateY(0deg)) rotateX(6deg);
   }
