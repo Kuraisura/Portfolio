@@ -5,7 +5,7 @@ import { useMotionPreference } from '../utils/motionPreference';
 import useSlideDrag from './useSlideDrag';
 import { useRef, useState } from 'react';
 import { AnimatePresence, motion as M, useIsPresent } from 'motion/react';
-import TimelineCylinder from './TimelineCylinder';
+import './cylinder.css';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { projects } from '../data/projects';
 import './screens.css';
@@ -140,7 +140,7 @@ export function TimelineScreen({ jobs, schools, onProject }) {
         <button aria-label={'Next '+noun} onClick={()=>select(index+1)}><ChevronRight/></button>
       </div>
     }>{jobs ? 'Work Experience' : 'Education'}</SectionHeading>
-    {schools ? <SchoolFan {...{entries,index,select,list}}/> : <TimelineCylinder preview={setPreview} entries={entries} index={index} select={select} list={list}/>}
+    <SchoolFan {...{entries,index,select,list}} preview={jobs ? setPreview : undefined}/>
     <div className="journey-stage" {...drag}>
       {entries.map((entry,i)=>{
         const half=Math.floor(count/2);

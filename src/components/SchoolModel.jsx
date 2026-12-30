@@ -2,7 +2,7 @@ import { CodeXml, Atom, Compass, BookOpen, Star } from 'lucide-react';
 
 // Coordinates are in hundredths of the model width. Only the three
 // camera-facing surfaces are needed for the limited carousel angles.
-function Block({x=0,y=0,z=0,w,h,d,color,children}) {
+export function Block({x=0,y=0,z=0,w,h,d,color,children}) {
   return <span className="model-block" style={{
     width:w+'em',height:h+'em',color,
     transform:'translate3d('+(x-w/2)+'em,'+(y-h/2)+'em,'+z+'em)',
@@ -48,10 +48,10 @@ function Scene({stage}) {
   </>;
 }
 
-export default function SchoolModel({stage}) {
+export default function SchoolModel({stage,children}) {
   return <span aria-hidden="true" className="school-model">
     <Block w={80} h={8} d={67} y={27} color={navy}/>
     <Block w={80} h={3} d={67} y={22} color="var(--ink)"/>
-    <Scene stage={stage}/>
+    {children ?? <Scene stage={stage}/>}
   </span>;
 }
