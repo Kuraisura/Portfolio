@@ -319,24 +319,7 @@
 #contact .contact-layout form:focus-within {border-color:var(--signal);}
 #contact .contact-layout form label:has(+ :focus) {color:var(--signal);}
 
-@keyframes console-float {
-  50% {translate:0 -4px;}
-}
-@keyframes plane-glide {
-  0%,100% {transform:translate(-2px,2px) rotate(4deg);}
-  50% {transform:translate(3px,-5px) rotate(-5deg);}
-}
-@keyframes flight-trace {to {stroke-dashoffset:-28;}}
 @media (prefers-reduced-motion:no-preference) {
-  .screen:not([inert]) :is(.reactor,.featured-builds button>img,
-    .cylinder:not([data-dragging]) button[aria-pressed=true] .ring-icon,
-    .certificate-grid .credential:first-child .issuer-mark) {
-    animation:console-float 4.4s ease-in-out infinite;
-  }
-  .screen:not([inert]) .featured-builds button:nth-child(2)>img {animation-delay:-1.4s;}
-  .screen:not([inert]) .featured-builds button:nth-child(3)>img {animation-delay:-2.8s;}
-  .flight-path g {animation:plane-glide 4s ease-in-out infinite;}
-  .flight-path svg>path {animation:flight-trace 3s linear infinite;}
   .screen :is(.social-tile>span,.skill-grid button img,.ring-icon,.issuer-mark,
     .journey-controls button svg,.contact-layout svg) {
     transition:scale .28s ease,rotate .32s ease,translate .3s ease;
@@ -440,9 +423,6 @@
   .console-shell .module-track .module-card {box-shadow:none;}
   .console-shell .device-stage {perspective:850px;}
 }
-html[data-motion-on] .screen-stage:not([inert]) .device-stage .device img {animation:touch-drift 5s ease-in-out infinite alternate;}
-html[data-motion-on] .screen:not([inert]) :is(.reactor,.featured-builds button>img,.ring-icon,.credential:first-child .issuer-mark,.flight-path svg) {animation:touch-drift 3s ease-in-out infinite alternate;}
-@keyframes touch-drift {from{translate:0 -3px}to{translate:0 4px}}
 .module-card button,.device-stage .device {position:relative;}
 .console-shell :is(.module-card button,.device-stage .device) img.pending-module {
   position:absolute;inset:0;width:100%;height:100%;object-fit:contain;

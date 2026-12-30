@@ -1,4 +1,4 @@
-import { Binary, Atom, Sprout, BookOpen, PencilRuler } from 'lucide-react';
+import SchoolModel from './SchoolModel';
 import { motion as M, useMotionValue, useTransform, animate } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import useSlideDrag from './useSlideDrag';
@@ -6,11 +6,11 @@ import { useMotionPreference } from '../utils/motionPreference';
 import './schoolFan.css';
 
 const insignia = [
-  [Binary, 'BSIT', '#76fbe0', '#075c63'],
-  [Atom, 'STEM', '#b1cfff', '#264aa1'],
-  [Sprout, 'Grades 7-10', '#cbf78e', '#356239'],
-  [BookOpen, 'Grades 4-6', '#ffd89a', '#8b492c'],
-  [PencilRuler, 'Grades 1-3', '#e3c6ff', '#5a388f']
+  ['BSIT', '#76fbe0'],
+  ['STEM', '#b1cfff'],
+  ['Grades 7-10', '#cbf78e'],
+  ['Grades 4-6', '#ffd89a'],
+  ['Grades 1-3', '#e3c6ff']
 ];
 
 const wrap=(v,n)=>v-n*Math.floor(v/n+.5);
@@ -20,15 +20,15 @@ function SchoolCard({entry,i,count,phase,index,select}) {
   const offset=useTransform(phase,v=>wrap(i-v,count));
   const transform=useTransform(offset,v=>{
     const d=Math.abs(v);
-    const x=Math.sign(v)*(Math.min(1,d)*92+Math.max(0,d-1)*32);
-    return 'translate(-50%,-50%) translate3d('+x+'%,'+(Math.min(d,2)*9)+'%,0) rotate('+v*13+'deg) scale('+(1-.32*Math.min(d,1)-.13*Math.max(0,d-1))+')';
+    const x=Math.sign(v)*(Math.min(1,d)*86+Math.max(0,d-1)*44);
+    return 'translate(-50%,-50%) translate3d('+x+'%,'+(Math.min(d,2)*9)+'%,0) perspective(850px) rotateY('+(-v*12)+'deg) scale('+(1-.32*Math.min(d,1)-.13*Math.max(0,d-1))+')';
   });
   const opacity=useTransform(offset,[-2.5,-2,-1,0,1,2,2.5],[0,.76,.96,1,.96,.76,0]);
   const zIndex=useTransform(offset,v=>100-Math.round(35*Math.abs(v)));
-  const [Symbol,label,ink,tone]=insignia[i];
-  return <M.button style={{transform,opacity,zIndex,'--ink':ink,'--tone':tone}} aria-pressed={i===index}
+  const [label,ink]=insignia[i];
+  return <M.button style={{transform,opacity,zIndex,'--ink':ink}} aria-pressed={i===index}
     aria-label={entry.school+', '+entry.year} onClick={()=>select(i)}>
-    <span className="seal"><Symbol strokeWidth={1.45}/></span>
+    <SchoolModel stage={i}/>
     <strong>{label}</strong>
     <span className="years">{entry.year}</span>
   </M.button>;

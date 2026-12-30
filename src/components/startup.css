@@ -98,15 +98,6 @@
   background-position:100% 0;
 }
 .startup .boot-name .word-face span {animation:metal-pass .98s .21s linear both;}
-@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .console-shell:not([inert]) .console-bar .nav-wordmark .word-face span {
-    animation:nav-metal-pass 5s .45s linear infinite both;
-  }
-  @keyframes nav-metal-pass {
-    from {background-position:100% 0;}
-    30%,100% {background-position:0 0;}
-  }
-}
 @keyframes metal-pass {from {background-position:100% 0;} to {background-position:0 0;}}
 .startup.powering-on .splash-sky {animation:splash-exit .6s ease both;}
 .startup.powering-on .splash-logo {animation:logo-handoff .6s linear both;}
@@ -121,19 +112,6 @@
   @keyframes nav-arrive {0%,79% {opacity:0;} 100% {opacity:1;}}
 }
 
-/* Paint only the front face so the extruded text shadow remains intact. */
-#projects .console-copy h2 span {position:relative;}
-#projects .console-copy h2 i {display:none;}
-@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .console-shell:not([inert]) #projects .console-copy h2 i {
-    display:block;position:absolute;inset:0;pointer-events:none;
-    font:inherit;letter-spacing:inherit;text-shadow:none;
-    background:linear-gradient(110deg,transparent 39%,var(--tone) 47%,white 50%,var(--tone) 53%,transparent 61%) 100% 0 / 300% 100%;
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    animation:nav-metal-pass 5s .45s linear infinite both;
-  }
-  [data-theme=light] #projects .console-copy h2 i {--tone:var(--ink-tone,#246d86);}
-}
 .splash-sky::before {
   content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 40% 52% at 32% 44%,#44e6d622,transparent),

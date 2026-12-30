@@ -12,7 +12,7 @@ import MotionToggle from './MotionToggle';
 import ProjectFilter from './ProjectFilter';
 import useSlideDrag from './useSlideDrag';
 import { memo, useLayoutEffect, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2, LayoutGrid, User, Zap, Briefcase, Trophy, GraduationCap, Mail, X, FileDown, ArrowDownUp, Eye } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Gamepad2, LayoutGrid, User, Zap, Briefcase, Trophy, GraduationCap, Mail, X, ArrowDownUp, Eye } from 'lucide-react';
 import ModuleImage from './ModuleImage';
 import { findProjectMedia, moduleImage } from '../utils/projectMedia';
 import { motion as M } from 'motion/react';
@@ -62,8 +62,7 @@ export function ConsoleNav({ items, active, navigate, toggle, views, audio, star
       })}
     </nav>
     <div className="console-tools">
-      {views != null && <span title="Portfolio views"><Eye className="nav-art" size={15}/>{views.toLocaleString()}</span>}
-      <a href="/resume/Mark_Crysler_Baddo_RESUME.pdf?v=20261219-onepage" download aria-label="Download resume" title="Download resume"><FileDown className="nav-art" size={20}/></a>
+      {views != null && <span className="portfolio-views" role="img" aria-label={views.toLocaleString()+" portfolio views"} title="Portfolio views"><Eye aria-hidden="true" className="nav-art" size={15}/>{views.toLocaleString()}</span>}
       {started && <MotionToggle enabled={tiltEnabled} setEnabled={setTiltEnabled}/>}
       <VolumeControl audio={audio}/>
       {toggle}
@@ -129,27 +128,14 @@ function ProjectTitle({title}) {
     };
   },[title]);
   return <h2 ref={heading} className={title.length>18?'long-title':''}>
-    {title.split(' ').flatMap((word,i)=>[i?' ':'',<span key={i}>{word}<i aria-hidden="true">{word}</i></span>])}
+    {title.split(' ').flatMap((word,i)=>[i?' ':'',<span key={i}>{word}</span>])}
   </h2>;
 }
 
-export default function ProjectConsole({ tiltEnabled, play, projects, artwork, open, filter, setFilter, order, setOrder, id, setId }) {
+export default function ProjectConsole({ play, projects, artwork, open, filter, setFilter, order, setOrder, id, setId }) {
   const [moduleIndex, setModule] = useState(null);
   const [grid, setGrid] = useState(false);
   const rail = useRef(null);
-  // Avoid animating the offscreen part of the project library during a swipe.
-  useEffect(()=>{
-    const row=rail.current;
-    if (!tiltEnabled || !('IntersectionObserver' in window)) return;
-    const observer=new IntersectionObserver(entries=>{
-      for (const entry of entries) entry.target.toggleAttribute('data-off-rail',!entry.isIntersecting);
-    },grid
-      ? {root:row.closest('.screen'),rootMargin:'90px 0px'}
-      : {root:row,rootMargin:'0px 90px'});
-    for (const tile of row.children) observer.observe(tile);
-    return ()=>observer.disconnect();
-  },[grid,tiltEnabled,filter,order]);
-
   const index = Math.max(0, projects.findIndex(p => p.id === id));
   const project = projects[index];
   const [accent, glow] = themes[project.title] || ['#67a9ff','#4956e2'];
@@ -203,7 +189,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
       const left = tile.offsetLeft-12;
       const right = tile.offsetLeft+tile.offsetWidth+12-list.clientWidth;
       const x = Math.max(right,Math.min(left,list.scrollLeft));
-      list.scrollTo({left:x,behavior: Math.abs(x-list.scrollLeft)>list.clientWidth || motionReduced() ? 'instant' : 'smooth'});
+      list.scrollTo({left:x,behavior: 'instant'});
     };
     adjust();
     window.addEventListener('resize', adjust);
@@ -222,14 +208,6 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
     ],{duration:290,easing:'cubic-bezier(.16,.78,.25,1)'});
     return ()=>animation.cancel();
   },[project.id,grid]);
-  useLayoutEffect(()=>{
-    if (!feature.current || motionReduced()) return;
-    const animation=feature.current.querySelector('.console-copy').animate([
-      {transform:'translateX('+direction.current*26+'px)',opacity:.4},
-      {transform:'translateX(0)',opacity:1}
-    ],{duration:240,easing:'ease-out'});
-    return ()=>animation.cancel();
-  },[project.id,grid]);
   // The next screen sits on the right. Drag left to bring it forward.
   const phoneSwipe=usePhoneOrbit(delta=>preview(wrap(position+delta),delta));
   const pairSwipe=usePairSwipe(delta=>preview(wrap(position+delta),delta));
@@ -237,10 +215,10 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
     node => node.clientWidth,
     (node,width,dx) => {
       if (!motionReduced())
-        node.style.translate = Math.max(-width*.12,Math.min(width*.12,dx*.45))+'px';
+        node.querySelector(".device-stage").style.translate = Math.max(-width*.12,Math.min(width*.12,dx*.45))+'px';
     },
     (node,_,delta) => {
-      node.style.translate = '';
+      node.querySelector(".device-stage").style.translate = '';
       if (delta) step(delta);
     },
     {touchTaps:true,carousel:true}
@@ -289,7 +267,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
     </div>
     <div className={grid ? 'game-grid' : 'rail-frame'}>
       {!grid && <button aria-label="Previous project" disabled={projects.length===1} onClick={() => step(-1)}><ChevronLeft/></button>}
-      <div ref={rail} className="game-rail" data-motion={tiltEnabled} {...(!grid && scrub)}
+      <div ref={rail} className="game-rail" {...(!grid && scrub)}
         onPointerDown={e=>{if (!grid && e.pointerType==='mouse') scrub.onPointerDown(e);}} onKeyDown={e=>{
         if (['ArrowLeft','ArrowRight'].includes(e.key)) {
           e.preventDefault();
@@ -298,7 +276,7 @@ export default function ProjectConsole({ tiltEnabled, play, projects, artwork, o
           rail.current.children[i].focus({preventScroll:!grid});
         }
       }}>
-        {projects.map((p,i) => <button {...tiltProps(7)} key={p.id} aria-label={p.title} title={p.title} onPointerEnter={hover}
+        {projects.map((p,i) => <button key={p.id} aria-label={p.title} title={p.title} onPointerEnter={hover}
           aria-pressed={index===i} onClick={() => !grid && index===i ? open(project) : choose(p)}>
           <span className="project-key">
             <img draggable="false" decoding="async" src={artwork(p)} alt="" />

@@ -600,7 +600,9 @@ const ModernPortfolio = () => {
       }
     };
     updateViewCount(true);
-    const interval = window.setInterval(() => updateViewCount(false), 5000);
+    const interval = window.setInterval(() => {
+      if (!document.hidden) updateViewCount(false);
+    }, 30000);
     const refreshWhenVisible = () => {
       if (document.visibilityState === 'visible') updateViewCount(false);
     };
@@ -1094,7 +1096,7 @@ const ModernPortfolio = () => {
         <ConsoleNav started={started} items={destinations} active={activeSection} navigate={navigate} toggle={viewerThemeToggle}
           views={viewCount} audio={audio} tiltEnabled={tiltEnabled} setTiltEnabled={setTiltEnabled} blocked={!!(selectedProject || selectedCertificate)} />
         <ScreenStage id={activeSection} blocked={!!(selectedProject || selectedCertificate)}>
-          {activeSection === 'projects' && <ProjectConsole tiltEnabled={tiltEnabled} play={play} projects={filteredProjects} artwork={getProjectArtwork}
+          {activeSection === 'projects' && <ProjectConsole play={play} projects={filteredProjects} artwork={getProjectArtwork}
             filter={activeTab} setFilter={setActiveTab} order={sortOrder} setOrder={setSortOrder}
             id={consoleId} setId={setConsoleId} open={openProject} />}
           {activeSection === 'about' &&

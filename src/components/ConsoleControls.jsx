@@ -1,5 +1,3 @@
-import PadGlyph from './PadGlyph';
-import { useController } from '../utils/useController';
 import { watchGamepads } from '../utils/watchGamepads';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { destinations } from '../data/destinations';
@@ -69,11 +67,8 @@ function PadEditor({ field, finish }) {
 }
 
 export default function ConsoleControls({screen,navigate,project,full,certificate,play}) {
-  const connected = useController();
-  const [usingPad,setPad] = useState(false);
-  const pad = connected || usingPad;
   useEffect(()=>{
-    const reset = () => {setPad(false);delete document.body.dataset.control;};
+    const reset = () => {delete document.body.dataset.control;};
     window.addEventListener('gamepaddisconnected',reset);
     return () => window.removeEventListener('gamepaddisconnected',reset);
   },[]);
@@ -273,7 +268,6 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
   useEffect(()=>{
     const input = (action,controller=false)=>{
       document.body.dataset.control=controller?'pad':'keys';
-      setPad(controller);
       actions.current(action,controller);
     };
     const keyboard = e=>{
@@ -283,7 +277,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
         if(document.querySelector('.pad-editor,.certificate-viewer:not([inert])')){
           e.preventDefault();
           input(e.shiftKey?'reverse':'cycle');
-        } else {document.body.dataset.control='keys';setPad(false);}
+        } else {document.body.dataset.control='keys';}
         return;
       }
       if(e.target.matches('input,textarea') && e.key!=='Escape'){
@@ -297,7 +291,7 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
       e.stopPropagation();
       if(!e.repeat || directions.includes(action)) input(action);
     };
-    const pointer=()=>{delete document.body.dataset.control;setPad(false);};
+    const pointer=()=>{delete document.body.dataset.control;};
     let previous='',repeatAt=0,ready=false;
     const poll=()=>{
       if(document.hidden)return;
@@ -337,15 +331,5 @@ export default function ConsoleControls({screen,navigate,project,full,certificat
     };
   },[]);
 
-  return <>
-    {field && <PadEditor field={field} finish={finish}/>}
-    <div className="control-hints" data-pad={pad} aria-label="Controls">
-      <span><kbd>{pad?'D-pad':'← ↑ ↓ →'}</kbd> Move</span>
-      <span><kbd>{pad?'L1 / R1':'PgUp / PgDn'}</kbd> {project?'Modules':certificate?'Certificates':'Screens'}</span>
-      {pad && !dialog && screen==='projects' && <span className="filter-hint"><kbd><PadGlyph shape="triangle"/></kbd> Filter</span>}
-      {pad && <span><kbd><PadGlyph shape="square"/></kbd> Next control</span>}
-      <span><kbd>{pad?<PadGlyph shape="cross"/>:'Enter' }</kbd> Select</span>
-      <button tabIndex={-1} onClick={()=>actions.current('back',pad)}><kbd>{pad?<PadGlyph shape="circle"/>:'Esc' }</kbd> Back</button>
-    </div>
-  </>;
+  return field ? <PadEditor field={field} finish={finish}/> : null;
 }
