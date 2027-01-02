@@ -132,7 +132,7 @@ export default function ProjectViewer({ project, artwork, index, setIndex, full,
           </button>)}
         </div>
         <div className="hub-links">
-          {project.website && <a href={project.website} target="_blank" rel="noopener noreferrer">Website <ArrowUpRight size={16}/></a>}
+          {project.website && <a href={project.website} target="_blank" rel="noopener noreferrer">Visit Live Website <ArrowUpRight size={16}/></a>}
           {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer">Repository <ArrowUpRight size={16}/></a>}
         </div>
       </div>}

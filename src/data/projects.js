@@ -8,6 +8,7 @@ const projectEntries = [
   {
     id: 22,
     title: 'Ryoshu',
+    website: 'https://kuraisler-ryoshu.vercel.app/',
     subtitle: 'Guitar cover library & practice studio',
     type: 'Websites',
     date: 'November 2026',
@@ -44,6 +45,7 @@ const projectEntries = [
   {
     id: 21,
     title: 'Vanguard 2.0',
+    website: 'https://kuraisler-vanguard-2.vercel.app/',
     subtitle: 'After-hours clinic enquiries',
     type: 'Websites',
     date: 'November 27, 2026',
